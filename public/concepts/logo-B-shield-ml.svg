@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="logoBTitle">
+  <title id="logoBTitle">MilSimLab — Shield with ML monogram</title>
+  <rect width="200" height="200" fill="#ffffff"/>
+  <!-- Shield silhouette: flat top, tapered point at bottom -->
+  <path d="M 40 35 L 160 35 L 160 110 Q 160 145 100 170 Q 40 145 40 110 Z"
+        fill="none" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="round"/>
+  <!-- M + L monogram in emerald -->
+  <g fill="#10b981" stroke="none">
+    <!-- M -->
+    <polygon points="60,70 70,70 80,95 90,70 100,70 100,130 92,130 92,90 84,110 76,110 68,90 68,130 60,130"/>
+    <!-- L -->
+    <polygon points="110,70 122,70 122,120 140,120 140,130 110,130"/>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+import { Icon } from 'solid-heroicons'
+import { xMark } from 'solid-heroicons/outline'
+import { Show } from 'solid-js'
+
+interface Props {
+  showErrorMessage: boolean
+  handleCloseErrorMessage: () => void
+}
+
+export function ErrorLabel(props: Props) {
+  return (
+    <Show when={props.showErrorMessage}>
+      <div class="flex items-center justify-between rounded-xl bg-red-50 px-4 py-3 text-red-700">
+        <p class="text-sm font-medium">Incorrect username or password</p>
+        <button
+          onClick={() => props.handleCloseErrorMessage()}
+          class="ml-3 flex h-6 w-6 items-center justify-center rounded-full"
+          type="button"
+        >
+          <Icon
+            path={xMark}
+            class="size-4"
+          />
+        </button>
+      </div>
+    </Show>
+  )
+}

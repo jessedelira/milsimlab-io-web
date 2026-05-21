@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="logoDTitle">
+  <title id="logoDTitle">MilSimLab — Stacked dog tags</title>
+  <rect width="200" height="200" fill="#ffffff"/>
+  <!-- Back tag (offset down-right) -->
+  <g>
+    <rect x="70" y="55" width="85" height="125" rx="15" ry="15"
+          fill="#ffffff" stroke="#0a0a0a" stroke-width="8" stroke-linejoin="round"/>
+    <!-- Chain hole on back tag -->
+    <circle cx="112" cy="70" r="5" fill="none" stroke="#0a0a0a" stroke-width="4"/>
+    <!-- Ridge detail on back tag -->
+    <line x1="85" y1="120" x2="140" y2="120" stroke="#0a0a0a" stroke-width="4" stroke-linecap="round"/>
+    <line x1="85" y1="140" x2="140" y2="140" stroke="#0a0a0a" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <!-- Front tag (offset up-left) -->
+  <g>
+    <rect x="45" y="30" width="85" height="125" rx="15" ry="15"
+          fill="#ffffff" stroke="#0a0a0a" stroke-width="8" stroke-linejoin="round"/>
+    <!-- Chain hole on front tag — emerald accent -->
+    <circle cx="87" cy="45" r="6" fill="#10b981"/>
+    <!-- Ridge details on front tag -->
+    <line x1="60" y1="85" x2="115" y2="85" stroke="#0a0a0a" stroke-width="4" stroke-linecap="round"/>
+    <line x1="60" y1="105" x2="115" y2="105" stroke="#0a0a0a" stroke-width="4" stroke-linecap="round"/>
+    <line x1="60" y1="125" x2="115" y2="125" stroke="#0a0a0a" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

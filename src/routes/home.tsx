@@ -1,0 +1,795 @@
+import { A, useNavigate } from '@solidjs/router'
+import { Icon } from 'solid-heroicons'
+import {
+  arrowPath,
+  arrowUpTray,
+  check,
+  clipboard,
+  documentDuplicate,
+  envelope,
+  globeAlt,
+  magnifyingGlass,
+  plus,
+  puzzlePiece,
+  serverStack,
+  trash,
+  userGroup,
+  xMark,
+} from 'solid-heroicons/outline'
+import {
+  createMemo,
+  createResource,
+  createSignal,
+  For,
+  Show,
+  type Setter,
+} from 'solid-js'
+
+import { createPortalSession } from '../api/services/billing.service'
+import { listInvitations } from '../api/services/collections.service'
+import {
+  deleteConfig,
+  getConfig,
+  listConfigs,
+} from '../api/services/configs.service'
+import { VerifyEmailBanner } from '../components/banner/verify-email-banner'
+import { ImportConfigsModal } from '../components/import-configs/import-configs'
+import { useAuth } from '../contexts/auth-context'
+import type { ConfigStatus, SavedConfigSummary } from '../data/configs'
+
+const FREE_CONFIG_LIMIT = 3
+
+type StatusFilter = 'all' | ConfigStatus
+type SavedConfig = SavedConfigSummary
+
+export function Home() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const [statusFilter, setStatusFilter] = createSignal<StatusFilter>('all')
+  const [searchQuery, setSearchQuery] = createSignal('')
+  const [configsResource, { refetch }] = createResource(listConfigs)
+  const configs = () => configsResource() ?? []
+  const [showImport, setShowImport] = createSignal(false)
+
+  // Load pending collection invitations in parallel with configs. We never
+  // block the page on this — if it errors or is still loading, we just hide
+  // the banner.
+  const [invitationsResource] = createResource(async () => {
+    try {
+      return await listInvitations()
+    } catch (err) {
+      console.error('[home] listInvitations failed', err)
+      return []
+    }
+  })
+  const invitationCount = () => invitationsResource()?.length ?? 0
+
+  const statusCounts = createMemo(() => {
+    const counts: Record<StatusFilter, number> = {
+      all: 0,
+      live: 0,
+      draft: 0,
+      archived: 0,
+    }
+    for (const c of configs()) {
+      counts.all++
+      counts[c.status]++
+    }
+    return counts
+  })
+
+  const filteredConfigs = createMemo(() => {
+    const status = statusFilter()
+    const q = searchQuery().trim().toLowerCase()
+    return configs().filter((c) => {
+      if (status !== 'all' && c.status !== status) return false
+      if (q && !c.name.toLowerCase().includes(q)) return false
+      return true
+    })
+  })
+
+  const hasActiveFilters = () =>
+    statusFilter() !== 'all' || searchQuery() !== ''
+
+  const isVerified = () => Boolean(user()?.emailVerifiedAt)
+  const tier = () => user()?.subscriptionTier ?? 'free'
+  const isPaid = () => tier() !== 'free'
+  const atSlotLimit = () =>
+    !isPaid() && configs().length >= FREE_CONFIG_LIMIT
+
+  function canCreate(): boolean {
+    return isVerified() && !atSlotLimit()
+  }
+
+  function createButtonTitle(): string {
+    if (!isVerified()) return 'Verify your email first'
+    if (atSlotLimit())
+      return `Free plan is limited to ${FREE_CONFIG_LIMIT} configs. Upgrade to Pro for unlimited.`
+    return 'Create a new config'
+  }
+
+  function handleCreate() {
+    if (atSlotLimit()) {
+      navigate('/checkout?tier=pro')
+      return
+    }
+    navigate('/configs/new')
+  }
+
+  async function openBillingPortal() {
+    try {
+      const url = await createPortalSession()
+      window.location.href = url
+    } catch (err) {
+      console.error('[billing] portal failed', err)
+    }
+  }
+
+  return (
+    <div class="min-h-screen bg-white">
+      <main class="mx-auto max-w-7xl px-6 py-12">
+        <Show when={user() && !isVerified()}>
+          <div class="mb-8">
+            <VerifyEmailBanner email={user()?.email ?? ''} />
+          </div>
+        </Show>
+
+        <Show when={user()?.subscriptionStatus === 'trialing'}>
+          <TrialBanner
+            periodEnd={user()?.subscriptionPeriodEnd}
+            onManage={() => void openBillingPortal()}
+          />
+        </Show>
+
+        <Show when={invitationCount() > 0}>
+          <PendingInvitationsBanner count={invitationCount()} />
+        </Show>
+
+        {/* Page header */}
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <p class="text-sm font-medium text-gray-500">
+                Welcome back, {user()?.username}
+              </p>
+              <PlanPill tier={tier()} />
+              <Show
+                when={isPaid()}
+                fallback={
+                  <button
+                    type="button"
+                    onClick={() => navigate('/checkout?tier=pro')}
+                    class="text-xs font-medium text-emerald-700 hover:text-emerald-900 hover:underline"
+                  >
+                    Upgrade to Pro →
+                  </button>
+                }
+              >
+                <button
+                  type="button"
+                  onClick={() => void openBillingPortal()}
+                  class="text-xs font-medium text-gray-500 hover:text-gray-900 hover:underline"
+                >
+                  Manage subscription
+                </button>
+              </Show>
+            </div>
+            <h1 class="mt-1 text-4xl font-semibold tracking-tight text-gray-900">
+              Your configs
+            </h1>
+            <p class="mt-2 text-base text-gray-600">
+              Every server you've built, ready to spin up.{' '}
+              <A
+                href="/collections"
+                class="font-medium text-gray-900 hover:underline"
+              >
+                Collections →
+              </A>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              class="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              type="button"
+              disabled={!isVerified()}
+              title={
+                isVerified()
+                  ? 'Bulk-import serverconfig.json files'
+                  : 'Verify your email first'
+              }
+              onClick={() => setShowImport(true)}
+            >
+              <Icon
+                path={arrowUpTray}
+                class="h-4 w-4"
+              />
+              Import configs
+            </button>
+            <button
+              class="inline-flex items-center justify-center gap-2 rounded-full bg-gray-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-400"
+              type="button"
+              disabled={!canCreate()}
+              title={createButtonTitle()}
+              onClick={handleCreate}
+            >
+              <Icon
+                path={plus}
+                class="h-4 w-4"
+              />
+              New config
+            </button>
+          </div>
+        </div>
+
+        {/* Toolbar */}
+        <div class="mt-10 space-y-3 border-b border-gray-100 pb-4">
+          <div class="text-sm text-gray-500">
+            <Show
+              when={hasActiveFilters()}
+              fallback={
+                <>
+                  <span class="font-medium text-gray-900">
+                    {configs().length}
+                  </span>
+                  {configs().length === 1 ? ' config' : ' configs'}
+                </>
+              }
+            >
+              <span class="font-medium text-gray-900">
+                {filteredConfigs().length}
+              </span>
+              {' of '}
+              <span>{configs().length}</span>
+              {configs().length === 1 ? ' config' : ' configs'}
+            </Show>
+          </div>
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <StatusFilterTabs
+              value={statusFilter()}
+              onChange={setStatusFilter}
+              counts={statusCounts()}
+            />
+            <SearchInput
+              value={searchQuery()}
+              onInput={setSearchQuery}
+            />
+          </div>
+        </div>
+
+        <Show
+          when={!configsResource.loading}
+          fallback={<LoadingState />}
+        >
+          <Show
+            when={!configsResource.error}
+            fallback={<ErrorState onRetry={() => void refetch()} />}
+          >
+            <Show
+              when={configs().length > 0}
+              fallback={<EmptyState canCreate={canCreate()} />}
+            >
+              <Show
+                when={filteredConfigs().length > 0}
+                fallback={
+                  <NoMatchesState
+                    onClear={() => {
+                      setStatusFilter('all')
+                      setSearchQuery('')
+                    }}
+                  />
+                }
+              >
+                <ListView
+                  configs={filteredConfigs()}
+                  onDeleted={() => void refetch()}
+                />
+              </Show>
+            </Show>
+          </Show>
+        </Show>
+      </main>
+
+      <Show when={showImport()}>
+        <ImportConfigsModal
+          onClose={() => setShowImport(false)}
+          onImported={() => void refetch()}
+        />
+      </Show>
+    </div>
+  )
+}
+
+function StatusFilterTabs(props: {
+  value: StatusFilter
+  onChange: Setter<StatusFilter>
+  counts: Record<StatusFilter, number>
+}) {
+  const tabs: Array<{ value: StatusFilter; label: string }> = [
+    { value: 'all', label: 'All' },
+    { value: 'live', label: 'Live' },
+    { value: 'draft', label: 'Draft' },
+    { value: 'archived', label: 'Archived' },
+  ]
+  return (
+    <div class="flex flex-wrap gap-1.5">
+      <For each={tabs}>
+        {(tab) => {
+          const isActive = () => props.value === tab.value
+          return (
+            <button
+              type="button"
+              onClick={() => props.onChange(tab.value)}
+              class={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                isActive()
+                  ? 'border-gray-900 bg-gray-900 text-white'
+                  : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              {tab.label}
+              <span
+                class={`rounded-full px-1.5 text-[10px] leading-tight ${
+                  isActive()
+                    ? 'bg-white/20 text-white'
+                    : 'bg-gray-100 text-gray-500'
+                }`}
+              >
+                {props.counts[tab.value]}
+              </span>
+            </button>
+          )
+        }}
+      </For>
+    </div>
+  )
+}
+
+function SearchInput(props: { value: string; onInput: Setter<string> }) {
+  return (
+    <div class="relative w-full sm:w-64">
+      <Icon
+        path={magnifyingGlass}
+        class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400"
+      />
+      <input
+        type="text"
+        placeholder="Search by name..."
+        value={props.value}
+        onInput={(e) => props.onInput(e.currentTarget.value)}
+        class="w-full rounded-full border border-gray-200 bg-white py-2 pr-8 pl-9 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none"
+      />
+      <Show when={props.value !== ''}>
+        <button
+          type="button"
+          onClick={() => props.onInput('')}
+          class="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+          aria-label="Clear search"
+        >
+          <Icon
+            path={xMark}
+            class="h-3.5 w-3.5"
+          />
+        </button>
+      </Show>
+    </div>
+  )
+}
+
+function ListView(props: { configs: SavedConfig[]; onDeleted: () => void }) {
+  return (
+    <div class="mt-6 overflow-hidden rounded-2xl border border-gray-200">
+      {/* Column header */}
+      <div class="hidden border-b border-gray-100 bg-gray-50 px-6 py-3 text-xs font-medium text-gray-500 uppercase sm:grid sm:grid-cols-12 sm:gap-4">
+        <div class="sm:col-span-5 lg:col-span-4">Config</div>
+        <div class="sm:col-span-2">Players</div>
+        <div class="sm:col-span-1">Mods</div>
+        <div class="hidden lg:col-span-2 lg:block">Platform</div>
+        <div class="hidden lg:col-span-1 lg:block">Edited</div>
+        <div class="sm:col-span-2 lg:col-span-1">Status</div>
+        <div class="text-right sm:col-span-2 lg:col-span-1">Actions</div>
+      </div>
+
+      {/* Rows */}
+      <ul class="divide-y divide-gray-100 bg-white">
+        <For each={props.configs}>
+          {(config) => (
+            <ListRow
+              config={config}
+              onDeleted={props.onDeleted}
+            />
+          )}
+        </For>
+      </ul>
+    </div>
+  )
+}
+
+function ListRow(props: { config: SavedConfig; onDeleted: () => void }) {
+  const navigate = useNavigate()
+  return (
+    <li
+      class="grid cursor-pointer grid-cols-12 items-center gap-4 px-6 py-4 hover:bg-gray-50"
+      onClick={() => navigate(`/configs/${props.config.id}`)}
+    >
+      {/* Config name + scenario path */}
+      <div class="col-span-12 flex items-center gap-3 sm:col-span-5 lg:col-span-4">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+          <Icon
+            path={serverStack}
+            class="h-5 w-5"
+          />
+        </div>
+        <div class="min-w-0">
+          <div class="truncate text-sm font-semibold text-gray-900">
+            {props.config.name}
+          </div>
+          <div class="truncate font-mono text-xs text-gray-500">
+            {props.config.scenario} ·{' '}
+            <span class="text-gray-400">{props.config.scenarioPath}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Players */}
+      <div class="col-span-4 sm:col-span-2">
+        <div class="text-xs font-medium text-gray-500 sm:hidden">Players</div>
+        <div class="flex items-center gap-1.5 text-sm text-gray-900">
+          <Icon
+            path={userGroup}
+            class="h-4 w-4 text-gray-400"
+          />
+          {props.config.maxPlayers}
+        </div>
+      </div>
+
+      {/* Mods */}
+      <div class="col-span-4 sm:col-span-1">
+        <div class="text-xs font-medium text-gray-500 sm:hidden">Mods</div>
+        <div class="flex items-center gap-1.5 text-sm text-gray-900">
+          <Icon
+            path={puzzlePiece}
+            class="h-4 w-4 text-gray-400"
+          />
+          {props.config.modCount}
+        </div>
+      </div>
+
+      {/* Platform — hidden until lg to free space at intermediate widths */}
+      <div class="hidden lg:col-span-2 lg:block">
+        <PlatformBadge crossPlatform={props.config.crossPlatform} />
+      </div>
+
+      {/* Edited — hidden until lg */}
+      <div class="hidden lg:col-span-1 lg:block">
+        <div class="text-sm whitespace-nowrap text-gray-600">
+          {props.config.lastEdited}
+        </div>
+      </div>
+
+      {/* Status */}
+      <div class="col-span-6 flex sm:col-span-2 lg:col-span-1">
+        <StatusBadge status={props.config.status} />
+      </div>
+
+      {/* Actions */}
+      <div class="col-span-6 flex justify-end gap-1.5 sm:col-span-2 lg:col-span-1">
+        <DuplicateConfigButton config={props.config} />
+        <CopyConfigButton config={props.config} />
+        <DeleteConfigButton
+          config={props.config}
+          onDeleted={props.onDeleted}
+        />
+      </div>
+    </li>
+  )
+}
+
+function DeleteConfigButton(props: {
+  config: SavedConfig
+  onDeleted: () => void
+}) {
+  const [busy, setBusy] = createSignal(false)
+
+  async function handleDelete(e: MouseEvent) {
+    e.stopPropagation()
+    if (busy()) return
+    if (
+      !window.confirm(
+        `Delete "${props.config.name}"? This can't be undone.`,
+      )
+    ) {
+      return
+    }
+    setBusy(true)
+    try {
+      await deleteConfig(props.config.id)
+      props.onDeleted()
+    } catch (err) {
+      console.error('[home] delete failed', err)
+      alert(err instanceof Error ? err.message : 'Could not delete config.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => void handleDelete(e)}
+      disabled={busy()}
+      title="Delete config"
+      aria-label={`Delete ${props.config.name}`}
+      class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition-colors hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      <Icon
+        path={trash}
+        class="h-4 w-4"
+      />
+    </button>
+  )
+}
+
+function CopyConfigButton(props: { config: SavedConfig }) {
+  const [busy, setBusy] = createSignal(false)
+  const [copied, setCopied] = createSignal(false)
+
+  async function handleCopy(e: MouseEvent) {
+    e.stopPropagation()
+    if (busy()) return
+    setBusy(true)
+    try {
+      // Summary row doesn't include the full serverConfig, so fetch the
+      // detail and copy the real JSON.
+      const detail = await getConfig(props.config.id)
+      const json = JSON.stringify(detail.config, null, 2)
+      await navigator.clipboard.writeText(json)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch (err) {
+      console.error('[home] copy json failed', err)
+      alert(err instanceof Error ? err.message : 'Could not copy JSON.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => void handleCopy(e)}
+      disabled={busy()}
+      title={copied() ? 'Copied!' : 'Copy serverconfig.json'}
+      aria-label={`Copy ${props.config.name} as JSON`}
+      class={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed ${
+        copied()
+          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+          : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+      }`}
+    >
+      <Icon
+        path={copied() ? check : clipboard}
+        class="h-4 w-4"
+      />
+    </button>
+  )
+}
+
+function DuplicateConfigButton(props: { config: SavedConfig }) {
+  function handleDuplicate(e: MouseEvent) {
+    e.stopPropagation()
+    // Mock: a real implementation would POST a new config with `${name} (copy)`
+    // and the same fields, then route to the editor.
+    console.log('Duplicate config as base:', props.config.name)
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => handleDuplicate(e)}
+      title="Duplicate as new config"
+      aria-label={`Duplicate ${props.config.name} as a new config`}
+      class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+    >
+      <Icon
+        path={documentDuplicate}
+        class="h-4 w-4"
+      />
+    </button>
+  )
+}
+
+function PlatformBadge(props: { crossPlatform: boolean }) {
+  return (
+    <span class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
+      <Icon
+        path={globeAlt}
+        class="h-3 w-3 text-gray-400"
+      />
+      {props.crossPlatform ? 'PC + Console' : 'PC'}
+    </span>
+  )
+}
+
+function PendingInvitationsBanner(props: { count: number }) {
+  const label = () =>
+    props.count === 1
+      ? 'You have 1 pending collection invitation'
+      : `You have ${props.count} pending collection invitations`
+  return (
+    <A
+      href="/collections"
+      class="mb-8 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900 hover:bg-amber-100"
+    >
+      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+        <Icon
+          path={envelope}
+          class="h-5 w-5"
+        />
+      </div>
+      <div class="flex flex-1 flex-wrap items-center justify-between gap-2">
+        <p class="font-semibold">{label()}</p>
+        <span class="text-xs font-medium text-amber-900 underline-offset-2 hover:underline">
+          Review →
+        </span>
+      </div>
+    </A>
+  )
+}
+
+function TrialBanner(props: {
+  periodEnd: string | null | undefined
+  onManage: () => void
+}) {
+  const daysLeft = () => {
+    if (!props.periodEnd) return null
+    const ms = new Date(props.periodEnd).getTime() - Date.now()
+    if (Number.isNaN(ms)) return null
+    return Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)))
+  }
+  const label = () => {
+    const d = daysLeft()
+    if (d === null) return 'Your free trial is active.'
+    if (d === 0) return 'Last day of your free trial.'
+    if (d === 1) return '1 day left in your free trial.'
+    return `${d} days left in your free trial.`
+  }
+  return (
+    <div class="mb-8 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-900 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="font-semibold">{label()}</p>
+        <p class="mt-0.5 text-xs text-emerald-800">
+          You're on Pro until the trial ends. Cancel anytime in the billing
+          portal — no charge unless you stay past day 30.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={props.onManage}
+        class="self-start rounded-full bg-emerald-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 sm:self-auto"
+      >
+        Manage subscription
+      </button>
+    </div>
+  )
+}
+
+function StatusBadge(props: { status: ConfigStatus }) {
+  const styles: Record<ConfigStatus, string> = {
+    live: 'bg-emerald-50 text-emerald-700',
+    draft: 'bg-amber-50 text-amber-700',
+    archived: 'bg-gray-100 text-gray-500',
+  }
+  return (
+    <span
+      class={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${styles[props.status]}`}
+    >
+      {props.status === 'live' && 'Live'}
+      {props.status === 'draft' && 'Draft'}
+      {props.status === 'archived' && 'Archived'}
+    </span>
+  )
+}
+
+function NoMatchesState(props: { onClear: () => void }) {
+  return (
+    <div class="mt-12 rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-12 text-center">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-gray-400 shadow-sm">
+        <Icon
+          path={magnifyingGlass}
+          class="h-6 w-6"
+        />
+      </div>
+      <h2 class="mt-5 text-lg font-semibold text-gray-900">No configs match</h2>
+      <p class="mx-auto mt-2 max-w-sm text-sm text-gray-600">
+        Try a different status or search term.
+      </p>
+      <button
+        type="button"
+        onClick={() => props.onClear()}
+        class="mt-6 inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+      >
+        Clear filters
+      </button>
+    </div>
+  )
+}
+
+function PlanPill(props: { tier: string }) {
+  if (props.tier === 'free') return null
+  return (
+    <span class="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase">
+      Pro
+    </span>
+  )
+}
+
+function EmptyState(props: { canCreate: boolean }) {
+  const navigate = useNavigate()
+  return (
+    <div class="mt-12 rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-12 text-center">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-gray-400 shadow-sm">
+        <Icon
+          path={documentDuplicate}
+          class="h-6 w-6"
+        />
+      </div>
+      <h2 class="mt-5 text-lg font-semibold text-gray-900">No configs yet</h2>
+      <p class="mx-auto mt-2 max-w-sm text-sm text-gray-600">
+        Save your first Reforger server config and it'll show up here. Build
+        once, reuse forever.
+      </p>
+      <button
+        class="mt-6 inline-flex items-center gap-2 rounded-full bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-400"
+        type="button"
+        disabled={!props.canCreate}
+        title={
+          props.canCreate
+            ? 'Create your first config'
+            : 'Verify your email first'
+        }
+        onClick={() => navigate('/configs/new')}
+      >
+        <Icon
+          path={plus}
+          class="h-4 w-4"
+        />
+        Create your first config
+      </button>
+    </div>
+  )
+}
+
+function LoadingState() {
+  return (
+    <div class="mt-6 space-y-2">
+      <For each={[0, 1, 2]}>
+        {() => (
+          <div class="h-16 animate-pulse rounded-2xl border border-gray-100 bg-gray-50" />
+        )}
+      </For>
+    </div>
+  )
+}
+
+function ErrorState(props: { onRetry: () => void }) {
+  return (
+    <div class="mt-12 rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+      <h2 class="text-lg font-semibold text-red-900">
+        Couldn't load your configs
+      </h2>
+      <p class="mx-auto mt-2 max-w-sm text-sm text-red-700">
+        The server didn't respond. Check your connection and try again.
+      </p>
+      <button
+        type="button"
+        onClick={() => props.onRetry()}
+        class="mt-6 inline-flex items-center gap-2 rounded-full bg-red-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-800"
+      >
+        <Icon
+          path={arrowPath}
+          class="h-4 w-4"
+        />
+        Retry
+      </button>
+    </div>
+  )
+}

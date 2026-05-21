@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="logoATitle">
+  <title id="logoATitle">MilSimLab — Stencil M</title>
+  <rect width="200" height="200" fill="#ffffff"/>
+  <g fill="#0a0a0a" stroke-linejoin="round">
+    <!-- Outer M shape with stencil bridge cuts -->
+    <!-- Left vertical bar (split by stencil gap at y=95-105) -->
+    <rect x="30" y="35" width="30" height="60"/>
+    <rect x="30" y="105" width="30" height="60"/>
+    <!-- Right vertical bar (split by stencil gap at y=95-105) -->
+    <rect x="140" y="35" width="30" height="60"/>
+    <rect x="140" y="105" width="30" height="60"/>
+    <!-- Left inner diagonal (split by gap near top) -->
+    <polygon points="60,35 80,35 100,95 100,115 95,115 60,55"/>
+    <!-- Right inner diagonal (split by gap near top) -->
+    <polygon points="120,35 140,35 140,55 105,115 100,115 100,95"/>
+  </g>
+</svg>
