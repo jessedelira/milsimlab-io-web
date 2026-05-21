@@ -80,16 +80,18 @@ export function LandingPage() {
       <section class="mx-auto max-w-6xl px-6 pt-12 pb-24 sm:pt-20">
         <div class="mx-auto max-w-3xl text-center">
           <h1 class="text-5xl font-semibold tracking-tight text-gray-900 sm:text-7xl">
-            A library for your
+            Build Reforger configs
             <br />
             <span class="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">
-              Reforger configs.
+              without touching JSON.
             </span>
           </h1>
 
           <p class="mx-auto mt-6 max-w-xl text-lg text-gray-600 sm:text-xl">
-            Stop maintaining a folder of one-off JSONs. Build, save, and reuse
-            server configs for every scenario.
+            Hand-editing serverconfig.json is miserable. MilSim Lab turns the
+            workshop into a form — paste a mod ID, pick a scenario, copy a
+            config that just works. No raw JSON, no 20 open tabs, no broken
+            server on game night.
           </p>
 
           <div class="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -271,6 +273,7 @@ export function LandingPage() {
       <section class="mx-auto max-w-4xl px-6 py-24 text-center">
         <h2 class="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
           Your next op deserves better than Notepad.
+          Leave the 
         </h2>
         <p class="mx-auto mt-4 max-w-xl text-lg text-gray-600">
           Spin up a config in minutes. Keep it forever.
