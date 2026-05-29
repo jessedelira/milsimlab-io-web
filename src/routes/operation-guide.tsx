@@ -59,11 +59,11 @@ export function OperationGuidePage() {
   }
 
   return (
-    <div class="min-h-screen bg-white">
+    <div class="min-h-screen bg-steel-50">
       <Show
         when={!resource.loading && resource()}
         fallback={
-          <div class="mx-auto max-w-md px-6 py-24 text-center text-sm text-gray-500">
+          <div class="mx-auto max-w-md px-6 py-24 text-center text-sm text-steel-500">
             Loading…
           </div>
         }
@@ -74,24 +74,24 @@ export function OperationGuidePage() {
             <>
               {/* Header — visually identical to the /configs/:id header so
                   switching tabs feels like a body swap, not a page change. */}
-              <header class="sticky top-0 z-20 border-b border-gray-200 bg-white">
+              <header class="sticky top-0 z-20 border-b border-steel-200 bg-white">
                 <div class="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-6 py-4">
                   <div class="flex min-w-0 items-center gap-3">
                     <button
                       type="button"
                       onClick={() => navigate('/home')}
                       title="Back to home"
-                      class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 text-gray-700 hover:bg-gray-50"
+                      class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-steel-300 text-steel-700 hover:bg-steel-100"
                     >
                       <Icon
                         path={arrowLeft}
                         class="h-4 w-4"
                       />
                     </button>
-                    <div class="flex min-w-0 items-center gap-1 text-sm text-gray-500">
+                    <div class="flex min-w-0 items-center gap-1 text-sm text-steel-500">
                       <A
                         href="/home"
-                        class="hover:text-gray-900"
+                        class="hover:text-ink-900"
                       >
                         Configs
                       </A>
@@ -99,7 +99,7 @@ export function OperationGuidePage() {
                         path={chevronRight}
                         class="h-3.5 w-3.5"
                       />
-                      <span class="truncate font-medium text-gray-900">
+                      <span class="truncate font-medium text-ink-900">
                         {cfg.name}
                       </span>
                     </div>
@@ -107,20 +107,20 @@ export function OperationGuidePage() {
 
                   <div class="flex items-center gap-2">
                     {/* Tab toggle — same one rendered on /configs/:id */}
-                    <div class="hidden items-center gap-1 rounded-full border border-gray-200 bg-white p-0.5 sm:flex">
+                    <div class="hidden items-center gap-1 rounded-none border border-steel-300 bg-white p-0.5 sm:flex">
                       <A
                         href={`/configs/${cfg.id}`}
-                        class="rounded-full px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                        class="rounded-none px-3 py-1 text-xs font-medium text-steel-700 hover:bg-steel-100"
                       >
                         Config
                       </A>
-                      <span class="rounded-full bg-gray-900 px-3 py-1 text-xs font-medium text-white">
+                      <span class="rounded-none bg-ink-900 px-3 py-1 text-xs font-medium text-white">
                         Operation guide
                       </span>
                     </div>
 
                     <Show when={savedNotice()}>
-                      <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                      <span class="tac-label inline-flex items-center gap-1 border border-olive-600 px-2.5 py-1 text-olive-700">
                         <Icon
                           path={check}
                           class="h-3.5 w-3.5"
@@ -131,7 +131,7 @@ export function OperationGuidePage() {
                     <Show when={saveError()}>
                       <span
                         title={saveError()}
-                        class="inline-flex items-center rounded-full bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700"
+                        class="inline-flex items-center rounded-none border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700"
                       >
                         {saveError()}
                       </span>
@@ -141,7 +141,7 @@ export function OperationGuidePage() {
                       type="button"
                       onClick={() => void handleSave()}
                       disabled={!canEdit() || !dirty() || saving()}
-                      class="rounded-full bg-gray-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-400"
+                      class="rounded-none bg-ink-900 px-4 py-2 text-sm font-medium text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-400"
                     >
                       {saving() ? 'Saving…' : 'Save'}
                     </button>
@@ -159,10 +159,10 @@ export function OperationGuidePage() {
                 >
                   <section class="space-y-3">
                     <div class="flex items-baseline justify-between gap-3">
-                      <h2 class="text-base font-semibold text-gray-900">
+                      <h2 class="text-base font-bold tracking-tight text-ink-900 uppercase">
                         Briefing
                       </h2>
-                      <span class="text-xs text-gray-500">
+                      <span class="font-mono text-xs text-steel-500">
                         Markdown · use the toolbar for headings, lists, and
                         links
                       </span>
@@ -193,26 +193,26 @@ export function OperationGuidePage() {
 
 function UpgradeOverlay() {
   return (
-    <div class="rounded-2xl border border-dashed border-emerald-300 bg-gradient-to-br from-emerald-50 to-white p-12 text-center">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+    <div class="rounded-none border border-dashed border-steel-300 bg-steel-50 p-12 text-center">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-none bg-ink-900 text-olive-300">
         <Icon
           path={lockClosed}
           class="h-6 w-6"
         />
       </div>
-      <p class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase">
+      <p class="tac-label mt-4 inline-flex items-center gap-1.5 border border-olive-600 px-2.5 py-1 text-olive-700">
         Pro feature
       </p>
-      <h3 class="mt-3 text-2xl font-semibold text-gray-900">
+      <h3 class="mt-3 text-2xl font-extrabold tracking-tight text-ink-900">
         The Operation Guide is part of Pro.
       </h3>
-      <p class="mx-auto mt-2 max-w-md text-sm text-gray-600">
+      <p class="mx-auto mt-2 max-w-md text-sm text-steel-600">
         Write briefings, attach maps and ORBAT graphics, keep it all next to
         the config that loads them.
       </p>
       <A
         href="/checkout?tier=pro"
-        class="mt-6 inline-flex items-center gap-2 rounded-full bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-800"
+        class="mt-6 inline-flex items-center gap-2 rounded-none bg-ink-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-ink-800"
       >
         Upgrade to Pro
       </A>

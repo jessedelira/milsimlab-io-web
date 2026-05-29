@@ -40,56 +40,56 @@ export function CheckoutDonePage() {
   })
 
   return (
-    <div class="flex min-h-screen items-center justify-center bg-white px-6">
+    <div class="flex min-h-screen items-center justify-center bg-steel-50 px-6 text-ink-900">
       <div class="max-w-md text-center">
         <Switch>
           <Match when={status() === 'success'}>
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-none border border-olive-600 bg-olive-100 text-olive-700">
               <Icon
                 path={check}
                 class="h-7 w-7"
               />
             </div>
-            <h1 class="mt-6 text-2xl font-semibold text-gray-900">
+            <h1 class="mt-6 text-2xl font-extrabold tracking-tight text-ink-900 uppercase">
               You're in.
             </h1>
-            <p class="mt-2 text-sm text-gray-600">
+            <p class="mt-2 text-sm text-steel-600">
               {refreshing()
                 ? 'Activating your plan…'
-                : "Subscription active. Welcome aboard."}
+                : 'Subscription active. Welcome aboard.'}
             </p>
             <button
               type="button"
               onClick={() => navigate('/home')}
               disabled={refreshing()}
-              class="mt-6 rounded-full bg-gray-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+              class="mt-6 rounded-none bg-ink-900 px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase hover:bg-ink-800 disabled:opacity-50"
             >
               Go to your configs
             </button>
           </Match>
           <Match when={status() === 'cancel'}>
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-gray-500">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-none border border-steel-300 bg-steel-100 text-steel-500">
               <Icon
                 path={xMark}
                 class="h-7 w-7"
               />
             </div>
-            <h1 class="mt-6 text-2xl font-semibold text-gray-900">
+            <h1 class="mt-6 text-2xl font-extrabold tracking-tight text-ink-900 uppercase">
               Payment canceled
             </h1>
-            <p class="mt-2 text-sm text-gray-600">
+            <p class="mt-2 text-sm text-steel-600">
               No charge was made. You can pick a plan whenever you're ready.
             </p>
             <div class="mt-6 flex justify-center gap-3">
               <A
                 href="/"
-                class="rounded-full border border-gray-200 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                class="rounded-none border border-steel-300 bg-white px-5 py-2.5 text-sm font-bold tracking-tight text-steel-700 uppercase hover:bg-steel-100"
               >
                 Back to pricing
               </A>
               <A
                 href="/home"
-                class="rounded-full bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-800"
+                class="rounded-none bg-ink-900 px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase hover:bg-ink-800"
               >
                 Continue on Free
               </A>

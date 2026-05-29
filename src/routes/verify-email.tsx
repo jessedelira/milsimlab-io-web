@@ -78,27 +78,29 @@ export function VerifyEmailPage() {
   }
 
   return (
-    <div class="min-h-screen bg-white">
-      <header class="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <A
-          href="/home"
-          class="text-lg font-semibold tracking-tight text-gray-900"
-        >
-          MilSimLab
-        </A>
+    <div class="min-h-screen bg-steel-50 text-ink-900">
+      <header class="border-b border-ink-800 bg-ink-950 text-steel-100">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <A
+            href="/home"
+            class="text-base font-black tracking-tight text-white uppercase"
+          >
+            MilSimLab
+          </A>
+        </div>
       </header>
 
       <main class="mx-auto flex max-w-md flex-col px-6 pt-12 pb-24">
         <div class="text-center">
-          <div class="mb-6 inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-medium text-gray-600">
+          <div class="tac-label mb-6 inline-flex items-center border border-steel-300 bg-white px-3 py-1.5 text-steel-600">
             Verify your email
           </div>
-          <h1 class="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+          <h1 class="text-4xl font-extrabold tracking-tight text-ink-900 uppercase sm:text-5xl">
             Check your inbox.
           </h1>
-          <p class="mt-3 text-base text-gray-600">
+          <p class="mt-3 text-base text-steel-600">
             We sent a 6-digit code to{' '}
-            <span class="font-medium text-gray-900">{user()?.email}</span>.
+            <span class="font-medium text-ink-900">{user()?.email}</span>.
             Enter it below to confirm your address.
           </p>
         </div>
@@ -107,9 +109,9 @@ export function VerifyEmailPage() {
           class="mt-10 space-y-4"
           onSubmit={handleSubmit}
         >
-          <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <div class="rounded-none border border-steel-200 bg-white p-6">
             <label
-              class="block text-xs font-medium text-gray-500"
+              class="tac-label block text-steel-500"
               for="code"
             >
               Verification code
@@ -128,12 +130,12 @@ export function VerifyEmailPage() {
                 setCode(next)
                 if (error()) setError(undefined)
               }}
-              class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] text-gray-900 focus:border-gray-900 focus:outline-none"
+              class="mt-2 w-full rounded-none border border-steel-300 bg-steel-50 px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] text-ink-900 focus:border-ink-900 focus:bg-white focus:outline-none"
               placeholder="000000"
               autofocus
             />
             <Show when={error()}>
-              <p class="mt-3 flex items-start gap-1 text-sm text-red-600">
+              <p class="tac-label mt-3 flex items-start gap-1.5 text-red-600">
                 <span aria-hidden="true">⚠</span>
                 <span>{error()}</span>
               </p>
@@ -141,14 +143,14 @@ export function VerifyEmailPage() {
           </div>
 
           <button
-            class="w-full rounded-full bg-gray-900 px-6 py-3 text-base font-medium text-white shadow-sm hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+            class="w-full rounded-none bg-ink-900 px-6 py-3 text-base font-bold tracking-tight text-white uppercase hover:bg-ink-800 disabled:cursor-not-allowed disabled:opacity-50"
             type="submit"
             disabled={submitting() || code().length !== 6}
           >
             {submitting() ? 'Verifying…' : 'Verify email'}
           </button>
 
-          <div class="text-center text-sm text-gray-500">
+          <div class="text-center text-sm text-steel-500">
             <Show
               when={cooldown() > 0}
               fallback={
@@ -156,29 +158,29 @@ export function VerifyEmailPage() {
                   type="button"
                   onClick={handleResend}
                   disabled={resending()}
-                  class="font-medium text-gray-900 hover:underline disabled:opacity-50"
+                  class="font-medium text-olive-600 hover:underline disabled:opacity-50"
                 >
                   {resending() ? 'Sending…' : 'Resend code'}
                 </button>
               }
             >
               Didn't get it? Resend in{' '}
-              <span class="font-mono text-gray-900">
+              <span class="font-mono text-ink-900">
                 0:{cooldown().toString().padStart(2, '0')}
               </span>
             </Show>
             <Show when={resentNotice()}>
-              <span class="ml-2 text-emerald-600">✓ Sent</span>
+              <span class="ml-2 font-medium text-olive-600">✓ Sent</span>
             </Show>
           </div>
         </form>
 
-        <p class="mt-10 text-center text-xs text-gray-500">
+        <p class="mt-10 text-center text-xs text-steel-500">
           Wrong email?{' '}
           <button
             type="button"
             onClick={() => void handleSignOut()}
-            class="font-medium text-gray-900 hover:underline"
+            class="font-medium text-olive-600 hover:underline"
           >
             Sign out and start over
           </button>

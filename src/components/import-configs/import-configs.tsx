@@ -264,15 +264,15 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
         onClick={handleClose}
       />
 
-      <div class="relative z-50 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl">
+      <div class="relative z-50 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-none border border-steel-300 bg-white shadow-xl">
         {/* Header */}
-        <div class="flex items-start justify-between border-b border-gray-100 px-6 py-5">
+        <div class="flex items-start justify-between border-b border-steel-200 px-6 py-5">
           <div>
-            <h2 class="text-xl font-semibold tracking-tight text-gray-900">
+            <h2 class="text-xl font-extrabold tracking-tight text-ink-900 uppercase">
               Import configs
             </h2>
-            <p class="mt-1 text-sm text-gray-600">
-              Drop a batch of <code class="text-xs">serverconfig.json</code>{' '}
+            <p class="mt-1 text-sm text-steel-600">
+              Drop a batch of <code class="font-mono text-xs">serverconfig.json</code>{' '}
               files to create one config per file.
             </p>
           </div>
@@ -280,7 +280,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
             type="button"
             onClick={handleClose}
             disabled={isImporting()}
-            class="rounded-full p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
+            class="rounded-none p-1.5 text-steel-400 hover:bg-steel-100 hover:text-steel-700 disabled:cursor-not-allowed disabled:opacity-50"
             aria-label="Close"
           >
             <Icon
@@ -310,7 +310,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
             </ul>
 
             <Show when={hitSlotLimit()}>
-              <div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <div class="mt-5 rounded-none border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                 <p class="font-semibold">
                   Imported {successCount()} of {totalCount()}.
                 </p>
@@ -321,7 +321,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
                 <button
                   type="button"
                   onClick={handleUpgrade}
-                  class="mt-3 inline-flex items-center gap-2 rounded-full bg-amber-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-800"
+                  class="mt-3 inline-flex items-center gap-2 rounded-none bg-ink-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-ink-800"
                 >
                   Upgrade to Pro
                 </button>
@@ -329,7 +329,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
             </Show>
 
             <Show when={batchDone() && !hitSlotLimit() && totalCount() > 0}>
-              <div class="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+              <div class="mt-5 rounded-none border border-olive-300 bg-olive-100 px-4 py-3 text-sm text-olive-800">
                 <p class="font-semibold">
                   Imported {successCount()} of {totalCount()}.
                 </p>
@@ -339,13 +339,13 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
         </div>
 
         {/* Footer */}
-        <div class="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50 px-6 py-4">
+        <div class="flex items-center justify-end gap-2 border-t border-steel-200 bg-steel-50 px-6 py-4">
           <Show when={!batchDone()}>
             <button
               type="button"
               onClick={handleClose}
               disabled={isImporting()}
-              class="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              class="rounded-none border border-steel-300 bg-white px-4 py-2 text-sm font-medium text-steel-700 hover:bg-steel-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancel
             </button>
@@ -354,7 +354,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
             <button
               type="button"
               onClick={() => props.onClose()}
-              class="rounded-full bg-gray-900 px-5 py-2 text-sm font-medium text-white hover:bg-gray-800"
+              class="rounded-none bg-ink-900 px-5 py-2 text-sm font-medium text-white hover:bg-ink-800"
             >
               Done
             </button>
@@ -377,23 +377,23 @@ function Dropzone(props: {
       onDrop={(e) => props.onDrop(e)}
       onDragOver={(e) => props.onDragOver(e)}
       onDragLeave={(e) => props.onDragLeave(e)}
-      class={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
+      class={`flex cursor-pointer flex-col items-center justify-center rounded-none border-2 border-dashed px-6 py-10 text-center transition-colors ${
         props.isDragging
-          ? 'border-gray-900 bg-gray-50'
-          : 'border-gray-200 bg-white hover:bg-gray-50'
+          ? 'border-ink-900 bg-steel-50'
+          : 'border-steel-300 bg-white hover:bg-steel-50'
       }`}
     >
-      <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100 text-gray-600">
+      <div class="flex h-12 w-12 items-center justify-center rounded-none bg-steel-100 text-steel-600">
         <Icon
           path={arrowUpTray}
           class="h-6 w-6"
         />
       </div>
-      <p class="mt-4 text-sm font-medium text-gray-900">
-        Drop <code class="text-xs">.json</code> files here
+      <p class="mt-4 text-sm font-medium text-ink-900">
+        Drop <code class="font-mono text-xs">.json</code> files here
       </p>
-      <p class="mt-1 text-xs text-gray-500">or click to choose files</p>
-      <p class="mt-3 text-[11px] text-gray-400">
+      <p class="mt-1 text-xs text-steel-500">or click to choose files</p>
+      <p class="mt-3 text-[11px] text-steel-400">
         Up to 1 MB per file. One config will be created per file.
       </p>
       <input
@@ -411,20 +411,20 @@ function ImportRowItem(props: { row: ImportRow }) {
   const tone = () => {
     switch (props.row.status) {
       case 'success':
-        return 'border-emerald-200 bg-emerald-50 text-emerald-900'
+        return 'border-olive-300 bg-olive-100 text-olive-800'
       case 'skipped':
         return 'border-amber-200 bg-amber-50 text-amber-900'
       case 'error':
         return 'border-red-200 bg-red-50 text-red-900'
       case 'importing':
-        return 'border-gray-300 bg-gray-50 text-gray-900'
+        return 'border-steel-300 bg-steel-50 text-ink-900'
       default:
-        return 'border-gray-200 bg-white text-gray-700'
+        return 'border-steel-200 bg-white text-steel-700'
     }
   }
   return (
     <li
-      class={`flex items-start gap-3 rounded-xl border px-3 py-2 text-sm ${tone()}`}
+      class={`flex items-start gap-3 rounded-none border px-3 py-2 text-sm ${tone()}`}
     >
       <StatusGlyph status={props.row.status} />
       <div class="min-w-0 flex-1">
@@ -445,7 +445,7 @@ function StatusGlyph(props: { status: RowStatus }) {
       <Show when={props.status === 'success'}>
         <Icon
           path={check}
-          class="h-4 w-4 text-emerald-700"
+          class="h-4 w-4 text-olive-700"
         />
       </Show>
       <Show when={props.status === 'skipped' || props.status === 'error'}>
@@ -455,10 +455,10 @@ function StatusGlyph(props: { status: RowStatus }) {
         />
       </Show>
       <Show when={props.status === 'importing'}>
-        <span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-gray-400 border-t-transparent" />
+        <span class="inline-block h-3 w-3 animate-spin rounded-none border-2 border-steel-400 border-t-transparent" />
       </Show>
       <Show when={props.status === 'pending'}>
-        <span class="inline-block h-2 w-2 rounded-full bg-gray-300" />
+        <span class="inline-block h-2 w-2 rounded-none bg-steel-300" />
       </Show>
     </div>
   )

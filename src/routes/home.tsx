@@ -126,7 +126,7 @@ export function Home() {
   }
 
   return (
-    <div class="min-h-screen bg-white">
+    <div class="min-h-screen bg-steel-50">
       <main class="mx-auto max-w-7xl px-6 py-12">
         <Show when={user() && !isVerified()}>
           <div class="mb-8">
@@ -148,8 +148,8 @@ export function Home() {
         {/* Page header */}
         <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div class="flex items-center gap-2">
-              <p class="text-sm font-medium text-gray-500">
+            <div class="flex items-center gap-2.5">
+              <p class="tac-label text-steel-500">
                 Welcome back, {user()?.username}
               </p>
               <PlanPill tier={tier()} />
@@ -159,29 +159,29 @@ export function Home() {
                   <button
                     type="button"
                     onClick={() => navigate('/checkout?tier=pro')}
-                    class="text-xs font-medium text-emerald-700 hover:text-emerald-900 hover:underline"
+                    class="tac-label text-olive-600 transition-colors hover:text-olive-700"
                   >
-                    Upgrade to Pro →
+                    Upgrade to Pro
                   </button>
                 }
               >
                 <button
                   type="button"
                   onClick={() => void openBillingPortal()}
-                  class="text-xs font-medium text-gray-500 hover:text-gray-900 hover:underline"
+                  class="tac-label text-steel-500 transition-colors hover:text-ink-900"
                 >
                   Manage subscription
                 </button>
               </Show>
             </div>
-            <h1 class="mt-1 text-4xl font-semibold tracking-tight text-gray-900">
+            <h1 class="mt-2 font-display text-4xl font-black tracking-tight text-ink-900 uppercase">
               Your configs
             </h1>
-            <p class="mt-2 text-base text-gray-600">
-              Every server you've built, ready to spin up.{' '}
+            <p class="mt-2 text-base text-steel-600">
+              Every server config you've built, in one place.{' '}
               <A
                 href="/collections"
-                class="font-medium text-gray-900 hover:underline"
+                class="font-medium text-olive-600 hover:text-olive-700 hover:underline"
               >
                 Collections →
               </A>
@@ -189,7 +189,7 @@ export function Home() {
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button
-              class="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              class="inline-flex items-center justify-center gap-2 border border-steel-300 bg-white px-4 py-2.5 text-sm font-medium text-steel-700 transition-colors hover:bg-steel-100 disabled:cursor-not-allowed disabled:opacity-50"
               type="button"
               disabled={!isVerified()}
               title={
@@ -206,7 +206,7 @@ export function Home() {
               Import configs
             </button>
             <button
-              class="inline-flex items-center justify-center gap-2 rounded-full bg-gray-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-400"
+              class="inline-flex items-center justify-center gap-2 bg-ink-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-400"
               type="button"
               disabled={!canCreate()}
               title={createButtonTitle()}
@@ -222,23 +222,19 @@ export function Home() {
         </div>
 
         {/* Toolbar */}
-        <div class="mt-10 space-y-3 border-b border-gray-100 pb-4">
-          <div class="text-sm text-gray-500">
+        <div class="mt-10 space-y-3 border-b border-steel-200 pb-4">
+          <div class="tac-label text-steel-500">
             <Show
               when={hasActiveFilters()}
               fallback={
                 <>
-                  <span class="font-medium text-gray-900">
-                    {configs().length}
-                  </span>
+                  <span class="text-ink-900">{configs().length}</span>
                   {configs().length === 1 ? ' config' : ' configs'}
                 </>
               }
             >
-              <span class="font-medium text-gray-900">
-                {filteredConfigs().length}
-              </span>
-              {' of '}
+              <span class="text-ink-900">{filteredConfigs().length}</span>
+              {' / '}
               <span>{configs().length}</span>
               {configs().length === 1 ? ' config' : ' configs'}
             </Show>
@@ -319,18 +315,16 @@ function StatusFilterTabs(props: {
             <button
               type="button"
               onClick={() => props.onChange(tab.value)}
-              class={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+              class={`tac-label inline-flex items-center gap-2 border px-3 py-1.5 transition-colors ${
                 isActive()
-                  ? 'border-gray-900 bg-gray-900 text-white'
-                  : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                  ? 'border-ink-900 bg-ink-900 text-white'
+                  : 'border-steel-300 bg-white text-steel-700 hover:bg-steel-100'
               }`}
             >
               {tab.label}
               <span
-                class={`rounded-full px-1.5 text-[10px] leading-tight ${
-                  isActive()
-                    ? 'bg-white/20 text-white'
-                    : 'bg-gray-100 text-gray-500'
+                class={`font-mono ${
+                  isActive() ? 'text-steel-300' : 'text-steel-400'
                 }`}
               >
                 {props.counts[tab.value]}
@@ -348,20 +342,20 @@ function SearchInput(props: { value: string; onInput: Setter<string> }) {
     <div class="relative w-full sm:w-64">
       <Icon
         path={magnifyingGlass}
-        class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400"
+        class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-steel-400"
       />
       <input
         type="text"
         placeholder="Search by name..."
         value={props.value}
         onInput={(e) => props.onInput(e.currentTarget.value)}
-        class="w-full rounded-full border border-gray-200 bg-white py-2 pr-8 pl-9 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none"
+        class="w-full rounded-none border border-steel-300 bg-white py-2 pr-8 pl-9 text-sm text-ink-900 placeholder-steel-400 focus:border-olive-600 focus:outline-none"
       />
       <Show when={props.value !== ''}>
         <button
           type="button"
           onClick={() => props.onInput('')}
-          class="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+          class="absolute top-1/2 right-2 -translate-y-1/2 p-1 text-steel-400 hover:bg-steel-100 hover:text-ink-900"
           aria-label="Clear search"
         >
           <Icon
@@ -376,9 +370,9 @@ function SearchInput(props: { value: string; onInput: Setter<string> }) {
 
 function ListView(props: { configs: SavedConfig[]; onDeleted: () => void }) {
   return (
-    <div class="mt-6 overflow-hidden rounded-2xl border border-gray-200">
+    <div class="mt-6 overflow-hidden border border-steel-200">
       {/* Column header */}
-      <div class="hidden border-b border-gray-100 bg-gray-50 px-6 py-3 text-xs font-medium text-gray-500 uppercase sm:grid sm:grid-cols-12 sm:gap-4">
+      <div class="tac-label hidden border-b border-steel-200 bg-steel-100 px-6 py-3 text-steel-500 sm:grid sm:grid-cols-12 sm:gap-4">
         <div class="sm:col-span-5 lg:col-span-4">Config</div>
         <div class="sm:col-span-2">Players</div>
         <div class="sm:col-span-1">Mods</div>
@@ -389,7 +383,7 @@ function ListView(props: { configs: SavedConfig[]; onDeleted: () => void }) {
       </div>
 
       {/* Rows */}
-      <ul class="divide-y divide-gray-100 bg-white">
+      <ul class="divide-y divide-steel-200 bg-white">
         <For each={props.configs}>
           {(config) => (
             <ListRow
@@ -407,35 +401,35 @@ function ListRow(props: { config: SavedConfig; onDeleted: () => void }) {
   const navigate = useNavigate()
   return (
     <li
-      class="grid cursor-pointer grid-cols-12 items-center gap-4 px-6 py-4 hover:bg-gray-50"
+      class="grid cursor-pointer grid-cols-12 items-center gap-4 px-6 py-4 transition-colors hover:bg-steel-50"
       onClick={() => navigate(`/configs/${props.config.id}`)}
     >
       {/* Config name + scenario path */}
       <div class="col-span-12 flex items-center gap-3 sm:col-span-5 lg:col-span-4">
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center border border-steel-200 bg-steel-100 text-steel-600">
           <Icon
             path={serverStack}
             class="h-5 w-5"
           />
         </div>
         <div class="min-w-0">
-          <div class="truncate text-sm font-semibold text-gray-900">
+          <div class="truncate text-sm font-semibold text-ink-900">
             {props.config.name}
           </div>
-          <div class="truncate font-mono text-xs text-gray-500">
+          <div class="truncate font-mono text-xs text-steel-500">
             {props.config.scenario} ·{' '}
-            <span class="text-gray-400">{props.config.scenarioPath}</span>
+            <span class="text-steel-400">{props.config.scenarioPath}</span>
           </div>
         </div>
       </div>
 
       {/* Players */}
       <div class="col-span-4 sm:col-span-2">
-        <div class="text-xs font-medium text-gray-500 sm:hidden">Players</div>
-        <div class="flex items-center gap-1.5 text-sm text-gray-900">
+        <div class="tac-label text-steel-500 sm:hidden">Players</div>
+        <div class="mt-1 flex items-center gap-1.5 font-mono text-sm text-ink-900 sm:mt-0">
           <Icon
             path={userGroup}
-            class="h-4 w-4 text-gray-400"
+            class="h-4 w-4 text-steel-400"
           />
           {props.config.maxPlayers}
         </div>
@@ -443,11 +437,11 @@ function ListRow(props: { config: SavedConfig; onDeleted: () => void }) {
 
       {/* Mods */}
       <div class="col-span-4 sm:col-span-1">
-        <div class="text-xs font-medium text-gray-500 sm:hidden">Mods</div>
-        <div class="flex items-center gap-1.5 text-sm text-gray-900">
+        <div class="tac-label text-steel-500 sm:hidden">Mods</div>
+        <div class="mt-1 flex items-center gap-1.5 font-mono text-sm text-ink-900 sm:mt-0">
           <Icon
             path={puzzlePiece}
-            class="h-4 w-4 text-gray-400"
+            class="h-4 w-4 text-steel-400"
           />
           {props.config.modCount}
         </div>
@@ -460,7 +454,7 @@ function ListRow(props: { config: SavedConfig; onDeleted: () => void }) {
 
       {/* Edited — hidden until lg */}
       <div class="hidden lg:col-span-1 lg:block">
-        <div class="text-sm whitespace-nowrap text-gray-600">
+        <div class="font-mono text-xs whitespace-nowrap text-steel-500">
           {props.config.lastEdited}
         </div>
       </div>
@@ -518,7 +512,7 @@ function DeleteConfigButton(props: {
       disabled={busy()}
       title="Delete config"
       aria-label={`Delete ${props.config.name}`}
-      class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition-colors hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+      class="inline-flex h-8 w-8 items-center justify-center border border-steel-300 bg-white text-steel-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Icon
         path={trash}
@@ -559,10 +553,10 @@ function CopyConfigButton(props: { config: SavedConfig }) {
       disabled={busy()}
       title={copied() ? 'Copied!' : 'Copy serverconfig.json'}
       aria-label={`Copy ${props.config.name} as JSON`}
-      class={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed ${
+      class={`inline-flex h-8 w-8 items-center justify-center border transition-colors disabled:cursor-not-allowed ${
         copied()
-          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-          : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+          ? 'border-olive-300 bg-olive-100 text-olive-700'
+          : 'border-steel-300 bg-white text-steel-600 hover:bg-steel-100 hover:text-ink-900'
       }`}
     >
       <Icon
@@ -587,7 +581,7 @@ function DuplicateConfigButton(props: { config: SavedConfig }) {
       onClick={(e) => handleDuplicate(e)}
       title="Duplicate as new config"
       aria-label={`Duplicate ${props.config.name} as a new config`}
-      class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+      class="inline-flex h-8 w-8 items-center justify-center border border-steel-300 bg-white text-steel-600 transition-colors hover:bg-steel-100 hover:text-ink-900"
     >
       <Icon
         path={documentDuplicate}
@@ -599,10 +593,10 @@ function DuplicateConfigButton(props: { config: SavedConfig }) {
 
 function PlatformBadge(props: { crossPlatform: boolean }) {
   return (
-    <span class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
+    <span class="tac-label inline-flex items-center gap-1 border border-steel-300 px-2 py-0.5 text-steel-600">
       <Icon
         path={globeAlt}
-        class="h-3 w-3 text-gray-400"
+        class="h-3 w-3 text-steel-400"
       />
       {props.crossPlatform ? 'PC + Console' : 'PC'}
     </span>
@@ -617,9 +611,9 @@ function PendingInvitationsBanner(props: { count: number }) {
   return (
     <A
       href="/collections"
-      class="mb-8 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900 hover:bg-amber-100"
+      class="mb-8 flex items-center gap-3 border border-steel-200 border-l-2 border-l-olive-600 bg-white px-5 py-4 text-sm text-ink-900 transition-colors hover:bg-steel-50"
     >
-      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+      <div class="flex h-9 w-9 shrink-0 items-center justify-center bg-steel-100 text-steel-600">
         <Icon
           path={envelope}
           class="h-5 w-5"
@@ -627,9 +621,7 @@ function PendingInvitationsBanner(props: { count: number }) {
       </div>
       <div class="flex flex-1 flex-wrap items-center justify-between gap-2">
         <p class="font-semibold">{label()}</p>
-        <span class="text-xs font-medium text-amber-900 underline-offset-2 hover:underline">
-          Review →
-        </span>
+        <span class="tac-label text-olive-600">Review →</span>
       </div>
     </A>
   )
@@ -653,10 +645,11 @@ function TrialBanner(props: {
     return `${d} days left in your free trial.`
   }
   return (
-    <div class="mb-8 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-900 sm:flex-row sm:items-center sm:justify-between">
+    <div class="mb-8 flex flex-col gap-3 border border-steel-200 border-l-2 border-l-olive-600 bg-white px-5 py-4 text-sm text-ink-900 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="font-semibold">{label()}</p>
-        <p class="mt-0.5 text-xs text-emerald-800">
+        <p class="tac-label text-olive-600">Pro trial</p>
+        <p class="mt-1.5 font-semibold">{label()}</p>
+        <p class="mt-0.5 text-xs text-steel-600">
           You're on Pro until the trial ends. Cancel anytime in the billing
           portal — no charge unless you stay past day 30.
         </p>
@@ -664,7 +657,7 @@ function TrialBanner(props: {
       <button
         type="button"
         onClick={props.onManage}
-        class="self-start rounded-full bg-emerald-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 sm:self-auto"
+        class="self-start bg-ink-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-ink-800 sm:self-auto"
       >
         Manage subscription
       </button>
@@ -674,13 +667,13 @@ function TrialBanner(props: {
 
 function StatusBadge(props: { status: ConfigStatus }) {
   const styles: Record<ConfigStatus, string> = {
-    live: 'bg-emerald-50 text-emerald-700',
-    draft: 'bg-amber-50 text-amber-700',
-    archived: 'bg-gray-100 text-gray-500',
+    live: 'border-olive-600 text-olive-700',
+    draft: 'border-steel-300 text-steel-600',
+    archived: 'border-steel-200 text-steel-400',
   }
   return (
     <span
-      class={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${styles[props.status]}`}
+      class={`tac-label inline-flex items-center border px-2 py-0.5 whitespace-nowrap ${styles[props.status]}`}
     >
       {props.status === 'live' && 'Live'}
       {props.status === 'draft' && 'Draft'}
@@ -691,21 +684,23 @@ function StatusBadge(props: { status: ConfigStatus }) {
 
 function NoMatchesState(props: { onClear: () => void }) {
   return (
-    <div class="mt-12 rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-12 text-center">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-gray-400 shadow-sm">
+    <div class="mt-12 border border-dashed border-steel-300 bg-white p-12 text-center">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center border border-steel-200 bg-steel-100 text-steel-500">
         <Icon
           path={magnifyingGlass}
           class="h-6 w-6"
         />
       </div>
-      <h2 class="mt-5 text-lg font-semibold text-gray-900">No configs match</h2>
-      <p class="mx-auto mt-2 max-w-sm text-sm text-gray-600">
+      <h2 class="mt-5 font-display text-lg font-bold tracking-tight text-ink-900 uppercase">
+        No configs match
+      </h2>
+      <p class="mx-auto mt-2 max-w-sm text-sm text-steel-600">
         Try a different status or search term.
       </p>
       <button
         type="button"
         onClick={() => props.onClear()}
-        class="mt-6 inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        class="mt-6 inline-flex items-center gap-2 border border-steel-300 bg-white px-5 py-2.5 text-sm font-medium text-steel-700 transition-colors hover:bg-steel-100"
       >
         Clear filters
       </button>
@@ -716,7 +711,7 @@ function NoMatchesState(props: { onClear: () => void }) {
 function PlanPill(props: { tier: string }) {
   if (props.tier === 'free') return null
   return (
-    <span class="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase">
+    <span class="tac-label inline-flex items-center border border-olive-600 px-2 py-0.5 text-olive-700">
       Pro
     </span>
   )
@@ -725,20 +720,22 @@ function PlanPill(props: { tier: string }) {
 function EmptyState(props: { canCreate: boolean }) {
   const navigate = useNavigate()
   return (
-    <div class="mt-12 rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-12 text-center">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-gray-400 shadow-sm">
+    <div class="mt-12 border border-dashed border-steel-300 bg-white p-12 text-center">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center border border-steel-200 bg-steel-100 text-steel-500">
         <Icon
           path={documentDuplicate}
           class="h-6 w-6"
         />
       </div>
-      <h2 class="mt-5 text-lg font-semibold text-gray-900">No configs yet</h2>
-      <p class="mx-auto mt-2 max-w-sm text-sm text-gray-600">
+      <h2 class="mt-5 font-display text-lg font-bold tracking-tight text-ink-900 uppercase">
+        No configs yet
+      </h2>
+      <p class="mx-auto mt-2 max-w-sm text-sm text-steel-600">
         Save your first Reforger server config and it'll show up here. Build
         once, reuse forever.
       </p>
       <button
-        class="mt-6 inline-flex items-center gap-2 rounded-full bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-400"
+        class="mt-6 inline-flex items-center gap-2 bg-ink-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-400"
         type="button"
         disabled={!props.canCreate}
         title={
@@ -760,29 +757,38 @@ function EmptyState(props: { canCreate: boolean }) {
 
 function LoadingState() {
   return (
-    <div class="mt-6 space-y-2">
-      <For each={[0, 1, 2]}>
-        {() => (
-          <div class="h-16 animate-pulse rounded-2xl border border-gray-100 bg-gray-50" />
-        )}
-      </For>
+    <div class="mt-6 border border-steel-200">
+      <div class="tac-label border-b border-steel-200 bg-steel-100 px-6 py-3 text-steel-500">
+        Loading…
+      </div>
+      <div class="divide-y divide-steel-200 bg-white">
+        <For each={[0, 1, 2]}>
+          {() => (
+            <div class="flex items-center gap-3 px-6 py-4">
+              <div class="h-9 w-9 shrink-0 bg-steel-100" />
+              <div class="h-3 w-48 bg-steel-100" />
+            </div>
+          )}
+        </For>
+      </div>
     </div>
   )
 }
 
 function ErrorState(props: { onRetry: () => void }) {
   return (
-    <div class="mt-12 rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
-      <h2 class="text-lg font-semibold text-red-900">
+    <div class="mt-12 border border-steel-200 border-l-2 border-l-red-600 bg-white p-8 text-center">
+      <p class="tac-label text-red-700">Connection error</p>
+      <h2 class="mt-2 font-display text-lg font-bold tracking-tight text-ink-900 uppercase">
         Couldn't load your configs
       </h2>
-      <p class="mx-auto mt-2 max-w-sm text-sm text-red-700">
+      <p class="mx-auto mt-2 max-w-sm text-sm text-steel-600">
         The server didn't respond. Check your connection and try again.
       </p>
       <button
         type="button"
         onClick={() => props.onRetry()}
-        class="mt-6 inline-flex items-center gap-2 rounded-full bg-red-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-800"
+        class="mt-6 inline-flex items-center gap-2 bg-ink-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-ink-800"
       >
         <Icon
           path={arrowPath}

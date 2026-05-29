@@ -25,22 +25,24 @@ export function VerifyEmailBanner(props: { email: string }) {
   }
 
   return (
-    <div class="flex flex-col items-start justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 sm:flex-row sm:items-center">
+    <div class="flex flex-col items-start justify-between gap-3 border border-steel-200 border-l-2 border-l-olive-600 bg-white px-5 py-4 sm:flex-row sm:items-center">
       <div class="flex items-start gap-3">
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center bg-steel-100 text-steel-600">
           <Icon
             path={envelope}
             class="h-5 w-5"
           />
         </div>
         <div class="text-sm">
-          <p class="font-semibold text-amber-900">Verify your email.</p>
-          <p class="text-amber-800">
-            Confirm <span class="font-medium">{props.email}</span> to start
+          <p class="tac-label text-olive-600">Action required</p>
+          <p class="mt-1.5 font-semibold text-ink-900">Verify your email.</p>
+          <p class="mt-0.5 text-steel-600">
+            Confirm{' '}
+            <span class="font-mono text-ink-900">{props.email}</span> to start
             saving configs.{' '}
             <Show when={resentNotice()}>
-              <span class="ml-1 font-medium text-emerald-700">
-                ✓ {resentNotice()}
+              <span class="ml-1 font-mono text-olive-700">
+                {resentNotice()}
               </span>
             </Show>
           </p>
@@ -51,13 +53,13 @@ export function VerifyEmailBanner(props: { email: string }) {
           type="button"
           onClick={() => void handleResend()}
           disabled={resending()}
-          class="rounded-full border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100 disabled:opacity-50"
+          class="border border-steel-300 bg-white px-3 py-1.5 text-xs font-medium text-steel-700 transition-colors hover:bg-steel-100 disabled:opacity-50"
         >
           {resending() ? 'Sending…' : 'Resend code'}
         </button>
         <A
           href="/verify-email"
-          class="rounded-full bg-amber-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-800"
+          class="bg-ink-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-ink-800"
         >
           Enter code
         </A>

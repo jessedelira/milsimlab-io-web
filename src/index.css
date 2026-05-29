@@ -1,1 +1,78 @@
 @import 'tailwindcss';
+
+/* ===========================================================
+ * MilSim Lab — tactical design system
+ *
+ * Brand typeface: Archivo (Army-style bold grotesque) used across weights —
+ * black/extrabold for headlines, regular for body. IBM Plex Mono for
+ * technical labels, stats, and coordinate-style accents.
+ *
+ * Palette: ink (near-black surfaces/text) + steel (cool gray neutrals) +
+ * olive (the single accent). No emerald, no gradient text, no colored pills.
+ * =========================================================== */
+
+@theme {
+  --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  /* Ink — near-black command surfaces & primary text */
+  --color-ink-950: #0b0d0e;
+  --color-ink-900: #14171a;
+  --color-ink-800: #1d2125;
+  --color-ink-700: #272c31;
+
+  /* Steel — cool neutral scale (borders, muted text, light surfaces) */
+  --color-steel-50: #f5f6f7;
+  --color-steel-100: #e9ebed;
+  --color-steel-200: #d4d8db;
+  --color-steel-300: #b3babf;
+  --color-steel-400: #8a9298;
+  --color-steel-500: #656d73;
+  --color-steel-600: #4c545a;
+  --color-steel-700: #393f44;
+  --color-steel-800: #272c30;
+  --color-steel-900: #181c1f;
+
+  /* Olive — the single accent (muted military green) */
+  --color-olive-100: #eef0e3;
+  --color-olive-200: #d9deb9;
+  --color-olive-300: #bcc486;
+  --color-olive-400: #9aa459;
+  --color-olive-500: #7c8741;
+  --color-olive-600: #626c33;
+  --color-olive-700: #4b5328;
+  --color-olive-800: #383d20;
+
+  /* Brass — sparing warm signal (brand mark, key emphasis), nodding to the
+     Army gold reference. Use rarely. */
+  --color-brass-400: #d6a93b;
+  --color-brass-500: #b88a28;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-steel-50);
+    color: var(--color-ink-900);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Headlines lean on the brand grotesque's heavy weights + tight tracking,
+     matching the Army-style display setting. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Coordinate/eyebrow label — squared, monospace, lightly tracked. Replaces
+   the old colored pills as the standard "tactical tag". */
+@utility tac-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}

@@ -99,7 +99,7 @@ export function CampaignGuideEditor(props: {
 
   const renderedHtml = () => {
     if (props.value.trim() === '') {
-      return '<p class="text-gray-400 italic">Nothing to preview yet.</p>'
+      return '<p class="text-steel-400 italic">Nothing to preview yet.</p>'
     }
     const raw = marked.parse(props.value, { async: false }) as string
     return DOMPurify.sanitize(raw)
@@ -112,7 +112,7 @@ export function CampaignGuideEditor(props: {
     >
       <div class="space-y-3">
         <div class="flex items-center justify-between">
-          <div class="inline-flex rounded-full border border-gray-200 bg-gray-50 p-0.5">
+          <div class="inline-flex rounded-none border border-steel-300 bg-steel-50 p-0.5">
             <TabButton
               active={tab() === 'write'}
               onClick={() => setTab('write')}
@@ -132,7 +132,7 @@ export function CampaignGuideEditor(props: {
                     type="button"
                     title={action.title}
                     onClick={() => applyAction(action)}
-                    class="rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                    class="rounded-none border border-steel-300 bg-white px-2 py-1 text-xs font-medium text-steel-700 hover:bg-steel-100"
                   >
                     {action.label}
                   </button>
@@ -149,19 +149,19 @@ export function CampaignGuideEditor(props: {
             onInput={(e) => props.onChange(e.currentTarget.value)}
             placeholder="## Briefing&#10;&#10;What players should know before they spawn…"
             rows={14}
-            class="w-full resize-y rounded-xl border border-gray-200 bg-white px-4 py-3 font-mono text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none"
+            class="w-full resize-y rounded-none border border-steel-300 bg-white px-4 py-3 font-mono text-sm text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
           />
         </Show>
 
         <Show when={tab() === 'preview'}>
           <div
-            class="prose-guide min-h-[14rem] rounded-xl border border-gray-200 bg-white px-5 py-4 text-sm leading-relaxed text-gray-800"
+            class="prose-guide min-h-[14rem] rounded-none border border-steel-300 bg-white px-5 py-4 text-sm leading-relaxed text-ink-800"
             // Safe: marked output + DOMPurify whitelist.
             innerHTML={renderedHtml()}
           />
         </Show>
 
-        <p class="text-xs text-gray-400">
+        <p class="text-xs text-steel-400">
           Markdown supported · Bold **text** · Italic *text* · ## Heading · - List · [link](url)
         </p>
       </div>
@@ -178,10 +178,10 @@ function TabButton(props: {
     <button
       type="button"
       onClick={() => props.onClick()}
-      class={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+      class={`rounded-none px-3 py-1.5 text-xs font-medium transition-colors ${
         props.active
-          ? 'bg-white text-gray-900 shadow-sm'
-          : 'text-gray-500 hover:text-gray-700'
+          ? 'bg-white text-ink-900 shadow-sm'
+          : 'text-steel-500 hover:text-steel-700'
       }`}
     >
       {props.label}
@@ -191,26 +191,26 @@ function TabButton(props: {
 
 function UpgradeOverlay() {
   return (
-    <div class="rounded-2xl border border-dashed border-emerald-300 bg-gradient-to-br from-emerald-50 to-white p-8 text-center">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+    <div class="rounded-none border border-dashed border-steel-300 bg-steel-50 p-8 text-center">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-none bg-ink-900 text-olive-300">
         <Icon
           path={lockClosed}
           class="h-6 w-6"
         />
       </div>
-      <p class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase">
+      <p class="tac-label mt-4 inline-flex items-center gap-1.5 border border-olive-600 px-2.5 py-1 text-olive-700">
         Pro feature
       </p>
-      <h3 class="mt-3 text-lg font-semibold text-gray-900">
+      <h3 class="mt-3 text-lg font-bold tracking-tight text-ink-900">
         Campaign guides are part of Pro
       </h3>
-      <p class="mx-auto mt-2 max-w-md text-sm text-gray-600">
+      <p class="mx-auto mt-2 max-w-md text-sm text-steel-600">
         Plan briefings, rules of engagement, and after-action notes right next
         to the config. Available on Pro and Community plans.
       </p>
       <A
         href="/checkout?tier=pro"
-        class="mt-6 inline-flex items-center gap-2 rounded-full bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-800"
+        class="mt-6 inline-flex items-center gap-2 rounded-none bg-ink-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-ink-800"
       >
         Upgrade to Pro
       </A>

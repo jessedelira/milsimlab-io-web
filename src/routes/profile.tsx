@@ -26,14 +26,14 @@ export function ProfilePage() {
   const { user, setUser } = useAuth()
 
   return (
-    <div class="min-h-screen bg-white">
+    <div class="min-h-screen bg-steel-50">
       <main class="mx-auto max-w-3xl px-6 py-12">
         <div>
-          <p class="text-sm font-medium text-gray-500">Account settings</p>
-          <h1 class="mt-1 text-4xl font-semibold tracking-tight text-gray-900">
+          <p class="tac-label text-steel-500">Account settings</p>
+          <h1 class="mt-2 text-4xl font-extrabold tracking-tight text-ink-900 uppercase">
             Your profile
           </h1>
-          <p class="mt-2 text-base text-gray-600">
+          <p class="mt-2 text-base text-steel-600">
             Manage how you sign in to MilSim Lab and what other people see.
           </p>
         </div>
@@ -68,9 +68,9 @@ function AccountSummaryCard() {
   const verified = () => Boolean(user()?.emailVerifiedAt)
 
   return (
-    <section class="rounded-2xl border border-gray-200 bg-gray-50 p-6">
-      <h2 class="text-sm font-semibold text-gray-900">Account</h2>
-      <p class="mt-1 text-xs text-gray-500">
+    <section class="rounded-sm border border-steel-200 bg-white p-6">
+      <h2 class="tac-label text-steel-500">Account</h2>
+      <p class="mt-1 text-xs text-steel-500">
         Read-only snapshot of who you are on MilSim Lab.
       </p>
 
@@ -86,12 +86,12 @@ function AccountSummaryCard() {
             <Show
               when={verified()}
               fallback={
-                <span class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-700 uppercase">
+                <span class="tac-label rounded-none border border-steel-300 px-2 py-0.5 text-steel-500">
                   Unverified
                 </span>
               }
             >
-              <span class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase">
+              <span class="tac-label rounded-none border border-olive-600 px-2 py-0.5 text-olive-600">
                 Verified
               </span>
             </Show>
@@ -102,7 +102,7 @@ function AccountSummaryCard() {
           value={tier() === 'free' ? 'Free' : 'Pro'}
           trailing={
             <Show when={tier() !== 'free'}>
-              <span class="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase">
+              <span class="tac-label rounded-none border border-olive-600 px-2 py-0.5 text-olive-600">
                 Pro
               </span>
             </Show>
@@ -128,8 +128,8 @@ function SummaryField(props: {
 }) {
   return (
     <div>
-      <dt class="text-xs font-medium text-gray-500">{props.label}</dt>
-      <dd class="mt-1 flex items-center gap-2 text-sm font-medium text-gray-900">
+      <dt class="tac-label text-steel-500">{props.label}</dt>
+      <dd class="mt-1.5 flex items-center gap-2 text-sm font-semibold text-ink-900">
         <span class="truncate">{props.value}</span>
         {props.trailing}
       </dd>
@@ -196,17 +196,17 @@ function ChangeEmailCard(props: {
   }
 
   return (
-    <section class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+    <section class="rounded-sm border border-steel-200 bg-white p-6">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <h2 class="text-sm font-semibold text-gray-900">Change email</h2>
-          <p class="mt-1 text-xs text-gray-500">
+          <h2 class="tac-label text-steel-500">Change email</h2>
+          <p class="mt-1 text-xs text-steel-500">
             We'll send a 6-digit code to the new address. Your current email
             stays active until you confirm.
           </p>
         </div>
         <Show when={savedNotice()}>
-          <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+          <span class="tac-label inline-flex items-center gap-1 rounded-none border border-olive-600 px-2 py-1 text-olive-600">
             <Icon
               path={check}
               class="h-3.5 w-3.5"
@@ -225,7 +225,7 @@ function ChangeEmailCard(props: {
           >
             <div class="flex-1">
               <label
-                class="block text-xs font-medium text-gray-500"
+                class="tac-label block text-steel-500"
                 for="new-email"
               >
                 New email
@@ -237,13 +237,13 @@ function ChangeEmailCard(props: {
                 placeholder={user()?.email ?? 'you@example.com'}
                 value={newEmail()}
                 onInput={(e) => setNewEmail(e.currentTarget.value)}
-                class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none"
+                class="mt-2 w-full rounded-sm border border-steel-300 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
               />
             </div>
             <button
               type="submit"
               disabled={submitting() || !newEmail().includes('@')}
-              class="rounded-full bg-gray-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-400"
+              class="rounded-none bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-300"
             >
               {submitting() ? 'Sending…' : 'Send code'}
             </button>
@@ -254,15 +254,15 @@ function ChangeEmailCard(props: {
           class="mt-5 space-y-3"
           onSubmit={handleConfirm}
         >
-          <p class="text-sm text-gray-700">
+          <p class="text-sm text-steel-700">
             We sent a code to{' '}
-            <span class="font-medium text-gray-900">{newEmail()}</span>. Enter
+            <span class="font-semibold text-ink-900">{newEmail()}</span>. Enter
             it below to finish the change.
           </p>
           <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div class="flex-1">
               <label
-                class="block text-xs font-medium text-gray-500"
+                class="tac-label block text-steel-500"
                 for="email-code"
               >
                 Verification code
@@ -281,7 +281,7 @@ function ChangeEmailCard(props: {
                   setCode(next)
                   if (error()) setError(undefined)
                 }}
-                class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-gray-900 focus:border-gray-900 focus:outline-none"
+                class="mt-2 w-full rounded-sm border border-steel-300 bg-white px-4 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-ink-900 focus:border-ink-900 focus:outline-none"
                 placeholder="000000"
               />
             </div>
@@ -289,14 +289,14 @@ function ChangeEmailCard(props: {
               <button
                 type="button"
                 onClick={cancelPending}
-                class="rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                class="rounded-none border border-steel-300 bg-white px-4 py-2.5 text-sm font-semibold text-steel-700 hover:bg-steel-100"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting() || code().length !== 6}
-                class="rounded-full bg-gray-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-400"
+                class="rounded-none bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-300"
               >
                 {submitting() ? 'Confirming…' : 'Confirm'}
               </button>
@@ -306,7 +306,7 @@ function ChangeEmailCard(props: {
       </Show>
 
       <Show when={error()}>
-        <p class="mt-3 text-sm text-red-600">{error()}</p>
+        <p class="mt-3 text-sm text-red-700">{error()}</p>
       </Show>
     </section>
   )
@@ -351,16 +351,16 @@ function ChangePasswordCard() {
   }
 
   return (
-    <section class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+    <section class="rounded-sm border border-steel-200 bg-white p-6">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <h2 class="text-sm font-semibold text-gray-900">Change password</h2>
-          <p class="mt-1 text-xs text-gray-500">
+          <h2 class="tac-label text-steel-500">Change password</h2>
+          <p class="mt-1 text-xs text-steel-500">
             Other devices you're signed in on will be logged out.
           </p>
         </div>
         <Show when={savedNotice()}>
-          <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+          <span class="tac-label inline-flex items-center gap-1 rounded-none border border-olive-600 px-2 py-1 text-olive-600">
             <Icon
               path={check}
               class="h-3.5 w-3.5"
@@ -376,7 +376,7 @@ function ChangePasswordCard() {
       >
         <div>
           <label
-            class="block text-xs font-medium text-gray-500"
+            class="tac-label block text-steel-500"
             for="current-password"
           >
             Current password
@@ -388,12 +388,12 @@ function ChangePasswordCard() {
             required
             value={currentPassword()}
             onInput={(e) => setCurrentPassword(e.currentTarget.value)}
-            class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none"
+            class="mt-2 w-full rounded-sm border border-steel-300 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
           />
         </div>
         <div>
           <label
-            class="block text-xs font-medium text-gray-500"
+            class="tac-label block text-steel-500"
             for="new-password"
           >
             New password
@@ -406,12 +406,12 @@ function ChangePasswordCard() {
             required
             value={newPassword()}
             onInput={(e) => setNewPassword(e.currentTarget.value)}
-            class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none"
+            class="mt-2 w-full rounded-sm border border-steel-300 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
           />
         </div>
         <div>
           <label
-            class="block text-xs font-medium text-gray-500"
+            class="tac-label block text-steel-500"
             for="confirm-new-password"
           >
             Confirm new password
@@ -424,12 +424,12 @@ function ChangePasswordCard() {
             required
             value={confirmNewPassword()}
             onInput={(e) => setConfirmNewPassword(e.currentTarget.value)}
-            class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none"
+            class="mt-2 w-full rounded-sm border border-steel-300 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
           />
         </div>
 
         <Show when={error()}>
-          <p class="text-sm text-red-600">{error()}</p>
+          <p class="text-sm text-red-700">{error()}</p>
         </Show>
 
         <div class="flex justify-end">
@@ -441,7 +441,7 @@ function ChangePasswordCard() {
               !newPassword() ||
               !confirmNewPassword()
             }
-            class="rounded-full bg-gray-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-400"
+            class="rounded-none bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-300"
           >
             {submitting() ? 'Updating…' : 'Update password'}
           </button>
@@ -487,16 +487,16 @@ function ChangeUsernameCard(props: {
   }
 
   return (
-    <section class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+    <section class="rounded-sm border border-steel-200 bg-white p-6">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <h2 class="text-sm font-semibold text-gray-900">Change username</h2>
-          <p class="mt-1 text-xs text-gray-500">
+          <h2 class="tac-label text-steel-500">Change username</h2>
+          <p class="mt-1 text-xs text-steel-500">
             Other members see this when you share a collection.
           </p>
         </div>
         <Show when={savedNotice()}>
-          <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+          <span class="tac-label inline-flex items-center gap-1 rounded-none border border-olive-600 px-2 py-1 text-olive-600">
             <Icon
               path={check}
               class="h-3.5 w-3.5"
@@ -512,7 +512,7 @@ function ChangeUsernameCard(props: {
       >
         <div class="flex-1">
           <label
-            class="block text-xs font-medium text-gray-500"
+            class="tac-label block text-steel-500"
             for="username"
           >
             Username
@@ -525,19 +525,19 @@ function ChangeUsernameCard(props: {
             maxLength={32}
             value={username()}
             onInput={(e) => setUsername(e.currentTarget.value)}
-            class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none"
+            class="mt-2 w-full rounded-sm border border-steel-300 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
           />
         </div>
         <button
           type="submit"
           disabled={submitting() || !dirty() || username().trim().length < 4}
-          class="rounded-full bg-gray-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-400"
+          class="rounded-none bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-300"
         >
           {submitting() ? 'Saving…' : 'Save'}
         </button>
       </form>
       <Show when={error()}>
-        <p class="mt-3 text-sm text-red-600">{error()}</p>
+        <p class="mt-3 text-sm text-red-700">{error()}</p>
       </Show>
     </section>
   )
@@ -565,13 +565,13 @@ function SubscriptionCard() {
   }
 
   return (
-    <section class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 class="text-sm font-semibold text-gray-900">Subscription</h2>
-      <p class="mt-1 text-xs text-gray-500">
+    <section class="rounded-sm border border-steel-200 bg-white p-6">
+      <h2 class="tac-label text-steel-500">Subscription</h2>
+      <p class="mt-1 text-xs text-steel-500">
         Update billing details, switch plans, or cancel anytime.
       </p>
       <div class="mt-5 flex flex-wrap items-center gap-3">
-        <span class="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-medium text-gray-700">
+        <span class="tac-label inline-flex items-center rounded-none border border-steel-300 px-3 py-1.5 text-steel-600">
           Current plan: {tier() === 'free' ? 'Free' : 'Pro'}
         </span>
         <Show
@@ -579,7 +579,7 @@ function SubscriptionCard() {
           fallback={
             <A
               href="/checkout?tier=pro"
-              class="rounded-full bg-gray-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-gray-800"
+              class="rounded-none bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800"
             >
               Upgrade to Pro
             </A>
@@ -589,7 +589,7 @@ function SubscriptionCard() {
             type="button"
             onClick={() => void openPortal()}
             disabled={opening()}
-            class="rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+            class="rounded-none border border-steel-300 bg-white px-5 py-2.5 text-sm font-semibold text-steel-700 hover:bg-steel-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {opening() ? 'Opening…' : 'Manage subscription'}
           </button>
@@ -652,14 +652,14 @@ function DangerZoneCard() {
 
   return (
     <>
-      <section class="rounded-2xl border border-red-200 bg-red-50 p-6">
-        <h2 class="text-sm font-semibold text-red-900">Danger zone</h2>
-        <p class="mt-1 text-xs text-red-700">
+      <section class="rounded-sm border border-red-300 bg-white p-6">
+        <h2 class="tac-label text-red-700">Danger zone</h2>
+        <p class="mt-1 text-xs text-steel-600">
           Deleting your account is permanent. All your configs, collections,
           uploaded images, and operation guides go with it.
         </p>
         <Show when={hasActiveSub()}>
-          <p class="mt-2 inline-flex items-start gap-1.5 text-xs text-red-800">
+          <p class="mt-2 inline-flex items-start gap-1.5 text-xs text-red-700">
             <Icon
               path={exclamationTriangle}
               class="mt-0.5 h-3.5 w-3.5 shrink-0"
@@ -678,7 +678,7 @@ function DangerZoneCard() {
               reset()
               setOpen(true)
             }}
-            class="rounded-full border border-red-300 bg-white px-5 py-2.5 text-sm font-medium text-red-700 hover:bg-red-100"
+            class="rounded-none border border-red-300 bg-white px-5 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50"
           >
             Delete account…
           </button>
@@ -692,20 +692,20 @@ function DangerZoneCard() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            class="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
+            class="w-full max-w-md overflow-hidden rounded-sm border border-steel-200 bg-white shadow-2xl"
           >
-            <div class="border-b border-gray-100 px-6 py-5">
-              <h3 class="text-base font-semibold text-gray-900">
+            <div class="border-b border-steel-200 px-6 py-5">
+              <h3 class="text-base font-bold tracking-tight text-ink-900">
                 Delete your account?
               </h3>
-              <p class="mt-1 text-sm text-gray-600">
+              <p class="mt-1 text-sm text-steel-600">
                 This action can't be undone.
               </p>
             </div>
-            <div class="space-y-4 px-6 py-5 text-sm text-gray-700">
+            <div class="space-y-4 px-6 py-5 text-sm text-steel-700">
               <div>
-                <p class="font-medium text-gray-900">What gets deleted:</p>
-                <ul class="mt-2 list-disc space-y-1 pl-5 text-gray-600">
+                <p class="font-semibold text-ink-900">What gets deleted:</p>
+                <ul class="mt-2 list-disc space-y-1 pl-5 text-steel-600">
                   <li>All your personal configs and their attached images</li>
                   <li>All collections you own (members are removed)</li>
                   <li>Your operation guides and account metadata</li>
@@ -720,13 +720,13 @@ function DangerZoneCard() {
                 </ul>
               </div>
 
-              <label class="flex items-start gap-2 text-xs text-gray-700">
+              <label class="flex items-start gap-2 text-xs text-steel-700">
                 <input
                   type="checkbox"
                   checked={acknowledged()}
                   onChange={(e) => setAcknowledged(e.currentTarget.checked)}
                   disabled={submitting()}
-                  class="mt-0.5 h-4 w-4 rounded border-gray-300"
+                  class="mt-0.5 h-4 w-4 rounded-none border-steel-300"
                 />
                 <span>
                   {hasActiveSub()
@@ -736,7 +736,7 @@ function DangerZoneCard() {
               </label>
 
               <div>
-                <label class="block text-xs font-medium text-gray-700">
+                <label class="tac-label block text-steel-500">
                   Enter your password to confirm
                 </label>
                 <input
@@ -748,15 +748,15 @@ function DangerZoneCard() {
                   }}
                   disabled={submitting()}
                   autocomplete="current-password"
-                  class="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
+                  class="mt-2 w-full rounded-sm border border-steel-300 bg-white px-3 py-2 text-sm text-ink-900 focus:border-ink-900 focus:outline-none"
                 />
               </div>
 
               <Show when={error()}>
-                <p class="text-sm text-red-700">⚠ {error()}</p>
+                <p class="text-sm text-red-700">{error()}</p>
               </Show>
             </div>
-            <div class="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50 px-6 py-3">
+            <div class="flex items-center justify-end gap-2 border-t border-steel-200 bg-steel-50 px-6 py-3">
               <button
                 type="button"
                 onClick={() => {
@@ -765,7 +765,7 @@ function DangerZoneCard() {
                   }
                 }}
                 disabled={submitting()}
-                class="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                class="rounded-none border border-steel-300 bg-white px-4 py-2 text-sm font-semibold text-steel-700 hover:bg-steel-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -775,7 +775,7 @@ function DangerZoneCard() {
                 disabled={
                   !acknowledged() || password().length === 0 || submitting()
                 }
-                class="rounded-full bg-red-700 px-5 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:bg-red-300"
+                class="rounded-none bg-red-700 px-5 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:bg-red-300"
               >
                 {submitting()
                   ? 'Deleting…'

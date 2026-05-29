@@ -99,9 +99,9 @@ export function ConfigImageGallery(props: {
   return (
     <section class="space-y-4">
       <div class="flex items-baseline justify-between gap-3">
-        <h2 class="text-base font-semibold text-gray-900">Images</h2>
+        <h2 class="text-base font-bold tracking-tight text-ink-900 uppercase">Images</h2>
         <Show when={!assets.loading}>
-          <span class="text-xs text-gray-500">
+          <span class="font-mono text-xs text-steel-500">
             {(assets() ?? []).length} of unlimited · 5 MB per image · 50 MB per
             config
           </span>
@@ -121,20 +121,20 @@ export function ConfigImageGallery(props: {
           }}
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
-          class={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
+          class={`flex cursor-pointer flex-col items-center justify-center rounded-none border-2 border-dashed px-6 py-10 text-center transition-colors ${
             dragOver()
-              ? 'border-gray-900 bg-gray-50'
-              : 'border-gray-300 bg-white hover:border-gray-400'
+              ? 'border-ink-900 bg-steel-50'
+              : 'border-steel-300 bg-white hover:border-steel-400'
           }`}
         >
           <Icon
             path={arrowUpTray}
-            class="h-7 w-7 text-gray-400"
+            class="h-7 w-7 text-steel-400"
           />
-          <p class="mt-3 text-sm font-medium text-gray-900">
+          <p class="mt-3 text-sm font-medium text-ink-900">
             {uploading() ? 'Uploading…' : 'Drop images or click to upload'}
           </p>
-          <p class="mt-1 text-xs text-gray-500">
+          <p class="mt-1 text-xs text-steel-500">
             PNG, JPG, WebP · up to 5 MB each
           </p>
           <input
@@ -159,7 +159,7 @@ export function ConfigImageGallery(props: {
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             <For each={[0, 1, 2, 3]}>
               {() => (
-                <div class="aspect-video animate-pulse rounded-xl bg-gray-100" />
+                <div class="aspect-video rounded-none bg-steel-100" />
               )}
             </For>
           </div>
@@ -168,10 +168,10 @@ export function ConfigImageGallery(props: {
         <Show
           when={(assets() ?? []).length > 0}
           fallback={
-            <div class="rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-6 py-12 text-center text-sm text-gray-500">
+            <div class="rounded-none border border-dashed border-steel-200 bg-steel-50 px-6 py-12 text-center text-sm text-steel-500">
               <Icon
                 path={photo}
-                class="mx-auto h-6 w-6 text-gray-400"
+                class="mx-auto h-6 w-6 text-steel-400"
               />
               <p class="mt-3">No images yet.</p>
               <Show when={!props.canEdit}>
@@ -186,7 +186,7 @@ export function ConfigImageGallery(props: {
           <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             <For each={assets() ?? []}>
               {(asset) => (
-                <li class="group relative overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
+                <li class="group relative overflow-hidden rounded-none border border-steel-200 bg-steel-50">
                   <button
                     type="button"
                     onClick={() => setLightbox(asset)}
@@ -201,10 +201,10 @@ export function ConfigImageGallery(props: {
                   </button>
                   <div class="flex items-center justify-between gap-2 px-3 py-2 text-xs">
                     <div class="min-w-0">
-                      <div class="truncate font-medium text-gray-900">
+                      <div class="truncate font-medium text-ink-900">
                         {asset.filename}
                       </div>
-                      <div class="text-gray-500">
+                      <div class="font-mono text-steel-500">
                         {formatSize(asset.sizeBytes)}
                         <Show when={asset.uploaderUsername}>
                           {' · '}
@@ -218,7 +218,7 @@ export function ConfigImageGallery(props: {
                         onClick={() => void handleDelete(asset)}
                         title="Remove image"
                         aria-label="Remove image"
-                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-red-50 hover:text-red-700"
+                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-none text-steel-400 hover:bg-red-50 hover:text-red-700"
                       >
                         <Icon
                           path={xMark}
@@ -246,7 +246,7 @@ export function ConfigImageGallery(props: {
               onClick={() => setLightbox(undefined)}
               title="Close"
               aria-label="Close"
-              class="absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+              class="absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-none bg-white/10 text-white hover:bg-white/20"
             >
               <Icon
                 path={xMark}
@@ -257,7 +257,7 @@ export function ConfigImageGallery(props: {
               src={modAccessor().viewUrl}
               alt={modAccessor().filename}
               onClick={(e) => e.stopPropagation()}
-              class="max-h-[90vh] max-w-[90vw] rounded-xl object-contain shadow-2xl"
+              class="max-h-[90vh] max-w-[90vw] rounded-none object-contain shadow-2xl"
             />
           </div>
         )}

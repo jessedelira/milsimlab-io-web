@@ -14,26 +14,32 @@ export function NavigationBar() {
   }
 
   return (
-    <nav class="border-b border-gray-100 bg-white">
-      <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+    <nav class="border-b border-steel-200 bg-white">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
         <A
           href="/home"
-          class="flex items-center gap-2 text-lg font-semibold tracking-tight text-gray-900"
+          class="flex items-center gap-2.5"
         >
-          MilSim Lab
+          {/* Squared insignia mark instead of a soft rounded logo. */}
+          <span class="flex h-7 w-7 items-center justify-center bg-ink-900 font-display text-[13px] font-black text-white">
+            ML
+          </span>
+          <span class="font-display text-[15px] font-extrabold tracking-tight text-ink-900 uppercase">
+            MilSim&nbsp;Lab
+          </span>
         </A>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1">
           <A
             href="/profile"
-            class="rounded-full px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            class="tac-label px-3 py-2 text-steel-600 transition-colors hover:bg-steel-100 hover:text-ink-900"
           >
             Profile
           </A>
           <button
             onClick={handleSignOut}
-            class="rounded-full border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
             type="button"
+            class="tac-label border border-steel-300 px-3 py-2 text-steel-700 transition-colors hover:bg-steel-100 hover:text-ink-900"
           >
             Sign out
           </button>
