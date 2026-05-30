@@ -1,9 +1,20 @@
 import { useParams } from '@solidjs/router'
-import { createResource, For, Match, Show, Switch } from 'solid-js'
+import {
+  createResource,
+  createSignal,
+  For,
+  Match,
+  onCleanup,
+  Show,
+  Switch,
+} from 'solid-js'
 import { Icon } from 'solid-heroicons'
-import { serverStack } from 'solid-heroicons/outline'
+import { serverStack, xMark } from 'solid-heroicons/outline'
 
-import { getPublicGuide } from '../api/services/share.service'
+import {
+  getPublicGuide,
+  type PublicGuideImage,
+} from '../api/services/share.service'
 import { renderGuideHtml } from '../utils/render-guide'
 
 /**
@@ -13,6 +24,14 @@ import { renderGuideHtml } from '../utils/render-guide'
 export function ShareGuidePage() {
   const params = useParams<{ token: string }>()
   const [guide] = createResource(() => params.token, getPublicGuide)
+
+  const [lightbox, setLightbox] = createSignal<PublicGuideImage | undefined>()
+
+  function onKeyDown(e: KeyboardEvent) {
+    if (e.key === 'Escape') setLightbox(undefined)
+  }
+  document.addEventListener('keydown', onKeyDown)
+  onCleanup(() => document.removeEventListener('keydown', onKeyDown))
 
   return (
     <div class="min-h-screen bg-steel-50 text-ink-900">
@@ -70,10 +89,9 @@ export function ShareGuidePage() {
                     <For each={g().images}>
                       {(img) => (
                         <li class="group relative overflow-hidden rounded-none border border-steel-200 bg-steel-50">
-                          <a
-                            href={img.viewUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          <button
+                            type="button"
+                            onClick={() => setLightbox(img)}
                             class="block aspect-video w-full overflow-hidden"
                           >
                             <img
@@ -82,7 +100,7 @@ export function ShareGuidePage() {
                               loading="lazy"
                               class="h-full w-full object-cover transition-transform group-hover:scale-105"
                             />
-                          </a>
+                          </button>
                           <div class="truncate px-3 py-2 text-xs font-medium text-ink-900">
                             {img.filename}
                           </div>
@@ -93,14 +111,42 @@ export function ShareGuidePage() {
                 </Show>
 
                 <p class="mt-12 border-t border-steel-200 pt-5 font-mono text-xs text-steel-500">
-                  Shared via MilSim Lab. Read-only briefing, no server settings
-                  included.
+                  Shared via MilSim Lab.
                 </p>
               </>
             )}
           </Match>
         </Switch>
       </main>
+
+      {/* Lightbox */}
+      <Show when={lightbox()}>
+        {(img) => (
+          <div
+            onClick={() => setLightbox(undefined)}
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6"
+          >
+            <button
+              type="button"
+              onClick={() => setLightbox(undefined)}
+              title="Close"
+              aria-label="Close"
+              class="absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-none bg-white/10 text-white hover:bg-white/20"
+            >
+              <Icon
+                path={xMark}
+                class="h-5 w-5"
+              />
+            </button>
+            <img
+              src={img().viewUrl}
+              alt={img().filename}
+              onClick={(e) => e.stopPropagation()}
+              class="max-h-[90vh] max-w-[90vw] rounded-none object-contain shadow-2xl"
+            />
+          </div>
+        )}
+      </Show>
     </div>
   )
 }
