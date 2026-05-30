@@ -17,7 +17,7 @@ export function AccountCreatedModal() {
           You're in.
         </h2>
         <p class="mt-2 text-base text-steel-600">
-          Account created. Signing you in now — your dashboard is one moment
+          Account created. Signing you in now, your dashboard is one moment
           away.
         </p>
       </div>

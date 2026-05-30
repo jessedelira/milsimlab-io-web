@@ -23,6 +23,7 @@ import {
   listInvitations,
 } from '../api/services/collections.service'
 import { useAuth } from '../contexts/auth-context'
+import { hasFullAccess } from '../utils/access'
 
 export function CollectionsPage() {
   const { user } = useAuth()
@@ -37,7 +38,7 @@ export function CollectionsPage() {
   const [creatingError, setCreatingError] = createSignal<string | undefined>()
   const [submitting, setSubmitting] = createSignal(false)
 
-  const isPaid = () => user()?.subscriptionTier === 'pro'
+  const isPaid = () => hasFullAccess(user())
 
   async function handleCreate(e: SubmitEvent) {
     e.preventDefault()

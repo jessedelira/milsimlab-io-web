@@ -7,7 +7,7 @@ import type {
 } from '../../data/configs'
 
 /* ===========================================================
- * API DTOs (what the backend returns) — keep distinct from the
+ * API DTOs (what the backend returns), keep distinct from the
  * UI-side SavedConfigSummary so callers can map deliberately.
  * =========================================================== */
 
@@ -32,6 +32,11 @@ interface ApiConfigDetail extends ApiConfigSummary {
   // True when the API stripped passwords for a non-owner of the collection.
   // The editor can use this to show a "passwords hidden" hint.
   passwordsMasked?: boolean
+  // True when the requester owns this config (can enable/disable sharing).
+  isOwner?: boolean
+  // Public share-link token for the operation guide (owner only); null/absent
+  // when sharing is disabled.
+  shareToken?: string | null
 }
 
 export interface SavedConfigDetailFromApi {
@@ -50,6 +55,8 @@ export interface SavedConfigDetailFromApi {
   campaignGuide: string
   knownScenarios: KnownScenario[]
   passwordsMasked: boolean
+  isOwner: boolean
+  shareToken: string | null
   updatedAt: string
   createdAt: string
 }
@@ -100,6 +107,8 @@ function detailFromApi(c: ApiConfigDetail): SavedConfigDetailFromApi {
     campaignGuide: c.campaignGuide,
     knownScenarios: c.knownScenarios ?? [],
     passwordsMasked: Boolean(c.passwordsMasked),
+    isOwner: Boolean(c.isOwner),
+    shareToken: c.shareToken ?? null,
     updatedAt: c.updatedAt,
     createdAt: c.createdAt,
   }
@@ -123,7 +132,7 @@ export function relativeTime(isoString: string): string {
  *
  * Purpose: kill the white "Loading…" flash when the user toggles
  * between /configs/:id and /configs/:id/guide. Both routes mount
- * independently and each kicks off its own getConfig(id) call —
+ * independently and each kicks off its own getConfig(id) call;
  * without a cache the second tab repaints from scratch.
  *
  * Rules:

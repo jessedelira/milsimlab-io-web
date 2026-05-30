@@ -1,17 +1,11 @@
 import { A } from '@solidjs/router'
 import { Icon } from 'solid-heroicons'
 import {
-  arrowPath,
   arrowRight,
-  bolt,
   check,
   chevronDown,
-  codeBracket,
   documentDuplicate,
-  flag,
-  globeAlt,
   puzzlePiece,
-  rectangleStack,
   serverStack,
   xMark,
 } from 'solid-heroicons/outline'
@@ -19,32 +13,26 @@ import { createSignal, For, type JSX } from 'solid-js'
 
 const FAQ_ITEMS: Array<{ question: string; answer: string }> = [
   {
-    question:
-      'Do I need a credit card to use the free plan?',
+    question: 'Do I need a credit card to start?',
     answer:
-      'No. The free plan has no card requirement and no trial countdown — browse and use templates, build up to 3 configs, and download them without entering payment details. The Pro plan has a 30-day free trial that does require a card up front, but you can cancel anytime before it ends and pay nothing.',
+      'No. Every account starts with a 14-day free trial, full access to everything, no card required and nothing to cancel. You only enter payment details when you decide to keep going at $4.99/mo after the trial.',
   },
   {
     question:
       'Do I still need a game server, or does MilSimLab host one for me?',
     answer:
-      'MilSimLab is the config builder, not the host. You still bring your own server — Nitrado, GTX, self-hosted, anywhere that runs Reforger. We make the serverconfig.json that runs on it.',
+      'MilSimLab is the config builder, not the host. You still bring your own server, Nitrado, GTX, self-hosted, anywhere that runs Reforger. We make the serverconfig.json that runs on it.',
   },
   {
-    question: 'Can I start from a premade template?',
+    question: 'What happens to my configs when the trial ends or I cancel?',
     answer:
-      'Yes. Pick a curated mod-pack template — Halo, World War II, Vietnam, Everon Life and more — and load it into a fresh config with the mods, scenario, and sensible defaults already set. Templates are available to both Free and Pro accounts. Edit from there or use it as-is.',
-  },
-  {
-    question: 'What happens to my configs if I downgrade or cancel?',
-    answer:
-      "Your configs aren't deleted. Free users keep their 3-config slot and can still edit, copy, and download. Pro features (workshop lookup, shared collections, operation guides, image uploads) become read-only until you re-subscribe.",
+      "Your configs are never deleted. When your trial ends (or you cancel) your account goes read-only. You can still view, copy, and download every config you built. Creating and editing configs, workshop lookup, shared collections, operation guides, and image uploads pause until you subscribe.",
   },
   {
     question:
       'Is the output a standard Reforger serverconfig.json, or some custom format?',
     answer:
-      "Standard Bohemia serverconfig.json — exactly what Reforger expects. Copy it from the live preview into your server's config folder. No proprietary format, no lock-in, works on every host.",
+      "Standard Bohemia serverconfig.json, exactly what Reforger expects. Copy it from the live preview into your server's config folder. No proprietary format, no lock-in, works on every host.",
   },
   {
     question: 'What happens when Reforger ships a new patch?',
@@ -52,17 +40,15 @@ const FAQ_ITEMS: Array<{ question: string; answer: string }> = [
       'Mods auto-pin to latest unless you version-lock them, so most patches keep working. We update the official scenarios list and field tooltips within a few days of each Reforger release.',
   },
   {
+    question: "Can people who aren't members see the operation briefing?",
+    answer:
+      'Yes. Publish any operation guide as a read-only share link and send it however you like. Anyone with the link sees the guide text and images, nothing else (no passwords or server settings), and you can disable the link anytime.',
+  },
+  {
     question: 'Can my milsim group edit configs together?',
     answer:
-      'Yes — Pro users create Collections, invite teammates by email or username, and co-edit configs together. Anyone can be invited and view (free or Pro), but only Pro accounts can edit. Personal configs stay personal.',
+      'Yes, during your trial or on Pro you create Collections, invite teammates by email or username, and co-edit configs together. Anyone you invite can view, but editing a shared config needs an active trial or subscription. Personal configs stay personal.',
   },
-]
-
-const TEMPLATES: Array<{ name: string; tag: string; icon: typeof flag }> = [
-  { name: 'Halo', tag: 'UNSC vs Covenant', icon: bolt },
-  { name: 'World War II', tag: '1944 Western Front', icon: flag },
-  { name: 'Vietnam', tag: 'Ia Drang / 1965', icon: globeAlt },
-  { name: 'Everon Life', tag: 'Roleplay / civ ops', icon: rectangleStack },
 ]
 
 export function LandingPage() {
@@ -93,12 +79,6 @@ export function LandingPage() {
               Pricing
             </a>
             <A
-              href="/templates"
-              class="hidden tac-label px-4 py-2 text-steel-300 hover:text-white sm:inline-block"
-            >
-              Templates
-            </A>
-            <A
               href="/login"
               class="hidden tac-label px-4 py-2 text-steel-300 hover:text-white sm:inline-block"
             >
@@ -114,7 +94,7 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Hero — dark command surface */}
+      {/* Hero, dark command surface */}
       <section class="relative overflow-hidden border-b border-ink-800 bg-ink-950 text-white">
         {/* Faint grid / coordinate motif */}
         <div
@@ -136,11 +116,8 @@ export function LandingPage() {
 
             <p class="mt-7 max-w-xl text-lg leading-relaxed text-steel-300">
               MilSim Lab turns the Reforger workshop into a form: paste a mod ID,
-              pick a scenario, and copy a valid serverconfig.json. Or{' '}
-              <span class="font-semibold text-white">
-                start from a curated template
-              </span>{' '}
-              instead of a blank file.
+              pick a scenario, and copy a valid serverconfig.json. No more
+              hand-editing a blank file.
             </p>
 
             <div class="mt-10 flex flex-col gap-3 sm:flex-row">
@@ -163,61 +140,14 @@ export function LandingPage() {
             </div>
 
             <p class="mt-5 font-mono text-xs text-steel-400">
-              Free forever — no credit card. Pro&apos;s 30-day trial needs a card
-              up front, cancel anytime.
+              14-day free trial, full access, no credit card. $4.99/mo after,
+              cancel anytime.
             </p>
           </div>
 
-          {/* Visual mockup — config dossier */}
+          {/* Visual mockup, config dossier */}
           <div class="mt-16 max-w-3xl">
             <ConfigStackMockup />
-          </div>
-        </div>
-      </section>
-
-      {/* Templates — dedicated section */}
-      <section class="border-b border-steel-200 bg-white">
-        <div class="mx-auto max-w-6xl px-6 py-24">
-          <div class="flex flex-col gap-4 border-b border-steel-200 pb-8 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p class="tac-label text-steel-500">02 / TEMPLATES</p>
-              <h2 class="mt-3 max-w-2xl text-3xl font-extrabold tracking-tight text-ink-900 uppercase sm:text-4xl">
-                Start from a curated mod pack, not a blank file.
-              </h2>
-            </div>
-            <A
-              href="/templates"
-              class="tac-label inline-flex shrink-0 items-center gap-2 text-olive-600 hover:text-olive-700"
-            >
-              Browse all templates
-              <Icon
-                path={arrowRight}
-                class="h-4 w-4"
-              />
-            </A>
-          </div>
-
-          <p class="mt-8 max-w-2xl text-lg leading-relaxed text-steel-600">
-            Pick a curated mod-pack template, load it into a fresh config with
-            the mods, scenario, and sensible defaults already wired up, then tune
-            from there.{' '}
-            <span class="font-semibold text-ink-900">
-              Templates are available to both Free and Pro users
-            </span>{' '}
-            — no upgrade required to deploy one.
-          </p>
-
-          <div class="mt-12 grid gap-px overflow-hidden border border-steel-200 bg-steel-200 sm:grid-cols-2 lg:grid-cols-4">
-            <For each={TEMPLATES}>
-              {(t, i) => (
-                <TemplateCard
-                  index={i() + 1}
-                  name={t.name}
-                  tag={t.tag}
-                  icon={t.icon}
-                />
-              )}
-            </For>
           </div>
         </div>
       </section>
@@ -226,7 +156,7 @@ export function LandingPage() {
       <section class="border-b border-steel-200 bg-steel-50">
         <div class="mx-auto max-w-6xl px-6 py-24">
           <div class="border-b border-steel-200 pb-8">
-            <p class="tac-label text-steel-500">03 / CAPABILITIES</p>
+            <p class="tac-label text-steel-500">02 / CAPABILITIES</p>
             <h2 class="mt-3 max-w-2xl text-3xl font-extrabold tracking-tight text-ink-900 uppercase sm:text-4xl">
               Built for groups that run more than one scenario.
             </h2>
@@ -238,49 +168,74 @@ export function LandingPage() {
           <div class="mt-12 grid gap-px overflow-hidden border border-steel-200 bg-steel-200 sm:grid-cols-2 lg:grid-cols-3">
             <FeatureCard
               index="A-01"
-              icon={rectangleStack}
-              title="Start from a template."
-              body="Halo, World War II, Vietnam, Everon Life and more — curated mod packs loaded into a fresh config in one click. Available on Free and Pro alike."
+              icon={puzzlePiece}
+              title="Paste an ID. Get the mod."
+              body="Search by mod name or paste a workshop URL. We pull the version, scenarios, downloads, and preview straight from the source."
             />
             <FeatureCard
               index="A-02"
-              icon={puzzlePiece}
-              title="Paste an ID. Get the mod."
-              body="Search by mod name or paste a workshop URL — we pull the version, scenarios, downloads, and preview straight from the source."
-            />
-            <FeatureCard
-              index="A-03"
-              icon={codeBracket}
-              title="Form on the left. JSON on the right."
-              body="Guided fields with wiki-backed tooltips on every option. A live JSON preview builds itself as you type and validation catches mistakes before save."
-            />
-            <FeatureCard
-              index="A-04"
-              icon={arrowPath}
-              title="Versions and scenarios on autopilot."
-              body="Auto-pin mods to latest so Reforger patches don't quietly break you. Pick from 31 official scenarios — or any scenario from a mod you've looked up — in one click."
-            />
-            <FeatureCard
-              index="A-05"
               icon={documentDuplicate}
               title="One config per scenario."
               body="Keep separate configs for Sunday ops, training, and one-off events. Duplicate, edit, and switch between them in a click."
             />
             <FeatureCard
-              index="A-06"
+              index="A-03"
               icon={serverStack}
               title="Share with your group, not the world."
-              body="Pro users create collections, invite teammates, and co-edit configs together. Personal configs stay personal — shared ones are separate copies."
+              body="Create collections, invite teammates, and co-edit configs together. Personal configs stay personal; shared ones are separate copies."
             />
           </div>
+        </div>
+      </section>
 
-          <div class="mt-px grid gap-px overflow-hidden border border-t-0 border-steel-200 bg-steel-200">
-            <FeatureCard
-              index="A-07"
-              icon={bolt}
-              title="Campaign notes per config."
-              body="A markdown notepad attached to every config — rules, briefings, ops orders — kept with the config instead of a separate doc."
-            />
+      {/* Share */}
+      <section class="border-b border-ink-800 bg-ink-950 text-white">
+        <div class="mx-auto max-w-6xl px-6 py-24">
+          <div class="grid gap-12 lg:grid-cols-2 lg:items-center">
+            <div>
+              <p class="tac-label text-olive-400">03 / SHARE</p>
+              <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-white uppercase sm:text-4xl">
+                Brief your whole op with one link.
+              </h2>
+              <p class="mt-5 max-w-xl text-lg leading-relaxed text-steel-300">
+                Publish any operation guide as a read-only page and drop the
+                link in Discord. No PDFs, no emails, no logins. Everyone joining
+                sees the briefing, rules, and images straight from MilSim Lab,
+                while your passwords and server settings stay private.
+              </p>
+              <A
+                href="/register"
+                class="tac-label mt-8 inline-flex items-center gap-2 rounded-none bg-olive-600 px-6 py-3.5 text-white hover:bg-olive-500"
+              >
+                Start your free trial
+                <Icon
+                  path={arrowRight}
+                  class="h-4 w-4"
+                />
+              </A>
+            </div>
+
+            {/* Faux read-only briefing link */}
+            <div class="border border-ink-800 bg-ink-900 p-6">
+              <p class="tac-label text-steel-500">Read-only briefing</p>
+              <div class="mt-3 flex items-center gap-2 overflow-hidden border border-ink-800 bg-ink-950 px-3 py-2.5 font-mono text-sm text-olive-300">
+                <Icon
+                  path={documentDuplicate}
+                  class="h-4 w-4 shrink-0 text-steel-500"
+                />
+                <span class="truncate">milsimlab.io/g/a8Kd2Pq7</span>
+              </div>
+              <div class="mt-5 space-y-2">
+                <div class="h-3 w-1/2 bg-ink-800" />
+                <div class="h-2.5 w-full bg-ink-800/70" />
+                <div class="h-2.5 w-5/6 bg-ink-800/70" />
+                <div class="mt-3 grid grid-cols-3 gap-2">
+                  <div class="aspect-video bg-ink-800" />
+                  <div class="aspect-video bg-ink-800" />
+                  <div class="aspect-video bg-ink-800" />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -294,73 +249,47 @@ export function LandingPage() {
           <div class="border-b border-steel-200 pb-8">
             <p class="tac-label text-steel-500">04 / PRICING</p>
             <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-ink-900 uppercase sm:text-4xl">
-              Two plans.
+              One plan. Two weeks free.
             </h2>
             <p class="mt-4 max-w-xl text-lg text-steel-600">
-              Start free. Upgrade when you outgrow it.
+              Start with full access for 14 days, no credit card. Keep going for
+              $4.99/mo whenever you&apos;re ready.
             </p>
           </div>
 
-          <div class="mt-12 grid gap-px overflow-hidden border border-steel-200 bg-steel-200 lg:grid-cols-2 lg:items-stretch">
-            <PricingCard
-              tier="Free"
-              price="$0"
-              cadence="forever"
-              tagline="No credit card, ever."
-              description="Personal configs for your own server."
-              ctaLabel="Get started"
-              ctaHref="/register"
-              features={[
-                { text: 'No credit card, ever', included: true },
-                { text: 'Browse and use mod-pack templates', included: true },
-                { text: 'Up to 3 personal configs', included: true },
-                { text: 'Form-first editor with wiki tooltips', included: true },
-                { text: 'Live JSON preview & copy', included: true },
-                { text: 'Auto-version pinning', included: true },
-                { text: 'Workshop mod lookup & search', included: false },
-                {
-                  text: 'Campaign guide (rich notes per config)',
-                  included: false,
-                },
-                { text: 'Shared collections', included: false },
-              ]}
-            />
+          <div class="mx-auto mt-12 max-w-md overflow-hidden border border-steel-200 bg-steel-200">
             <PricingCard
               tier="Pro"
               price="$4.99"
               cadence="per month"
-              tagline="30-day free trial — card required to start, cancel anytime."
-              description="Unlimited configs + collections you can share with your group."
-              ctaLabel="Start 30-day free trial"
-              ctaHref="/register?next=/checkout?tier=pro"
+              tagline="Starts with a 14-day free trial, no card required."
+              description="Everything MilSimLab does. Unlimited configs + collections you can share with your group."
+              ctaLabel="Start your 14-day free trial"
+              ctaHref="/register"
               highlighted
-              badge="Recommended"
+              badge="14-day free trial"
               features={[
-                { text: '30-day free trial, cancel anytime', included: true },
-                { text: 'Browse and use mod-pack templates', included: true },
+                { text: '14 days free, no credit card', included: true },
                 { text: 'Unlimited personal configs', included: true },
+                { text: 'Form-first editor with wiki tooltips', included: true },
                 { text: 'Workshop mod lookup & search', included: true },
                 { text: 'Operation guides per config', included: true },
                 {
                   text: 'Create collections and share with other users',
                   included: true,
                 },
-                {
-                  text: 'Other Pro accounts you invite can co-edit',
-                  included: true,
-                },
+                { text: 'Co-edit shared configs with teammates', included: true },
                 { text: 'Email support', included: true },
-                { text: 'Everything in Free', included: true },
               ]}
             />
           </div>
 
           <p class="mt-8 border-l-2 border-olive-500 pl-4 text-sm leading-relaxed text-steel-600">
             <span class="font-semibold text-ink-900">
-              Free forever — no credit card.
+              No credit card to start.
             </span>{' '}
-            Pro&apos;s 30-day trial needs a card up front, and you can cancel
-            anytime.
+            When the trial ends, subscribe for $4.99/mo or stay read-only. Your
+            configs are always yours to view and download.
           </p>
         </div>
       </section>
@@ -368,17 +297,17 @@ export function LandingPage() {
       {/* FAQ */}
       <section class="border-b border-steel-200 bg-steel-50">
         <div class="mx-auto max-w-6xl px-6 py-24">
-          <div class="border-b border-steel-200 pb-8">
+          <div class="border-b border-steel-200 pb-8 text-center">
             <p class="tac-label text-steel-500">05 / FAQ</p>
             <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-ink-900 uppercase sm:text-4xl">
               Frequently asked questions
             </h2>
-            <p class="mt-4 max-w-xl text-lg text-steel-600">
+            <p class="mx-auto mt-4 max-w-xl text-lg text-steel-600">
               Quick answers to what server admins ask before signing up.
             </p>
           </div>
 
-          <div class="mt-8 max-w-3xl">
+          <div class="mx-auto mt-8 max-w-3xl">
             <For each={FAQ_ITEMS}>
               {(item, i) => (
                 <FAQItem
@@ -392,7 +321,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Bottom CTA — dark */}
+      {/* Bottom CTA, dark */}
       <section class="border-b border-ink-800 bg-ink-950 text-white">
         <div class="mx-auto max-w-4xl px-6 py-24 text-center">
           <p class="tac-label text-olive-400">06 / DEPLOY</p>
@@ -400,28 +329,28 @@ export function LandingPage() {
             Build your first config.
           </h2>
           <p class="mx-auto mt-5 max-w-xl text-lg text-steel-300">
-            Start from scratch or a template. It&apos;s yours to keep.
+            Build it once. It&apos;s yours to keep.
           </p>
           <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <A
               href="/register"
               class="tac-label inline-flex items-center justify-center gap-2 rounded-none bg-olive-600 px-7 py-4 text-white hover:bg-olive-500"
             >
-              Get started — it&apos;s free
+              Start your free trial
               <Icon
                 path={arrowRight}
                 class="h-4 w-4"
               />
             </A>
             <A
-              href="/templates"
+              href="/login"
               class="tac-label inline-flex items-center justify-center rounded-none border border-steel-700 px-7 py-4 text-steel-200 hover:border-steel-500 hover:text-white"
             >
-              Browse templates
+              Sign in
             </A>
           </div>
           <p class="mt-5 font-mono text-xs text-steel-400">
-            Free forever — no credit card required.
+            14 days free, no credit card required.
           </p>
         </div>
       </section>
@@ -445,12 +374,6 @@ export function LandingPage() {
             >
               Pricing
             </a>
-            <A
-              href="/templates"
-              class="tac-label hover:text-white"
-            >
-              Templates
-            </A>
             <A
               href="/login"
               class="tac-label hover:text-white"
@@ -530,39 +453,6 @@ function FeatureCard(props: FeatureCardProps) {
   )
 }
 
-function TemplateCard(props: {
-  index: number
-  name: string
-  tag: string
-  icon: { path: JSX.Element; outline: boolean; mini: boolean }
-}) {
-  const num = () => String(props.index).padStart(2, '0')
-  return (
-    <A
-      href="/templates"
-      class="group flex flex-col justify-between gap-8 bg-white p-7 transition-colors hover:bg-steel-50"
-    >
-      <div class="flex items-start justify-between">
-        <span class="flex h-11 w-11 items-center justify-center border border-steel-300 text-ink-800 group-hover:border-olive-500 group-hover:text-olive-600">
-          <Icon
-            path={props.icon}
-            class="h-5 w-5"
-          />
-        </span>
-        <span class="font-mono text-xs text-steel-400">T-{num()}</span>
-      </div>
-      <div>
-        <h3 class="text-xl font-extrabold tracking-tight text-ink-900 uppercase">
-          {props.name}
-        </h3>
-        <p class="mt-1 font-mono text-xs text-steel-500 uppercase">
-          {props.tag}
-        </p>
-      </div>
-    </A>
-  )
-}
-
 function ConfigStackMockup() {
   return (
     <div class="border border-ink-800 bg-ink-900 shadow-2xl">
@@ -589,7 +479,7 @@ function ConfigStackMockup() {
         </span>
       </div>
 
-      {/* Card body — config rows */}
+      {/* Card body, config rows */}
       <div class="grid gap-px bg-ink-800 sm:grid-cols-2">
         <ConfigRow
           label="Scenario"

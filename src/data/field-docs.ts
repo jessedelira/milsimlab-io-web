@@ -76,11 +76,11 @@ export const FIELD_DOCS: Record<string, string> = {
   'game.gameProperties.VONDisableDirectSpeechUI':
     'Force clients to not show the VON Direct Speech UI (the in-world voice indicator). Default false.',
   'game.gameProperties.missionHeader':
-    "Overrides the scenario's header — e.g. displayed name, details, starting time/weather. Edit as raw JSON; the keys are scenario-specific (SCR_MissionHeader and subclasses).",
+    "Overrides the scenario's header, e.g. displayed name, details, starting time/weather. Edit as raw JSON; the keys are scenario-specific (SCR_MissionHeader and subclasses).",
 
   // operating
   'operating.disableAI':
-    'If true, the server skips AI initialization entirely — no AIs will ever spawn. Default false.',
+    'If true, the server skips AI initialization entirely, no AIs will ever spawn. Default false.',
   'operating.lobbyPlayerSynchronise':
     'If true, the player-identity list is sent to the backend with each heartbeat. Fixes discrepancies between real and reported player counts. Default true.',
   'operating.playerSaveTime':

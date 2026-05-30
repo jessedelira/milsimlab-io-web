@@ -12,6 +12,11 @@ import {
   requestEmailChange,
 } from '../api/services/profile.service'
 import { useAuth } from '../contexts/auth-context'
+import {
+  accessState,
+  hasActiveSubscription,
+  trialDaysRemaining,
+} from '../utils/access'
 
 /**
  * Account settings. Lives at /profile. Surfaces:
@@ -64,7 +69,17 @@ export function ProfilePage() {
 
 function AccountSummaryCard() {
   const { user } = useAuth()
-  const tier = () => user()?.subscriptionTier ?? 'free'
+  const access = () => accessState(user())
+  const planLabel = () => {
+    switch (access()) {
+      case 'subscribed':
+        return 'Pro'
+      case 'trial':
+        return `Trial, ${trialDaysRemaining(user())} days left`
+      default:
+        return 'Read-only'
+    }
+  }
   const verified = () => Boolean(user()?.emailVerifiedAt)
 
   return (
@@ -77,11 +92,11 @@ function AccountSummaryCard() {
       <dl class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SummaryField
           label="Username"
-          value={user()?.username ?? '—'}
+          value={user()?.username ?? 'Not set'}
         />
         <SummaryField
           label="Email"
-          value={user()?.email ?? '—'}
+          value={user()?.email ?? 'Not set'}
           trailing={
             <Show
               when={verified()}
@@ -99,9 +114,9 @@ function AccountSummaryCard() {
         />
         <SummaryField
           label="Plan"
-          value={tier() === 'free' ? 'Free' : 'Pro'}
+          value={planLabel()}
           trailing={
-            <Show when={tier() !== 'free'}>
+            <Show when={access() === 'subscribed'}>
               <span class="tac-label rounded-none border border-olive-600 px-2 py-0.5 text-olive-600">
                 Pro
               </span>
@@ -113,7 +128,7 @@ function AccountSummaryCard() {
           value={
             user()?.dateCreated
               ? new Date(user()!.dateCreated).toLocaleDateString()
-              : '—'
+              : 'Not set'
           }
         />
       </dl>
@@ -138,7 +153,7 @@ function SummaryField(props: {
 }
 
 /* ===========================================================
- * Change email — 2-step
+ * Change email, 2-step
  * =========================================================== */
 
 function ChangeEmailCard(props: {
@@ -550,7 +565,17 @@ function ChangeUsernameCard(props: {
 function SubscriptionCard() {
   const { user } = useAuth()
   const [opening, setOpening] = createSignal(false)
-  const tier = () => user()?.subscriptionTier ?? 'free'
+  const access = () => accessState(user())
+  const planLabel = () => {
+    switch (access()) {
+      case 'subscribed':
+        return 'Pro'
+      case 'trial':
+        return `Trial, ${trialDaysRemaining(user())} days left`
+      default:
+        return 'Read-only'
+    }
+  }
 
   async function openPortal() {
     setOpening(true)
@@ -572,16 +597,16 @@ function SubscriptionCard() {
       </p>
       <div class="mt-5 flex flex-wrap items-center gap-3">
         <span class="tac-label inline-flex items-center rounded-none border border-steel-300 px-3 py-1.5 text-steel-600">
-          Current plan: {tier() === 'free' ? 'Free' : 'Pro'}
+          Current plan: {planLabel()}
         </span>
         <Show
-          when={tier() !== 'free'}
+          when={hasActiveSubscription(user())}
           fallback={
             <A
               href="/checkout?tier=pro"
               class="rounded-none bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800"
             >
-              Upgrade to Pro
+              {access() === 'trial' ? 'Subscribe to Pro' : 'Subscribe, $4.99/mo'}
             </A>
           }
         >
@@ -611,15 +636,7 @@ function DangerZoneCard() {
   const [submitting, setSubmitting] = createSignal(false)
   const [error, setError] = createSignal<string | undefined>()
 
-  const hasActiveSub = () => {
-    const u = user()
-    if (!u) return false
-    return (
-      u.subscriptionTier !== 'free' &&
-      (u.subscriptionStatus === 'active' ||
-        u.subscriptionStatus === 'trialing')
-    )
-  }
+  const hasActiveSub = () => hasActiveSubscription(user())
 
   function reset() {
     setPassword('')
@@ -639,7 +656,7 @@ function DangerZoneCard() {
     setError(undefined)
     try {
       await deleteAccount(u.id, password())
-      // Account is gone — server cleared sessions too. Drop the client
+      // Account is gone, server cleared sessions too. Drop the client
       // state and bounce to the public landing page.
       window.location.href = '/'
     } catch (err) {
@@ -667,7 +684,7 @@ function DangerZoneCard() {
             <span>
               You're on <span class="font-semibold">Pro</span>. Deleting your
               account will <span class="font-semibold">cancel your subscription immediately</span>{' '}
-              — any remaining trial or billing period is forfeited.
+             , any remaining trial or billing period is forfeited.
             </span>
           </p>
         </Show>
@@ -711,7 +728,7 @@ function DangerZoneCard() {
                   <li>Your operation guides and account metadata</li>
                   <Show when={hasActiveSub()}>
                     <li class="text-red-700">
-                      <span class="font-semibold">Your Pro subscription</span> —
+                      <span class="font-semibold">Your Pro subscription</span>,
                       canceled in Stripe right away. Remaining trial /
                       billing-period time is{' '}
                       <span class="font-semibold">not refunded</span>.

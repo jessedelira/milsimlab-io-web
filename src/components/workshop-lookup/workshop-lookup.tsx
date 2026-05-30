@@ -72,7 +72,7 @@ function WorkshopLookupForm(props: {
   const [error, setError] = createSignal<string | undefined>()
   // Quota-exhausted is shown as a friendly amber banner rather than a red
   // error. Set when the server returns the 402 "Free plan is limited..."
-  // copy (string-matched — apiClient surfaces the API's `error` field as
+  // copy (string-matched, apiClient surfaces the API's `error` field as
   // the thrown Error message).
   const [quotaError, setQuotaError] = createSignal<string | undefined>()
   const [scenariosOpen, setScenariosOpen] = createSignal(false)
@@ -89,14 +89,14 @@ function WorkshopLookupForm(props: {
     if (v === '') return ''
     if (intent() === 'lookup') {
       return v.includes('workshop/')
-        ? 'URL detected — will look up by ID.'
-        : 'ID detected — will look up the exact mod.'
+        ? 'URL detected, will look up by ID.'
+        : 'ID detected, will look up the exact mod.'
     }
     if (v.length < 2) return 'Type at least 2 characters to search by name.'
     if (!props.canSearch) {
-      return 'Name search is a Pro feature — paste the mod’s ID or workshop URL to look it up.'
+      return 'Name search is a Pro feature, paste the mod’s ID or workshop URL to look it up.'
     }
-    return `Searching by name — will return the most popular matches.`
+    return `Searching by name, will return the most popular matches.`
   }
 
   // Friendly banner when free user is out of daily lookups. Matches the
@@ -119,7 +119,7 @@ function WorkshopLookupForm(props: {
   async function submit() {
     const v = input().trim()
     if (v === '' || loading()) return
-    // Hard-stop search for free users at the client too — the server would
+    // Hard-stop search for free users at the client too, the server would
     // 402 anyway, but a tooltip + disabled button is a better UX than a
     // round-trip.
     if (intent() === 'search' && !props.canSearch) return
@@ -196,7 +196,7 @@ function WorkshopLookupForm(props: {
     const v = input().trim()
     if (v === '') return true
     if (intent() === 'search' && v.length < 2) return true
-    // Free users can't search-by-name — Pro upsell happens via the badge and
+    // Free users can't search-by-name, Pro upsell happens via the badge and
     // the tooltip on the disabled Search button.
     if (intent() === 'search' && !props.canSearch) return true
     return false
@@ -621,7 +621,7 @@ function UpgradeOverlay() {
         Pro feature
       </p>
       <h3 class="mt-3 text-lg font-bold tracking-tight text-ink-900">
-        Search by name or paste an ID — we'll find the rest.
+        Search by name or paste an ID, we'll find the rest.
       </h3>
       <p class="mx-auto mt-2 max-w-md text-sm text-steel-600">
         Auto-fill name, version, and scenarios from the workshop. No more

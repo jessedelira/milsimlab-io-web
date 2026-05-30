@@ -17,12 +17,20 @@ import { Home } from './routes/home'
 import { LoginPage } from './routes/login'
 import { ProfilePage } from './routes/profile'
 import { RegisterUserPage } from './routes/register-user'
+import { ShareGuidePage } from './routes/share-guide'
 import { VerifyEmailPage } from './routes/verify-email'
 
 export function App() {
   return (
     <AuthProvider>
       <Router>
+        {/* Public, standalone read-only guide share page — no Layout, no
+            auth guard, so anyone with the link can view it. */}
+        <Route
+          path="/g/:token"
+          component={ShareGuidePage}
+        />
+
         <Route
           path={'/'}
           component={Layout}
