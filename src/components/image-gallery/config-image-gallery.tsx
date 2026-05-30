@@ -16,7 +16,7 @@ import {
 } from '../../api/services/assets.service'
 
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp']
-const MAX_BYTES = 5 * 1024 * 1024 // 5MB — server caps here too
+const MAX_BYTES = 5 * 1024 * 1024 // 5MB, server caps here too
 
 export function ConfigImageGallery(props: {
   configId: string
@@ -108,7 +108,7 @@ export function ConfigImageGallery(props: {
         </Show>
       </div>
 
-      {/* Upload zone — only rendered when the user can write */}
+      {/* Upload zone, only rendered when the user can write */}
       <Show when={props.canEdit}>
         <label
           onDragEnter={(e) => {

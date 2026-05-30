@@ -36,8 +36,13 @@ import { VerifyEmailBanner } from '../components/banner/verify-email-banner'
 import { ImportConfigsModal } from '../components/import-configs/import-configs'
 import { useAuth } from '../contexts/auth-context'
 import type { ConfigStatus, SavedConfigSummary } from '../data/configs'
-
-const FREE_CONFIG_LIMIT = 3
+import {
+  type AccessState,
+  accessState,
+  hasActiveSubscription,
+  hasFullAccess,
+  trialDaysRemaining,
+} from '../utils/access'
 
 type StatusFilter = 'all' | ConfigStatus
 type SavedConfig = SavedConfigSummary
@@ -52,7 +57,7 @@ export function Home() {
   const [showImport, setShowImport] = createSignal(false)
 
   // Load pending collection invitations in parallel with configs. We never
-  // block the page on this — if it errors or is still loading, we just hide
+  // block the page on this, if it errors or is still loading, we just hide
   // the banner.
   const [invitationsResource] = createResource(async () => {
     try {
@@ -92,24 +97,18 @@ export function Home() {
     statusFilter() !== 'all' || searchQuery() !== ''
 
   const isVerified = () => Boolean(user()?.emailVerifiedAt)
-  const tier = () => user()?.subscriptionTier ?? 'free'
-  const isPaid = () => tier() !== 'free'
-  const atSlotLimit = () =>
-    !isPaid() && configs().length >= FREE_CONFIG_LIMIT
-
-  function canCreate(): boolean {
-    return isVerified() && !atSlotLimit()
-  }
+  const access = () => accessState(user())
+  const canCreate = () => isVerified() && hasFullAccess(user())
 
   function createButtonTitle(): string {
     if (!isVerified()) return 'Verify your email first'
-    if (atSlotLimit())
-      return `Free plan is limited to ${FREE_CONFIG_LIMIT} configs. Upgrade to Pro for unlimited.`
+    if (!hasFullAccess(user()))
+      return 'Your trial has ended, subscribe to create configs.'
     return 'Create a new config'
   }
 
   function handleCreate() {
-    if (atSlotLimit()) {
+    if (!hasFullAccess(user())) {
       navigate('/checkout?tier=pro')
       return
     }
@@ -134,11 +133,15 @@ export function Home() {
           </div>
         </Show>
 
-        <Show when={user()?.subscriptionStatus === 'trialing'}>
+        <Show when={access() === 'trial'}>
           <TrialBanner
-            periodEnd={user()?.subscriptionPeriodEnd}
-            onManage={() => void openBillingPortal()}
+            daysLeft={trialDaysRemaining(user())}
+            onSubscribe={() => navigate('/checkout?tier=pro')}
           />
+        </Show>
+
+        <Show when={access() === 'readonly'}>
+          <ReadOnlyBanner onSubscribe={() => navigate('/checkout?tier=pro')} />
         </Show>
 
         <Show when={invitationCount() > 0}>
@@ -152,16 +155,16 @@ export function Home() {
               <p class="tac-label text-steel-500">
                 Welcome back, {user()?.username}
               </p>
-              <PlanPill tier={tier()} />
+              <PlanPill access={access()} />
               <Show
-                when={isPaid()}
+                when={hasActiveSubscription(user())}
                 fallback={
                   <button
                     type="button"
                     onClick={() => navigate('/checkout?tier=pro')}
                     class="tac-label text-olive-600 transition-colors hover:text-olive-700"
                   >
-                    Upgrade to Pro
+                    {access() === 'trial' ? 'Subscribe' : 'Subscribe, $4.99/mo'}
                   </button>
                 }
               >
@@ -447,12 +450,12 @@ function ListRow(props: { config: SavedConfig; onDeleted: () => void }) {
         </div>
       </div>
 
-      {/* Platform — hidden until lg to free space at intermediate widths */}
+      {/* Platform, hidden until lg to free space at intermediate widths */}
       <div class="hidden lg:col-span-2 lg:block">
         <PlatformBadge crossPlatform={props.config.crossPlatform} />
       </div>
 
-      {/* Edited — hidden until lg */}
+      {/* Edited, hidden until lg */}
       <div class="hidden lg:col-span-1 lg:block">
         <div class="font-mono text-xs whitespace-nowrap text-steel-500">
           {props.config.lastEdited}
@@ -627,39 +630,51 @@ function PendingInvitationsBanner(props: { count: number }) {
   )
 }
 
-function TrialBanner(props: {
-  periodEnd: string | null | undefined
-  onManage: () => void
-}) {
-  const daysLeft = () => {
-    if (!props.periodEnd) return null
-    const ms = new Date(props.periodEnd).getTime() - Date.now()
-    if (Number.isNaN(ms)) return null
-    return Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)))
-  }
+function TrialBanner(props: { daysLeft: number; onSubscribe: () => void }) {
   const label = () => {
-    const d = daysLeft()
-    if (d === null) return 'Your free trial is active.'
-    if (d === 0) return 'Last day of your free trial.'
+    const d = props.daysLeft
+    if (d <= 0) return 'Last day of your free trial.'
     if (d === 1) return '1 day left in your free trial.'
     return `${d} days left in your free trial.`
   }
   return (
     <div class="mb-8 flex flex-col gap-3 border border-steel-200 border-l-2 border-l-olive-600 bg-white px-5 py-4 text-sm text-ink-900 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="tac-label text-olive-600">Pro trial</p>
+        <p class="tac-label text-olive-600">Free trial</p>
         <p class="mt-1.5 font-semibold">{label()}</p>
         <p class="mt-0.5 text-xs text-steel-600">
-          You're on Pro until the trial ends. Cancel anytime in the billing
-          portal — no charge unless you stay past day 30.
+          You have full access during the trial. Subscribe for $4.99/mo to keep
+          creating and editing after it ends, no card needed until you do.
         </p>
       </div>
       <button
         type="button"
-        onClick={props.onManage}
+        onClick={props.onSubscribe}
         class="self-start bg-ink-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-ink-800 sm:self-auto"
       >
-        Manage subscription
+        Subscribe
+      </button>
+    </div>
+  )
+}
+
+function ReadOnlyBanner(props: { onSubscribe: () => void }) {
+  return (
+    <div class="mb-8 flex flex-col gap-3 border border-steel-200 border-l-2 border-l-brass-500 bg-white px-5 py-4 text-sm text-ink-900 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="tac-label text-brass-600">Read-only</p>
+        <p class="mt-1.5 font-semibold">Your free trial has ended.</p>
+        <p class="mt-0.5 text-xs text-steel-600">
+          Your configs are safe, you can still view, copy, and download them.
+          Subscribe for $4.99/mo to create and edit again.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={props.onSubscribe}
+        class="self-start bg-ink-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-ink-800 sm:self-auto"
+      >
+        Subscribe, $4.99/mo
       </button>
     </div>
   )
@@ -708,13 +723,22 @@ function NoMatchesState(props: { onClear: () => void }) {
   )
 }
 
-function PlanPill(props: { tier: string }) {
-  if (props.tier === 'free') return null
-  return (
-    <span class="tac-label inline-flex items-center border border-olive-600 px-2 py-0.5 text-olive-700">
-      Pro
-    </span>
-  )
+function PlanPill(props: { access: AccessState }) {
+  if (props.access === 'subscribed') {
+    return (
+      <span class="tac-label inline-flex items-center border border-olive-600 px-2 py-0.5 text-olive-700">
+        Pro
+      </span>
+    )
+  }
+  if (props.access === 'trial') {
+    return (
+      <span class="tac-label inline-flex items-center border border-steel-400 px-2 py-0.5 text-steel-600">
+        Trial
+      </span>
+    )
+  }
+  return null
 }
 
 function EmptyState(props: { canCreate: boolean }) {

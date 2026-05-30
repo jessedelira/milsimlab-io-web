@@ -9,9 +9,14 @@ import { Icon } from 'solid-heroicons'
 import { arrowLeft, check, chevronRight, lockClosed } from 'solid-heroicons/outline'
 
 import { getConfig, updateConfig } from '../api/services/configs.service'
+import {
+  disableShareLink,
+  enableShareLink,
+} from '../api/services/share.service'
 import { CampaignGuideEditor } from '../components/campaign-guide/campaign-guide-editor'
 import { ConfigImageGallery } from '../components/image-gallery/config-image-gallery'
 import { useAuth } from '../contexts/auth-context'
+import { hasFullAccess } from '../utils/access'
 
 export function OperationGuidePage() {
   const params = useParams<{ id: string }>()
@@ -33,7 +38,57 @@ export function OperationGuidePage() {
     }
   })
 
-  const canEdit = () => user()?.subscriptionTier === 'pro'
+  const canEdit = () => hasFullAccess(user())
+
+  // --- Share link ---------------------------------------------------------
+  const [shareToken, setShareToken] = createSignal<string | null>(null)
+  const [shareBusy, setShareBusy] = createSignal(false)
+  const [copied, setCopied] = createSignal(false)
+
+  // Seed the share state from the loaded config (owner-only field).
+  createEffect(() => {
+    const loaded = resource()
+    if (loaded) setShareToken(loaded.shareToken)
+  })
+
+  // Only the owner with full access can manage the share link.
+  const canShare = () => Boolean(resource()?.isOwner) && hasFullAccess(user())
+  const shareUrl = () => `${window.location.origin}/g/${shareToken()}`
+
+  async function handleEnableShare() {
+    if (shareBusy()) return
+    setShareBusy(true)
+    try {
+      setShareToken(await enableShareLink(params.id))
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Could not create link.')
+    } finally {
+      setShareBusy(false)
+    }
+  }
+
+  async function handleDisableShare() {
+    if (shareBusy()) return
+    setShareBusy(true)
+    try {
+      await disableShareLink(params.id)
+      setShareToken(null)
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Could not disable link.')
+    } finally {
+      setShareBusy(false)
+    }
+  }
+
+  async function copyShareUrl() {
+    try {
+      await navigator.clipboard.writeText(shareUrl())
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // clipboard blocked; the input is selectable as a fallback
+    }
+  }
 
   async function handleSave() {
     const loaded = resource()
@@ -72,7 +127,7 @@ export function OperationGuidePage() {
           const cfg = c()
           return (
             <>
-              {/* Header — visually identical to the /configs/:id header so
+              {/* Header, visually identical to the /configs/:id header so
                   switching tabs feels like a body swap, not a page change. */}
               <header class="sticky top-0 z-20 border-b border-steel-200 bg-white">
                 <div class="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-6 py-4">
@@ -106,7 +161,7 @@ export function OperationGuidePage() {
                   </div>
 
                   <div class="flex items-center gap-2">
-                    {/* Tab toggle — same one rendered on /configs/:id */}
+                    {/* Tab toggle, same one rendered on /configs/:id */}
                     <div class="hidden items-center gap-1 rounded-none border border-steel-300 bg-white p-0.5 sm:flex">
                       <A
                         href={`/configs/${cfg.id}`}
@@ -149,10 +204,62 @@ export function OperationGuidePage() {
                 </div>
               </header>
 
-              {/* Body — narrower than the header on purpose: editor + JSON
+              {/* Body, narrower than the header on purpose: editor + JSON
                   pane needs the 1400px on /configs/:id, but the guide is
                   long-form text so it reads better at a column width. */}
               <main class="mx-auto max-w-5xl px-6 py-8 space-y-12">
+                <Show when={canShare()}>
+                  <section class="border border-steel-200 bg-white p-5">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                      <div>
+                        <p class="tac-label text-steel-500">Share</p>
+                        <p class="mt-1 max-w-md text-sm text-steel-600">
+                          Publish a read-only link to this briefing. Anyone with
+                          it can view the guide text and images, no login and no
+                          server settings.
+                        </p>
+                      </div>
+                      <Show when={!shareToken()}>
+                        <button
+                          type="button"
+                          onClick={() => void handleEnableShare()}
+                          disabled={shareBusy()}
+                          class="shrink-0 rounded-none bg-ink-900 px-4 py-2 text-sm font-medium text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-400"
+                        >
+                          {shareBusy() ? 'Creating…' : 'Create share link'}
+                        </button>
+                      </Show>
+                    </div>
+
+                    <Show when={shareToken()}>
+                      <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <input
+                          type="text"
+                          readonly
+                          value={shareUrl()}
+                          onClick={(e) => e.currentTarget.select()}
+                          class="min-w-0 flex-1 rounded-none border border-steel-300 bg-steel-50 px-3 py-2 font-mono text-xs text-ink-800"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void copyShareUrl()}
+                          class="shrink-0 rounded-none border border-steel-300 bg-white px-4 py-2 text-sm font-medium text-steel-700 hover:bg-steel-100"
+                        >
+                          {copied() ? 'Copied' : 'Copy'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDisableShare()}
+                          disabled={shareBusy()}
+                          class="shrink-0 rounded-none border border-steel-300 bg-white px-4 py-2 text-sm font-medium text-steel-700 hover:bg-steel-100 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          Disable link
+                        </button>
+                      </div>
+                    </Show>
+                  </section>
+                </Show>
+
                 <Show
                   when={canEdit()}
                   fallback={<UpgradeOverlay />}

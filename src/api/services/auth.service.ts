@@ -45,7 +45,15 @@ export async function verifySession() {
 }
 
 export async function logout() {
-  await apiClient.post('/auth/logout')
+  // Best effort: clear the server-side session, but never reject. Sign-out
+  // must always succeed client-side (the caller clears the user + redirects),
+  // even if the request fails because the session already expired or the
+  // network hiccuped — otherwise the sign-out button appears to do nothing.
+  try {
+    await apiClient.post('/auth/logout')
+  } catch {
+    // swallow — the caller still clears local auth state
+  }
 }
 
 export async function verifyEmail(code: string): Promise<{ user: User }> {

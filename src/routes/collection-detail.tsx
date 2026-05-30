@@ -34,6 +34,7 @@ import {
   scenarioPath,
 } from '../api/services/configs.service'
 import { useAuth } from '../contexts/auth-context'
+import { hasFullAccess } from '../utils/access'
 
 export function CollectionDetailPage() {
   const { user } = useAuth()
@@ -65,7 +66,7 @@ export function CollectionDetailPage() {
     try {
       await inviteMember(params.id, inviteValue().trim())
       setInviteValue('')
-      setInviteSuccess('Invitation sent — they need to accept.')
+      setInviteSuccess('Invitation sent, they need to accept.')
       await refetch()
     } catch (err) {
       setInviteError(err instanceof Error ? err.message : 'Could not invite.')
@@ -134,7 +135,7 @@ export function CollectionDetailPage() {
           {(c) => {
             const collection = c()
             const isOwner = () => collection.role === 'owner'
-            const isPaid = () => user()?.subscriptionTier === 'pro'
+            const isPaid = () => hasFullAccess(user())
 
             return (
               <main class="mx-auto max-w-5xl px-6 py-12">
@@ -402,7 +403,7 @@ export function CollectionDetailPage() {
 }
 
 /* ===========================================================
- * Configs table — mirrors the look of /home so users feel at
+ * Configs table, mirrors the look of /home so users feel at
  * home moving between their personal library and a collection.
  * =========================================================== */
 
@@ -466,7 +467,7 @@ function CollectionConfigRow(props: {
             {cfg().name}
           </div>
           <div class="truncate font-mono text-xs text-steel-500">
-            <Show when={cfg().scenarioId} fallback={<span>—</span>}>
+            <Show when={cfg().scenarioId} fallback={<span>Not set</span>}>
               {scenarioName()}
               {' · '}
               <span class="text-steel-400">{scenarioFullPath()}</span>
@@ -499,7 +500,7 @@ function CollectionConfigRow(props: {
         </div>
       </div>
 
-      {/* Platform — hidden until lg to match /home */}
+      {/* Platform, hidden until lg to match /home */}
       <div class="hidden lg:col-span-2 lg:block">
         <span class="tac-label inline-flex items-center gap-1 rounded-none border border-steel-300 px-2 py-0.5 text-steel-600">
           <Icon
@@ -510,7 +511,7 @@ function CollectionConfigRow(props: {
         </span>
       </div>
 
-      {/* Last edited — relative time + username */}
+      {/* Last edited, relative time + username */}
       <div class="hidden lg:col-span-2 lg:block">
         <div class="font-mono text-sm whitespace-nowrap text-steel-700">
           {relativeTime(cfg().updatedAt)}

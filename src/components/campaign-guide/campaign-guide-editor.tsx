@@ -1,11 +1,9 @@
 import { A } from '@solidjs/router'
-import DOMPurify from 'dompurify'
-import { marked } from 'marked'
 import { createSignal, For, Show } from 'solid-js'
 import { Icon } from 'solid-heroicons'
 import { lockClosed } from 'solid-heroicons/outline'
 
-marked.setOptions({ gfm: true, breaks: true })
+import { renderGuideHtml } from '../../utils/render-guide'
 
 type Tab = 'write' | 'preview'
 
@@ -97,13 +95,7 @@ export function CampaignGuideEditor(props: {
     })
   }
 
-  const renderedHtml = () => {
-    if (props.value.trim() === '') {
-      return '<p class="text-steel-400 italic">Nothing to preview yet.</p>'
-    }
-    const raw = marked.parse(props.value, { async: false }) as string
-    return DOMPurify.sanitize(raw)
-  }
+  const renderedHtml = () => renderGuideHtml(props.value)
 
   return (
     <Show
@@ -202,11 +194,11 @@ function UpgradeOverlay() {
         Pro feature
       </p>
       <h3 class="mt-3 text-lg font-bold tracking-tight text-ink-900">
-        Campaign guides are part of Pro
+        Campaign guides need an active plan
       </h3>
       <p class="mx-auto mt-2 max-w-md text-sm text-steel-600">
         Plan briefings, rules of engagement, and after-action notes right next
-        to the config. Available on Pro and Community plans.
+        to the config. Free during your trial, subscribe to keep editing them.
       </p>
       <A
         href="/checkout?tier=pro"

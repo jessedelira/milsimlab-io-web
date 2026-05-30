@@ -42,6 +42,7 @@ import {
 import { ScenarioPicker } from '../components/scenario-picker/scenario-picker'
 import { WorkshopLookup } from '../components/workshop-lookup/workshop-lookup'
 import { useAuth } from '../contexts/auth-context'
+import { hasFullAccess } from '../utils/access'
 import { FIELD_DOCS, REFORGER_DOCS_URL } from '../data/field-docs'
 import {
   normalizeServerConfig,
@@ -90,7 +91,7 @@ interface FieldContextValue {
 
 // Paths whose JSON-pane value is masked by default until the user clicks the
 // eye toggle next to the matching form field. Purely a client-side display
-// guard against screenshare/screenshot leaks — the underlying form state and
+// guard against screenshare/screenshot leaks, the underlying form state and
 // saved serverConfig always hold the real value.
 const PEEKABLE_PASSWORD_PATHS = [
   'game.password',
@@ -115,7 +116,7 @@ function validate(
 ): Record<string, string> {
   const e: Record<string, string> = {}
   const inPortRange = (n: number) => Number.isFinite(n) && n >= 1 && n <= 65535
-  // Defensive — any nested field could legitimately be missing on a config
+  // Defensive, any nested field could legitimately be missing on a config
   // that predates normalization-on-load. Crashing validate would crash the
   // entire editor render tree and leave the page stuck on "Loading config…".
   const str = (v: string | undefined | null): string => (v ?? '').trim()
@@ -158,7 +159,7 @@ function validate(
     e['game.passwordAdmin'] = 'Cannot contain spaces.'
   }
   if (!str(config.game?.scenarioId)) {
-    e['game.scenarioId'] = 'Required — pick a scenario .conf path.'
+    e['game.scenarioId'] = 'Required, pick a scenario .conf path.'
   }
   const maxPlayers = config.game?.maxPlayers ?? 0
   if (maxPlayers < 1 || maxPlayers > 128) {
@@ -300,7 +301,7 @@ export function ConfigEditor(props: {
   const [saveError, setSaveError] = createSignal<string | undefined>()
   const [activeSection, setActiveSection] = createSignal<Section>('general')
   const [focusedPath, setFocusedPath] = createSignal<string | undefined>()
-  // All three password paths start hidden — the JSON pane masks them as
+  // All three password paths start hidden, the JSON pane masks them as
   // "****" and the form inputs render as type="password" until the user
   // clicks an eye toggle.
   const [hiddenPasswordPaths, setHiddenPasswordPaths] = createSignal<
@@ -338,7 +339,7 @@ export function ConfigEditor(props: {
       mods: false,
       operating: false,
     }
-    // Defensive reads — for a config that was stored before the editor's
+    // Defensive reads, for a config that was stored before the editor's
     // normalize-on-load fix, any nested field could legitimately be missing.
     // Don't crash the whole memo (which would crash the entire render tree
     // and leave the page stuck on "Loading config…").
@@ -354,15 +355,14 @@ export function ConfigEditor(props: {
     result.game =
       !errSections.has('game') &&
       safe(serverConfig.game?.scenarioId) !== ''
-    // Mods section has no required fields — treat presence of at least one mod
+    // Mods section has no required fields, treat presence of at least one mod
     // as "complete", but never show the section as incomplete on empty.
     result.mods = !errSections.has('mods')
     result.operating = !errSections.has('operating')
     return result
   })
 
-  const tier = () => user()?.subscriptionTier ?? 'free'
-  const canEditCampaignGuide = () => tier() === 'pro'
+  const canEditCampaignGuide = () => hasFullAccess(user())
 
   function markDirty() {
     setDirty(true)
@@ -800,7 +800,7 @@ function GeneralSection(props: {
 
       <FormField
         label="Description"
-        hint="Notes for your future self — mod intent, ruleset, who runs it."
+        hint="Notes for your future self, mod intent, ruleset, who runs it."
       >
         <textarea
           rows={3}
@@ -1292,7 +1292,7 @@ function GameSection(props: {
       <FormField
         label="Mission header"
         docKey="game.gameProperties.missionHeader"
-        hint="Read-only here — scenario-specific keys. Edit via raw JSON for now."
+        hint="Read-only here, scenario-specific keys. Edit via raw JSON for now."
       >
         <pre class="overflow-auto rounded-none border border-steel-200 bg-steel-50 px-4 py-2.5 font-mono text-xs text-steel-700">
           {Object.keys(gp().missionHeader).length === 0
@@ -1384,7 +1384,7 @@ function ModsSection(props: {
       description={`${mods().length} mods will load with this server. Leave version blank to auto-pin to latest.`}
     >
       <WorkshopLookup
-        canLookup={true}
+        canLookup={props.canUseWorkshop}
         canSearch={props.canUseWorkshop}
         isModInConfig={isModInConfig}
         onAddMod={(m) => addMod(m)}
@@ -1518,7 +1518,7 @@ function OperatingSection(props: {
     <FormSection
       id="operating"
       title="Operating"
-      description="Server runtime behavior — lobbies, saves, AI limits."
+      description="Server runtime behavior, lobbies, saves, AI limits."
     >
       <FormField
         label="Disable AI"
@@ -1592,7 +1592,7 @@ function JsonPane(props: {
   hiddenPasswordPaths: Accessor<Set<string>>
 }) {
   // Deep-clone via JSON before mutating so we never leak "****" back into
-  // the editor store — the form state and the eventual save payload must
+  // the editor store, the form state and the eventual save payload must
   // keep the real password values. JSON-clone (not structuredClone) is
   // intentional: structuredClone can't handle Solid's reactive proxies and
   // throws "could not be cloned"; JSON.stringify goes through the proxies'
@@ -1705,7 +1705,7 @@ function buildJsonPathMap(lines: string[]): Map<string, number> {
         stack.push(key)
       }
     } else if (trimmed === '{' || trimmed === '[') {
-      // Array item / unkeyed container — push a placeholder so close-pop balances.
+      // Array item / unkeyed container, push a placeholder so close-pop balances.
       stack.push('')
     }
     if (
@@ -1786,7 +1786,7 @@ function FormSection(props: {
       }`}
     >
       {/*
-        Sticky sub-header. Intentionally z-10 — sits above ordinary scrolling
+        Sticky sub-header. Intentionally z-10, sits above ordinary scrolling
         content but BELOW popovers/dropdowns/tooltips (z-30) and the outer
         page header (z-20). The parent <section> deliberately does NOT use
         overflow-hidden so popovers anchored inside the section body can

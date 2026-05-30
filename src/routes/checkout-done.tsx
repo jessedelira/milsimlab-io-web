@@ -5,6 +5,7 @@ import { check, xMark } from 'solid-heroicons/outline'
 
 import { verifySession } from '../api/services/auth.service'
 import { useAuth } from '../contexts/auth-context'
+import { hasActiveSubscription } from '../utils/access'
 
 export function CheckoutDonePage() {
   const [params] = useSearchParams()
@@ -13,7 +14,7 @@ export function CheckoutDonePage() {
   const status = () => (params.status === 'cancel' ? 'cancel' : 'success')
   const [refreshing, setRefreshing] = createSignal(true)
 
-  // On success, poll the session once or twice — the Stripe webhook usually
+  // On success, poll the session once or twice, the Stripe webhook usually
   // arrives within a second, but we add a tiny grace period so the next page
   // reflects the new plan.
   onMount(async () => {
@@ -26,8 +27,9 @@ export function CheckoutDonePage() {
       let data = await verifySession()
       if (data.authenticated) setUser(data.user)
 
-      // If still on free, give the webhook a moment and try again
-      if (data.authenticated && data.user.subscriptionTier === 'free') {
+      // If the subscription isn't active yet, give the webhook a moment and
+      // try again.
+      if (data.authenticated && !hasActiveSubscription(data.user)) {
         await new Promise((r) => setTimeout(r, 1500))
         data = await verifySession()
         if (data.authenticated) setUser(data.user)

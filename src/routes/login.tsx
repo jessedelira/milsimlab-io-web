@@ -77,7 +77,7 @@ export function LoginPage() {
             Welcome back.
           </h1>
           <p class="mt-3 text-base text-steel-600">
-            Pick up where you left off — your configs are waiting.
+            Pick up where you left off, your configs are waiting.
           </p>
         </div>
 

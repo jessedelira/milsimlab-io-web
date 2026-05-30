@@ -3,7 +3,7 @@ import { apiClient } from '../apiClient'
 
 /**
  * Profile / account settings API client wrappers. Endpoints all live under
- * `/api/user/*` and require an authenticated, email-verified session — see
+ * `/api/user/*` and require an authenticated, email-verified session, see
  * `user.controller.ts` in the API.
  */
 

@@ -1,5 +1,5 @@
 // Official Reforger scenarios shipped by Bohemia (as of 1.6.0).
-// Source: Bohemia wiki — Arma_Reforger:Server_Config → scenarioId section.
+// Source: Bohemia wiki, Arma_Reforger:Server_Config → scenarioId section.
 // Update this list when Reforger ships a new patch with new scenarios.
 
 export interface VanillaScenario {

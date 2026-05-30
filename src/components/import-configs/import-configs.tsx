@@ -73,8 +73,11 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
     return !!game && typeof game === 'object'
   }
 
+  // The API returns a 402 with this copy when a read-only account (trial
+  // ended, no subscription) tries to create a config. We stop the batch and
+  // prompt them to subscribe.
   function isSlotLimitError(message: string): boolean {
-    return /free plan is limited/i.test(message)
+    return /trial has ended|subscribe to/i.test(message)
   }
 
   async function handleFiles(fileList: FileList | File[]) {
@@ -93,14 +96,14 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
       if (!file.name.toLowerCase().endsWith('.json')) {
         failures.push({
           fileName: file.name,
-          reason: 'Only .json files are supported — skipped.',
+          reason: 'Only .json files are supported, skipped.',
         })
         continue
       }
       if (file.size > MAX_FILE_BYTES) {
         failures.push({
           fileName: file.name,
-          reason: 'File is larger than 1 MB — skipped.',
+          reason: 'File is larger than 1 MB, skipped.',
         })
         continue
       }
@@ -110,7 +113,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
       } catch {
         failures.push({
           fileName: file.name,
-          reason: "Couldn't read the file — skipped.",
+          reason: "Couldn't read the file, skipped.",
         })
         continue
       }
@@ -120,14 +123,14 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
       } catch {
         failures.push({
           fileName: file.name,
-          reason: "Couldn't parse — skipped.",
+          reason: "Couldn't parse, skipped.",
         })
         continue
       }
       if (!isReforgerConfig(parsed)) {
         failures.push({
           fileName: file.name,
-          reason: "Doesn't look like a Reforger serverconfig — skipped.",
+          reason: "Doesn't look like a Reforger serverconfig, skipped.",
         })
         continue
       }
@@ -315,8 +318,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
                   Imported {successCount()} of {totalCount()}.
                 </p>
                 <p class="mt-0.5">
-                  Free plan is capped at 3 configs — upgrade to Pro for
-                  unlimited.
+                  Your trial has ended, subscribe to import the rest.
                 </p>
                 <button
                   type="button"
