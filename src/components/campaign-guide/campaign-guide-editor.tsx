@@ -1,7 +1,7 @@
 import { A } from '@solidjs/router'
-import { createSignal, For, Show } from 'solid-js'
 import { Icon } from 'solid-heroicons'
 import { lockClosed } from 'solid-heroicons/outline'
+import { createSignal, For, Show } from 'solid-js'
 
 import { renderGuideHtml } from '../../utils/render-guide'
 
@@ -41,11 +41,7 @@ function prefixLine(linePrefix: string) {
     const lineStart = value.lastIndexOf('\n', sel.start - 1) + 1
     const next = `${value.slice(0, lineStart)}${linePrefix}${value.slice(lineStart)}`
     const offset = linePrefix.length
-    return {
-      next,
-      selStart: sel.start + offset,
-      selEnd: sel.end + offset,
-    }
+    return { next, selStart: sel.start + offset, selEnd: sel.end + offset }
   }
 }
 
@@ -104,7 +100,7 @@ export function CampaignGuideEditor(props: {
     >
       <div class="space-y-3">
         <div class="flex items-center justify-between">
-          <div class="inline-flex rounded-none border border-steel-300 bg-steel-50 p-0.5">
+          <div class="border-steel-300 bg-steel-50 inline-flex rounded-none border p-0.5">
             <TabButton
               active={tab() === 'write'}
               onClick={() => setTab('write')}
@@ -124,7 +120,7 @@ export function CampaignGuideEditor(props: {
                     type="button"
                     title={action.title}
                     onClick={() => applyAction(action)}
-                    class="rounded-none border border-steel-300 bg-white px-2 py-1 text-xs font-medium text-steel-700 hover:bg-steel-100"
+                    class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-2 py-1 text-xs font-medium"
                   >
                     {action.label}
                   </button>
@@ -141,20 +137,21 @@ export function CampaignGuideEditor(props: {
             onInput={(e) => props.onChange(e.currentTarget.value)}
             placeholder="## Briefing&#10;&#10;What players should know before they spawn…"
             rows={14}
-            class="w-full resize-y rounded-none border border-steel-300 bg-white px-4 py-3 font-mono text-sm text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
+            class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full resize-y rounded-none border bg-white px-4 py-3 font-mono text-sm focus:outline-none"
           />
         </Show>
 
         <Show when={tab() === 'preview'}>
           <div
-            class="prose-guide min-h-[14rem] rounded-none border border-steel-300 bg-white px-5 py-4 text-sm leading-relaxed text-ink-800"
+            class="prose-guide border-steel-300 text-ink-800 min-h-[14rem] rounded-none border bg-white px-5 py-4 text-sm leading-relaxed"
             // Safe: marked output + DOMPurify whitelist.
             innerHTML={renderedHtml()}
           />
         </Show>
 
-        <p class="text-xs text-steel-400">
-          Markdown supported · Bold **text** · Italic *text* · ## Heading · - List · [link](url)
+        <p class="text-steel-400 text-xs">
+          Markdown supported · Bold **text** · Italic *text* · ## Heading · -
+          List · [link](url)
         </p>
       </div>
     </Show>
@@ -172,7 +169,7 @@ function TabButton(props: {
       onClick={() => props.onClick()}
       class={`rounded-none px-3 py-1.5 text-xs font-medium transition-colors ${
         props.active
-          ? 'bg-white text-ink-900 shadow-sm'
+          ? 'text-ink-900 bg-white shadow-sm'
           : 'text-steel-500 hover:text-steel-700'
       }`}
     >
@@ -183,8 +180,8 @@ function TabButton(props: {
 
 function UpgradeOverlay() {
   return (
-    <div class="rounded-none border border-dashed border-steel-300 bg-steel-50 p-8 text-center">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-none bg-ink-900 text-olive-300">
+    <div class="border-steel-300 bg-steel-50 rounded-none border border-dashed p-8 text-center">
+      <div class="bg-ink-900 mx-auto flex h-12 w-12 items-center justify-center rounded-none text-olive-300">
         <Icon
           path={lockClosed}
           class="h-6 w-6"
@@ -193,16 +190,16 @@ function UpgradeOverlay() {
       <p class="tac-label mt-4 inline-flex items-center gap-1.5 border border-olive-600 px-2.5 py-1 text-olive-700">
         Pro feature
       </p>
-      <h3 class="mt-3 text-lg font-bold tracking-tight text-ink-900">
+      <h3 class="text-ink-900 mt-3 text-lg font-bold tracking-tight">
         Campaign guides need an active plan
       </h3>
-      <p class="mx-auto mt-2 max-w-md text-sm text-steel-600">
+      <p class="text-steel-600 mx-auto mt-2 max-w-md text-sm">
         Plan briefings, rules of engagement, and after-action notes right next
         to the config. Free during your trial, subscribe to keep editing them.
       </p>
       <A
         href="/checkout?tier=pro"
-        class="mt-6 inline-flex items-center gap-2 rounded-none bg-ink-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-ink-800"
+        class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-medium text-white"
       >
         Upgrade to Pro
       </A>

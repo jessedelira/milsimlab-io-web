@@ -1,10 +1,4 @@
 import { A, useNavigate } from '@solidjs/router'
-import {
-  createResource,
-  createSignal,
-  For,
-  Show,
-} from 'solid-js'
 import { Icon } from 'solid-heroicons'
 import {
   arrowPath,
@@ -14,6 +8,7 @@ import {
   userGroup,
   xMark,
 } from 'solid-heroicons/outline'
+import { createResource, createSignal, For, Show } from 'solid-js'
 
 import {
   acceptInvitation,
@@ -82,15 +77,15 @@ export function CollectionsPage() {
   }
 
   return (
-    <div class="min-h-screen bg-steel-50">
+    <div class="bg-steel-50 min-h-screen">
       <main class="mx-auto max-w-5xl px-6 py-12">
         <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p class="tac-label text-steel-500">Collections</p>
-            <h1 class="mt-2 text-4xl font-extrabold tracking-tight text-ink-900 uppercase">
+            <h1 class="text-ink-900 mt-2 text-4xl font-extrabold tracking-tight uppercase">
               Your shared libraries
             </h1>
-            <p class="mt-2 text-base text-steel-600">
+            <p class="text-steel-600 mt-2 text-base">
               Group configs and share them with other Pro accounts.
             </p>
           </div>
@@ -98,8 +93,12 @@ export function CollectionsPage() {
             type="button"
             disabled={!isPaid()}
             onClick={() => setCreating(true)}
-            title={isPaid() ? 'Create a new collection' : 'Upgrade to Pro to create collections'}
-            class="inline-flex items-center justify-center gap-2 rounded-none bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-300"
+            title={
+              isPaid()
+                ? 'Create a new collection'
+                : 'Upgrade to Pro to create collections'
+            }
+            class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 inline-flex items-center justify-center gap-2 rounded-none px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
           >
             <Icon
               path={plus}
@@ -110,34 +109,29 @@ export function CollectionsPage() {
         </div>
 
         {/* Pending invitations */}
-        <Show
-          when={
-            !invitations.loading &&
-            (invitations()?.length ?? 0) > 0
-          }
-        >
+        <Show when={!invitations.loading && (invitations()?.length ?? 0) > 0}>
           <section class="mt-10">
-            <h2 class="tac-label mb-3 text-steel-500">
-              Pending invitations
-            </h2>
+            <h2 class="tac-label text-steel-500 mb-3">Pending invitations</h2>
             <ul class="space-y-3">
               <For each={invitations() ?? []}>
                 {(inv) => (
-                  <li class="flex flex-col gap-3 rounded-sm border border-steel-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <li class="border-steel-200 flex flex-col gap-3 rounded-sm border bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex items-start gap-3">
-                      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-steel-200 bg-steel-50 text-olive-600">
+                      <div class="border-steel-200 bg-steel-50 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border text-olive-600">
                         <Icon
                           path={envelope}
                           class="h-5 w-5"
                         />
                       </div>
                       <div>
-                        <p class="text-sm font-semibold text-ink-900">
+                        <p class="text-ink-900 text-sm font-semibold">
                           {inv.name}
                         </p>
-                        <p class="font-mono text-xs text-steel-500">
+                        <p class="text-steel-500 font-mono text-xs">
                           Invited by{' '}
-                          <span class="text-steel-700">{inv.invitedByUsername}</span>
+                          <span class="text-steel-700">
+                            {inv.invitedByUsername}
+                          </span>
                         </p>
                       </div>
                     </div>
@@ -145,7 +139,7 @@ export function CollectionsPage() {
                       <button
                         type="button"
                         onClick={() => void handleDecline(inv.collectionId)}
-                        class="rounded-none border border-steel-300 bg-white px-3 py-1.5 text-xs font-semibold text-steel-700 hover:bg-steel-100"
+                        class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-3 py-1.5 text-xs font-semibold"
                       >
                         Decline
                       </button>
@@ -153,7 +147,7 @@ export function CollectionsPage() {
                         type="button"
                         onClick={() => void handleAccept(inv.collectionId)}
                         title="Accept invitation"
-                        class="inline-flex items-center gap-1.5 rounded-none bg-olive-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-olive-700 disabled:cursor-not-allowed disabled:bg-steel-300"
+                        class="disabled:bg-steel-300 inline-flex items-center gap-1.5 rounded-none bg-olive-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-olive-700 disabled:cursor-not-allowed"
                       >
                         <Icon
                           path={check}
@@ -173,16 +167,18 @@ export function CollectionsPage() {
         <Show when={creating()}>
           <form
             onSubmit={handleCreate}
-            class="mt-8 space-y-3 rounded-sm border border-steel-200 bg-white p-6"
+            class="border-steel-200 mt-8 space-y-3 rounded-sm border bg-white p-6"
           >
-            <h3 class="text-lg font-bold tracking-tight text-ink-900">New collection</h3>
+            <h3 class="text-ink-900 text-lg font-bold tracking-tight">
+              New collection
+            </h3>
             <input
               type="text"
               value={newName()}
               onInput={(e) => setNewName(e.currentTarget.value)}
               placeholder="Collection name"
               required
-              class="w-full rounded-sm border border-steel-300 bg-white px-4 py-2.5 text-sm text-ink-900 focus:border-ink-900 focus:outline-none"
+              class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-sm border bg-white px-4 py-2.5 text-sm focus:outline-none"
               autofocus
             />
             <textarea
@@ -190,7 +186,7 @@ export function CollectionsPage() {
               onInput={(e) => setNewDescription(e.currentTarget.value)}
               placeholder="Optional description"
               rows={2}
-              class="w-full resize-y rounded-sm border border-steel-300 bg-white px-4 py-2.5 text-sm text-ink-900 focus:border-ink-900 focus:outline-none"
+              class="border-steel-300 text-ink-900 focus:border-ink-900 w-full resize-y rounded-sm border bg-white px-4 py-2.5 text-sm focus:outline-none"
             />
             <Show when={creatingError()}>
               <p class="text-sm text-red-700">{creatingError()}</p>
@@ -202,14 +198,14 @@ export function CollectionsPage() {
                   setCreating(false)
                   setCreatingError(undefined)
                 }}
-                class="rounded-none border border-steel-300 bg-white px-4 py-2 text-sm font-semibold text-steel-700 hover:bg-steel-100"
+                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-4 py-2 text-sm font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting() || newName().trim() === ''}
-                class="rounded-none bg-ink-900 px-5 py-2 text-sm font-semibold text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:opacity-50"
+                class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting() ? 'Creating…' : 'Create'}
               </button>
@@ -225,7 +221,7 @@ export function CollectionsPage() {
               <div class="space-y-2">
                 <For each={[0, 1, 2]}>
                   {() => (
-                    <div class="h-20 rounded-sm border border-steel-200 bg-steel-100" />
+                    <div class="border-steel-200 bg-steel-100 h-20 rounded-sm border" />
                   )}
                 </For>
               </div>
@@ -234,7 +230,7 @@ export function CollectionsPage() {
             <Show
               when={!collections.error}
               fallback={
-                <div class="rounded-sm border border-steel-200 bg-white p-6 text-center text-sm text-steel-600">
+                <div class="border-steel-200 text-steel-600 rounded-sm border bg-white p-6 text-center text-sm">
                   Couldn't load collections.{' '}
                   <button
                     type="button"
@@ -256,11 +252,11 @@ export function CollectionsPage() {
                       <li>
                         <A
                           href={`/collections/${c.id}`}
-                          class="flex items-center justify-between gap-4 rounded-sm border border-steel-200 bg-white p-5 hover:border-ink-900"
+                          class="border-steel-200 hover:border-ink-900 flex items-center justify-between gap-4 rounded-sm border bg-white p-5"
                         >
                           <div class="min-w-0">
                             <div class="flex items-center gap-2">
-                              <h3 class="truncate text-base font-bold tracking-tight text-ink-900">
+                              <h3 class="text-ink-900 truncate text-base font-bold tracking-tight">
                                 {c.name}
                               </h3>
                               <Show when={c.role === 'owner'}>
@@ -270,16 +266,16 @@ export function CollectionsPage() {
                               </Show>
                             </div>
                             <Show when={c.description}>
-                              <p class="mt-1 truncate text-sm text-steel-600">
+                              <p class="text-steel-600 mt-1 truncate text-sm">
                                 {c.description}
                               </p>
                             </Show>
                           </div>
-                          <div class="flex shrink-0 items-center gap-4 font-mono text-xs text-steel-500">
+                          <div class="text-steel-500 flex shrink-0 items-center gap-4 font-mono text-xs">
                             <span class="inline-flex items-center gap-1">
                               <Icon
                                 path={userGroup}
-                                class="h-3.5 w-3.5 text-steel-400"
+                                class="text-steel-400 h-3.5 w-3.5"
                               />
                               {c.memberCount + 1}
                             </span>
@@ -301,32 +297,32 @@ export function CollectionsPage() {
 
 function EmptyState(props: { canCreate: boolean }) {
   return (
-    <div class="rounded-sm border border-dashed border-steel-300 bg-white p-12 text-center">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-sm border border-steel-200 bg-steel-50 text-steel-400">
+    <div class="border-steel-300 rounded-sm border border-dashed bg-white p-12 text-center">
+      <div class="border-steel-200 bg-steel-50 text-steel-400 mx-auto flex h-12 w-12 items-center justify-center rounded-sm border">
         <Icon
           path={userGroup}
           class="h-6 w-6"
         />
       </div>
-      <h2 class="mt-5 text-lg font-bold tracking-tight text-ink-900">
+      <h2 class="text-ink-900 mt-5 text-lg font-bold tracking-tight">
         No collections yet
       </h2>
-      <p class="mx-auto mt-2 max-w-md text-sm text-steel-600">
-        Collections let you group configs and share them with other Pro
-        accounts you invite. The whole group co-edits.
+      <p class="text-steel-600 mx-auto mt-2 max-w-md text-sm">
+        Collections let you group configs and share them with other Pro accounts
+        you invite. The whole group co-edits.
       </p>
       <Show
         when={props.canCreate}
         fallback={
           <A
             href="/checkout?tier=pro"
-            class="mt-6 inline-flex items-center gap-2 rounded-none bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800"
+            class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-semibold text-white"
           >
             Upgrade to Pro
           </A>
         }
       >
-        <p class="mt-5 font-mono text-xs text-steel-500">
+        <p class="text-steel-500 mt-5 font-mono text-xs">
           Use the "New collection" button above to create your first one.
         </p>
       </Show>

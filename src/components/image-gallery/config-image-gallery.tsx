@@ -1,12 +1,6 @@
-import {
-  createResource,
-  createSignal,
-  For,
-  onCleanup,
-  Show,
-} from 'solid-js'
 import { Icon } from 'solid-heroicons'
 import { arrowUpTray, photo, xMark } from 'solid-heroicons/outline'
+import { createResource, createSignal, For, onCleanup, Show } from 'solid-js'
 
 import {
   deleteAsset,
@@ -22,10 +16,7 @@ export function ConfigImageGallery(props: {
   configId: string
   canEdit: boolean
 }) {
-  const [assets, { refetch }] = createResource(
-    () => props.configId,
-    listAssets,
-  )
+  const [assets, { refetch }] = createResource(() => props.configId, listAssets)
   const [uploading, setUploading] = createSignal(false)
   const [uploadError, setUploadError] = createSignal<string | undefined>()
   const [lightbox, setLightbox] = createSignal<ConfigAsset | undefined>()
@@ -56,9 +47,7 @@ export function ConfigImageGallery(props: {
       }
       await refetch()
     } catch (err) {
-      setUploadError(
-        err instanceof Error ? err.message : 'Upload failed.',
-      )
+      setUploadError(err instanceof Error ? err.message : 'Upload failed.')
     } finally {
       setUploading(false)
     }
@@ -99,9 +88,11 @@ export function ConfigImageGallery(props: {
   return (
     <section class="space-y-4">
       <div class="flex items-baseline justify-between gap-3">
-        <h2 class="text-base font-bold tracking-tight text-ink-900 uppercase">Images</h2>
+        <h2 class="text-ink-900 text-base font-bold tracking-tight uppercase">
+          Images
+        </h2>
         <Show when={!assets.loading}>
-          <span class="font-mono text-xs text-steel-500">
+          <span class="text-steel-500 font-mono text-xs">
             {(assets() ?? []).length} of unlimited · 5 MB per image · 50 MB per
             config
           </span>
@@ -124,17 +115,17 @@ export function ConfigImageGallery(props: {
           class={`flex cursor-pointer flex-col items-center justify-center rounded-none border-2 border-dashed px-6 py-10 text-center transition-colors ${
             dragOver()
               ? 'border-ink-900 bg-steel-50'
-              : 'border-steel-300 bg-white hover:border-steel-400'
+              : 'border-steel-300 hover:border-steel-400 bg-white'
           }`}
         >
           <Icon
             path={arrowUpTray}
-            class="h-7 w-7 text-steel-400"
+            class="text-steel-400 h-7 w-7"
           />
-          <p class="mt-3 text-sm font-medium text-ink-900">
+          <p class="text-ink-900 mt-3 text-sm font-medium">
             {uploading() ? 'Uploading…' : 'Drop images or click to upload'}
           </p>
-          <p class="mt-1 text-xs text-steel-500">
+          <p class="text-steel-500 mt-1 text-xs">
             PNG, JPG, WebP · up to 5 MB each
           </p>
           <input
@@ -158,9 +149,7 @@ export function ConfigImageGallery(props: {
         fallback={
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             <For each={[0, 1, 2, 3]}>
-              {() => (
-                <div class="aspect-video rounded-none bg-steel-100" />
-              )}
+              {() => <div class="bg-steel-100 aspect-video rounded-none" />}
             </For>
           </div>
         }
@@ -168,10 +157,10 @@ export function ConfigImageGallery(props: {
         <Show
           when={(assets() ?? []).length > 0}
           fallback={
-            <div class="rounded-none border border-dashed border-steel-200 bg-steel-50 px-6 py-12 text-center text-sm text-steel-500">
+            <div class="border-steel-200 bg-steel-50 text-steel-500 rounded-none border border-dashed px-6 py-12 text-center text-sm">
               <Icon
                 path={photo}
-                class="mx-auto h-6 w-6 text-steel-400"
+                class="text-steel-400 mx-auto h-6 w-6"
               />
               <p class="mt-3">No images yet.</p>
               <Show when={!props.canEdit}>
@@ -186,7 +175,7 @@ export function ConfigImageGallery(props: {
           <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             <For each={assets() ?? []}>
               {(asset) => (
-                <li class="group relative overflow-hidden rounded-none border border-steel-200 bg-steel-50">
+                <li class="group border-steel-200 bg-steel-50 relative overflow-hidden rounded-none border">
                   <button
                     type="button"
                     onClick={() => setLightbox(asset)}
@@ -201,10 +190,10 @@ export function ConfigImageGallery(props: {
                   </button>
                   <div class="flex items-center justify-between gap-2 px-3 py-2 text-xs">
                     <div class="min-w-0">
-                      <div class="truncate font-medium text-ink-900">
+                      <div class="text-ink-900 truncate font-medium">
                         {asset.filename}
                       </div>
-                      <div class="font-mono text-steel-500">
+                      <div class="text-steel-500 font-mono">
                         {formatSize(asset.sizeBytes)}
                         <Show when={asset.uploaderUsername}>
                           {' · '}
@@ -218,7 +207,7 @@ export function ConfigImageGallery(props: {
                         onClick={() => void handleDelete(asset)}
                         title="Remove image"
                         aria-label="Remove image"
-                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-none text-steel-400 hover:bg-red-50 hover:text-red-700"
+                        class="text-steel-400 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-none hover:bg-red-50 hover:text-red-700"
                       >
                         <Icon
                           path={xMark}

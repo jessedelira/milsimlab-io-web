@@ -54,9 +54,9 @@ export function RegisterUserPage() {
       when={!showModal()}
       fallback={<AccountCreatedModal />}
     >
-      <div class="min-h-screen bg-steel-50 text-ink-900">
+      <div class="bg-steel-50 text-ink-900 min-h-screen">
         {/* Top nav */}
-        <header class="border-b border-ink-800 bg-ink-950 text-steel-100">
+        <header class="border-ink-800 bg-ink-950 text-steel-100 border-b">
           <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
             <A
               href="/"
@@ -67,7 +67,7 @@ export function RegisterUserPage() {
             <nav class="flex items-center gap-1">
               <A
                 href="/login"
-                class="tac-label rounded-none px-4 py-2 text-steel-300 hover:text-white"
+                class="tac-label text-steel-300 rounded-none px-4 py-2 hover:text-white"
               >
                 Sign in
               </A>
@@ -78,13 +78,10 @@ export function RegisterUserPage() {
         {/* Register panel */}
         <main class="mx-auto flex max-w-md flex-col px-6 pt-16 pb-24">
           <div class="text-center">
-            <div class="tac-label mb-6 inline-flex items-center border border-steel-300 bg-white px-3 py-1.5 text-steel-600">
-              Create your account
-            </div>
-            <h1 class="text-4xl font-extrabold tracking-tight text-ink-900 uppercase sm:text-5xl">
+            <h1 class="text-ink-900 text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">
               Get started.
             </h1>
-            <p class="mt-3 text-base text-steel-600">
+            <p class="text-steel-600 mt-3 text-base">
               Build and manage your Reforger server configs.
             </p>
           </div>
@@ -93,9 +90,9 @@ export function RegisterUserPage() {
             class="mt-10 space-y-6"
             onSubmit={handleSubmit}
           >
-            <div class="space-y-3 rounded-none border border-steel-200 bg-white p-6">
+            <div class="border-steel-200 space-y-3 rounded-none border bg-white p-6">
               <label
-                class="tac-label block text-steel-500"
+                class="tac-label text-steel-500 block"
                 for="username"
               >
                 Username
@@ -110,12 +107,12 @@ export function RegisterUserPage() {
                 }}
                 placeholder="yourcallsign"
                 id="username"
-                class="w-full rounded-none border border-steel-300 bg-white px-4 py-3 text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
+                class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-none border bg-white px-4 py-3 focus:outline-none"
                 required
               />
 
               <label
-                class="tac-label block pt-2 text-steel-500"
+                class="tac-label text-steel-500 block pt-2"
                 for="email"
               >
                 Email
@@ -131,16 +128,16 @@ export function RegisterUserPage() {
                 placeholder="you@example.com"
                 id="email"
                 autocomplete="email"
-                class="w-full rounded-none border border-steel-300 bg-white px-4 py-3 text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
+                class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-none border bg-white px-4 py-3 focus:outline-none"
                 required
               />
 
               <label
-                class="tac-label block pt-2 text-steel-500"
+                class="tac-label text-steel-500 block pt-2"
                 for="password"
               >
                 Password
-                <span class="ml-1 text-steel-400 normal-case">
+                <span class="text-steel-400 ml-1 normal-case">
                   (8+ characters)
                 </span>
               </label>
@@ -160,7 +157,7 @@ export function RegisterUserPage() {
               Create account
             </button>
 
-            <p class="text-center text-sm text-steel-500">
+            <p class="text-steel-500 text-center text-sm">
               Already have an account?{' '}
               <A
                 href={
@@ -177,10 +174,10 @@ export function RegisterUserPage() {
         </main>
 
         {/* Footer */}
-        <footer class="border-t border-steel-200">
-          <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-steel-500 sm:flex-row">
+        <footer class="border-steel-200 border-t">
+          <div class="text-steel-500 mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm sm:flex-row">
             <div class="flex items-center gap-2">
-              <span class="font-medium text-steel-700">MilSim Lab</span>
+              <span class="text-steel-700 font-medium">MilSim Lab</span>
               <span class="text-steel-400">·</span>
               <span>Not affiliated with Bohemia Interactive.</span>
             </div>

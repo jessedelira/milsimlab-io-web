@@ -42,8 +42,6 @@ import {
 import { ScenarioPicker } from '../components/scenario-picker/scenario-picker'
 import { WorkshopLookup } from '../components/workshop-lookup/workshop-lookup'
 import { useAuth } from '../contexts/auth-context'
-import { hasFullAccess } from '../utils/access'
-import { FIELD_DOCS, REFORGER_DOCS_URL } from '../data/field-docs'
 import {
   normalizeServerConfig,
   type ConfigStatus,
@@ -51,14 +49,10 @@ import {
   type SavedConfigDetail,
   type ServerConfigData,
 } from '../data/configs'
+import { FIELD_DOCS, REFORGER_DOCS_URL } from '../data/field-docs'
+import { hasFullAccess } from '../utils/access'
 
-type Section =
-  | 'general'
-  | 'network'
-  | 'rcon'
-  | 'game'
-  | 'mods'
-  | 'operating'
+type Section = 'general' | 'network' | 'rcon' | 'game' | 'mods' | 'operating'
 
 interface NavItem {
   id: Section
@@ -213,7 +207,10 @@ export function ConfigDetail() {
   )
 
   return (
-    <Show when={!resource.loading} fallback={<DetailLoading />}>
+    <Show
+      when={!resource.loading}
+      fallback={<DetailLoading />}
+    >
       <Show
         when={resource()}
         fallback={<NotFoundCard onBack={() => navigate('/home')} />}
@@ -263,7 +260,7 @@ export function ConfigDetail() {
 
 function DetailLoading() {
   return (
-    <div class="mx-auto max-w-md px-6 py-24 text-center text-sm text-steel-500">
+    <div class="text-steel-500 mx-auto max-w-md px-6 py-24 text-center text-sm">
       Loading config…
     </div>
   )
@@ -346,15 +343,13 @@ export function ConfigEditor(props: {
     const safe = (v: string | undefined | null) => (v ?? '').trim()
     result.general = !errSections.has('general') && safe(meta.name) !== ''
     result.network =
-      !errSections.has('network') &&
-      safe(serverConfig.a2s?.address) !== ''
+      !errSections.has('network') && safe(serverConfig.a2s?.address) !== ''
     result.rcon =
       !errSections.has('rcon') &&
       safe(serverConfig.rcon?.address) !== '' &&
       !!serverConfig.rcon?.password
     result.game =
-      !errSections.has('game') &&
-      safe(serverConfig.game?.scenarioId) !== ''
+      !errSections.has('game') && safe(serverConfig.game?.scenarioId) !== ''
     // Mods section has no required fields, treat presence of at least one mod
     // as "complete", but never show the section as incomplete on empty.
     result.mods = !errSections.has('mods')
@@ -389,11 +384,7 @@ export function ConfigEditor(props: {
     setSaveError(undefined)
     try {
       await props.onSave?.(
-        {
-          name: meta.name,
-          description: meta.description,
-          status: meta.status,
-        },
+        { name: meta.name, description: meta.description, status: meta.status },
         serverConfig,
         campaignGuide(),
       )
@@ -449,15 +440,15 @@ export function ConfigEditor(props: {
   }
 
   return (
-    <div class="min-h-screen bg-steel-50">
+    <div class="bg-steel-50 min-h-screen">
       {/* Header bar */}
-      <header class="sticky top-0 z-20 border-b border-steel-200 bg-white">
+      <header class="border-steel-200 sticky top-0 z-20 border-b bg-white">
         <div class="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-6 py-4">
           <div class="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => props.onBack()}
-              class="inline-flex h-9 w-9 items-center justify-center rounded-none border border-steel-300 bg-white text-steel-600 hover:bg-steel-100 hover:text-ink-900"
+              class="border-steel-300 text-steel-600 hover:bg-steel-100 hover:text-ink-900 inline-flex h-9 w-9 items-center justify-center rounded-none border bg-white"
               aria-label="Back to configs"
             >
               <Icon
@@ -465,7 +456,7 @@ export function ConfigEditor(props: {
                 class="h-4 w-4"
               />
             </button>
-            <div class="hidden items-center gap-2 text-sm text-steel-500 sm:flex">
+            <div class="text-steel-500 hidden items-center gap-2 text-sm sm:flex">
               <A
                 href="/home"
                 class="hover:text-ink-900"
@@ -476,7 +467,7 @@ export function ConfigEditor(props: {
                 path={chevronRight}
                 class="h-3.5 w-3.5"
               />
-              <span class="truncate font-medium text-ink-900">
+              <span class="text-ink-900 truncate font-medium">
                 {meta.name ||
                   (props.mode === 'create' ? 'New config' : meta.name)}
               </span>
@@ -518,7 +509,7 @@ export function ConfigEditor(props: {
               >
                 <span
                   title="You have unsaved changes"
-                  class="tac-label hidden items-center border border-steel-300 px-2.5 py-1 text-steel-600 sm:inline-flex"
+                  class="tac-label border-steel-300 text-steel-600 hidden items-center border px-2.5 py-1 sm:inline-flex"
                 >
                   Unsaved
                 </span>
@@ -529,13 +520,13 @@ export function ConfigEditor(props: {
               {/* Same tab strip rendered on /configs/:id/guide so the
                   transition between the two pages is a body swap, not a
                   visual reset. */}
-              <div class="hidden items-center gap-1 rounded-none border border-steel-300 bg-white p-0.5 sm:flex">
-                <span class="rounded-none bg-ink-900 px-3 py-1 text-xs font-medium text-white">
+              <div class="border-steel-300 hidden items-center gap-1 rounded-none border bg-white p-0.5 sm:flex">
+                <span class="bg-ink-900 rounded-none px-3 py-1 text-xs font-medium text-white">
                   Config
                 </span>
                 <A
                   href={`/configs/${props.initial.id}/guide`}
-                  class="rounded-none px-3 py-1 text-xs font-medium text-steel-700 hover:bg-steel-100"
+                  class="text-steel-700 hover:bg-steel-100 rounded-none px-3 py-1 text-xs font-medium"
                 >
                   Operation guide
                 </A>
@@ -547,7 +538,7 @@ export function ConfigEditor(props: {
             <Show when={props.initial.collectionId}>
               <span
                 title="This config lives in a collection. Editing it doesn't affect any personal copy."
-                class="tac-label inline-flex items-center gap-1 border border-steel-300 px-2.5 py-1 text-steel-600"
+                class="tac-label border-steel-300 text-steel-600 inline-flex items-center gap-1 border px-2.5 py-1"
               >
                 In collection
               </span>
@@ -556,16 +547,14 @@ export function ConfigEditor(props: {
               type="button"
               disabled={!dirty()}
               onClick={discard}
-              class="rounded-none border border-steel-300 px-4 py-2 text-sm font-medium text-steel-700 hover:bg-steel-100 disabled:cursor-not-allowed disabled:opacity-50"
+              class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
             >
               Discard
             </button>
             <button
               type="button"
               disabled={
-                (props.mode !== 'create' && !dirty()) ||
-                hasErrors() ||
-                saving()
+                (props.mode !== 'create' && !dirty()) || hasErrors() || saving()
               }
               onClick={() => void save()}
               title={
@@ -697,9 +686,7 @@ function TableOfContents(props: {
 
   return (
     <nav class="lg:sticky lg:top-24 lg:self-start">
-      <p class="tac-label mb-3 hidden text-steel-400 lg:block">
-        On this page
-      </p>
+      <p class="tac-label text-steel-400 mb-3 hidden lg:block">On this page</p>
       <ul class="flex gap-1 overflow-x-auto lg:flex-col lg:gap-0.5">
         <For each={NAV_ITEMS}>
           {(item, index) => {
@@ -714,8 +701,8 @@ function TableOfContents(props: {
                   onClick={() => props.onJump(item.id)}
                   class={`flex w-full items-center gap-2.5 rounded-none border-l-2 px-3 py-2 text-left text-sm whitespace-nowrap transition-colors ${
                     isActive()
-                      ? 'border-l-olive-600 bg-steel-100 text-ink-900'
-                      : 'border-l-transparent text-steel-500 hover:bg-steel-100 hover:text-ink-900'
+                      ? 'bg-steel-100 text-ink-900 border-l-olive-600'
+                      : 'text-steel-500 hover:bg-steel-100 hover:text-ink-900 border-l-transparent'
                   }`}
                 >
                   <span
@@ -814,7 +801,7 @@ function GeneralSection(props: {
         label="Status"
         hint="Live configs are ready to deploy. Drafts are work-in-progress. Archived ones are read-only."
       >
-        <div class="inline-flex rounded-none border border-steel-300 bg-steel-50 p-0.5">
+        <div class="border-steel-300 bg-steel-50 inline-flex rounded-none border p-0.5">
           <For each={['live', 'draft', 'archived'] as const}>
             {(status) => {
               const isActive = () => props.meta.status === status
@@ -824,7 +811,7 @@ function GeneralSection(props: {
                   onClick={() => update('status', status)}
                   class={`rounded-none px-4 py-1.5 text-xs font-medium capitalize transition-colors ${
                     isActive()
-                      ? 'bg-white text-ink-900 shadow-sm'
+                      ? 'text-ink-900 bg-white shadow-sm'
                       : 'text-steel-600 hover:text-ink-900'
                   }`}
                 >
@@ -1294,7 +1281,7 @@ function GameSection(props: {
         docKey="game.gameProperties.missionHeader"
         hint="Read-only here, scenario-specific keys. Edit via raw JSON for now."
       >
-        <pre class="overflow-auto rounded-none border border-steel-200 bg-steel-50 px-4 py-2.5 font-mono text-xs text-steel-700">
+        <pre class="border-steel-200 bg-steel-50 text-steel-700 overflow-auto rounded-none border px-4 py-2.5 font-mono text-xs">
           {Object.keys(gp().missionHeader).length === 0
             ? '{}'
             : JSON.stringify(gp().missionHeader, null, 2)}
@@ -1358,18 +1345,14 @@ function ModsSection(props: {
   }
 
   function addEmpty() {
-    props.setConfig('game', 'mods', [
-      ...mods(),
-      { modId: '', name: '' },
-    ])
+    props.setConfig('game', 'mods', [...mods(), { modId: '', name: '' }])
     props.onDirty()
   }
 
-  function useScenario(scenario: { gameId: string }, mod: {
-    id: string
-    name: string
-    latestVersion: string
-  }) {
+  function useScenario(
+    scenario: { gameId: string },
+    mod: { id: string; name: string; latestVersion: string },
+  ) {
     if (!isModInConfig(mod.id)) addMod(mod)
     props.setConfig('game', 'scenarioId', scenario.gameId)
     props.onDirty()
@@ -1405,13 +1388,13 @@ function ModsSection(props: {
       <Show
         when={mods().length > 0}
         fallback={
-          <p class="text-sm text-steel-500">
+          <p class="text-steel-500 text-sm">
             No mods on this config yet. Add one above or click "Add mod
             manually" below.
           </p>
         }
       >
-        <div class="overflow-hidden rounded-none border border-steel-200">
+        <div class="border-steel-200 overflow-hidden rounded-none border">
           <table class="w-full text-sm">
             <thead class="tac-label bg-steel-50 text-steel-500">
               <tr>
@@ -1421,7 +1404,7 @@ function ModsSection(props: {
                 <th class="px-4 py-2"></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-steel-200">
+            <tbody class="divide-steel-200 divide-y">
               <For each={mods()}>
                 {(mod, i) => (
                   <tr class="hover:bg-steel-50">
@@ -1433,7 +1416,7 @@ function ModsSection(props: {
                         onInput={(e) =>
                           updateMod(i(), 'name', e.currentTarget.value)
                         }
-                        class="w-full rounded-none border border-steel-300 bg-white px-2 py-1.5 text-sm text-ink-900 focus:border-ink-900 focus:outline-none"
+                        class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-none border bg-white px-2 py-1.5 text-sm focus:outline-none"
                       />
                     </td>
                     <td class="px-3 py-2">
@@ -1448,7 +1431,7 @@ function ModsSection(props: {
                             e.currentTarget.value.toUpperCase(),
                           )
                         }
-                        class="w-full rounded-none border border-steel-300 bg-white px-2 py-1.5 font-mono text-xs text-ink-900 uppercase focus:border-ink-900 focus:outline-none"
+                        class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-none border bg-white px-2 py-1.5 font-mono text-xs uppercase focus:outline-none"
                       />
                     </td>
                     <td class="px-3 py-2">
@@ -1460,7 +1443,7 @@ function ModsSection(props: {
                         onInput={(e) =>
                           updateMod(i(), 'version', e.currentTarget.value)
                         }
-                        class="w-full rounded-none border border-steel-300 bg-white px-2 py-1.5 font-mono text-xs text-ink-900 focus:border-ink-900 focus:outline-none"
+                        class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-none border bg-white px-2 py-1.5 font-mono text-xs focus:outline-none"
                       />
                     </td>
                     <td class="px-3 py-2 text-right">
@@ -1469,7 +1452,7 @@ function ModsSection(props: {
                         onClick={() => removeMod(i())}
                         title="Remove mod"
                         aria-label="Remove mod"
-                        class="inline-flex h-7 w-7 items-center justify-center rounded-none text-steel-400 hover:bg-red-50 hover:text-red-700"
+                        class="text-steel-400 inline-flex h-7 w-7 items-center justify-center rounded-none hover:bg-red-50 hover:text-red-700"
                       >
                         <Icon
                           path={xMark}
@@ -1488,7 +1471,7 @@ function ModsSection(props: {
       <button
         type="button"
         onClick={addEmpty}
-        class="inline-flex items-center gap-1.5 rounded-none border border-steel-300 bg-white px-3 py-1.5 text-xs font-medium text-steel-700 hover:bg-steel-100"
+        class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex items-center gap-1.5 rounded-none border bg-white px-3 py-1.5 text-xs font-medium"
       >
         <Icon
           path={plus}
@@ -1600,12 +1583,10 @@ function JsonPane(props: {
   const json = createMemo(() => {
     const hidden = props.hiddenPasswordPaths()
     const clone = JSON.parse(JSON.stringify(props.data)) as ServerConfigData
-    if (hidden.has('game.password') && clone.game)
-      clone.game.password = '****'
+    if (hidden.has('game.password') && clone.game) clone.game.password = '****'
     if (hidden.has('game.passwordAdmin') && clone.game)
       clone.game.passwordAdmin = '****'
-    if (hidden.has('rcon.password') && clone.rcon)
-      clone.rcon.password = '****'
+    if (hidden.has('rcon.password') && clone.rcon) clone.rcon.password = '****'
     return JSON.stringify(clone, null, 2)
   })
   const lines = createMemo(() => json().split('\n'))
@@ -1646,10 +1627,10 @@ function JsonPane(props: {
 
   return (
     <aside class="lg:sticky lg:top-24 lg:self-start">
-      <div class="overflow-hidden rounded-none border border-steel-800 bg-ink-950 shadow-sm">
-        <header class="flex items-center justify-between border-b border-steel-800 bg-ink-900 px-4 py-2.5">
-          <div class="flex items-center gap-2 text-xs text-steel-400">
-            <span class="font-mono text-steel-500">serverconfig.json</span>
+      <div class="border-steel-800 bg-ink-950 overflow-hidden rounded-none border shadow-sm">
+        <header class="border-steel-800 bg-ink-900 flex items-center justify-between border-b px-4 py-2.5">
+          <div class="text-steel-400 flex items-center gap-2 text-xs">
+            <span class="text-steel-500 font-mono">serverconfig.json</span>
             <span class="tac-label inline-flex items-center gap-1 border border-olive-700 px-2 py-0.5 text-olive-400">
               Live preview
             </span>
@@ -1792,12 +1773,12 @@ function FormSection(props: {
         overflow-hidden so popovers anchored inside the section body can
         escape the section's box.
       */}
-      <header class="sticky top-[64px] z-10 border-b border-steel-200 bg-white/95 px-6 pt-5 pb-4 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-        <h2 class="text-lg font-extrabold tracking-tight text-ink-900 uppercase">
+      <header class="border-steel-200 sticky top-[64px] z-10 border-b bg-white/95 px-6 pt-5 pb-4 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+        <h2 class="text-ink-900 text-lg font-extrabold tracking-tight uppercase">
           {props.title}
         </h2>
         <Show when={props.description}>
-          <p class="mt-1 text-sm text-steel-500">{props.description}</p>
+          <p class="text-steel-500 mt-1 text-sm">{props.description}</p>
         </Show>
       </header>
       <div class="space-y-5 p-6">{props.children}</div>
@@ -1825,7 +1806,7 @@ function FormField(props: {
     >
       <div class="sm:col-span-1">
         <div class="flex items-center gap-1.5">
-          <label class="block text-sm font-medium text-ink-900">
+          <label class="text-ink-900 block text-sm font-medium">
             {props.label}
             <Show when={props.required}>
               <span
@@ -1847,7 +1828,7 @@ function FormField(props: {
           </Show>
         </div>
         <Show when={props.hint}>
-          <p class="mt-1 text-xs text-steel-500">{props.hint}</p>
+          <p class="text-steel-500 mt-1 text-xs">{props.hint}</p>
         </Show>
       </div>
       <div
@@ -1876,7 +1857,7 @@ function InfoTooltip(props: { label: string; docKey: string; text: string }) {
       <button
         type="button"
         aria-label={`What is ${props.label}?`}
-        class="inline-flex h-4 w-4 items-center justify-center rounded-none text-steel-400 hover:text-steel-700 focus:text-steel-700 focus:outline-none"
+        class="text-steel-400 hover:text-steel-700 focus:text-steel-700 inline-flex h-4 w-4 items-center justify-center rounded-none focus:outline-none"
       >
         <Icon
           path={informationCircle}
@@ -1885,11 +1866,9 @@ function InfoTooltip(props: { label: string; docKey: string; text: string }) {
       </button>
       <span
         role="tooltip"
-        class="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-64 -translate-x-1/2 rounded-none bg-ink-900 px-3 py-2 text-xs leading-relaxed text-steel-100 opacity-0 shadow-lg transition-opacity duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+        class="bg-ink-900 text-steel-100 pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-64 -translate-x-1/2 rounded-none px-3 py-2 text-xs leading-relaxed opacity-0 shadow-lg transition-opacity duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
       >
-        <span class="tac-label block text-olive-400">
-          {props.docKey}
-        </span>
+        <span class="tac-label block text-olive-400">{props.docKey}</span>
         <span class="mt-1 block">{props.text}</span>
         <a
           href={REFORGER_DOCS_URL}
@@ -1899,7 +1878,7 @@ function InfoTooltip(props: { label: string; docKey: string; text: string }) {
         >
           Bohemia wiki ↗
         </a>
-        <span class="absolute top-full left-1/2 -mt-px h-2 w-2 -translate-x-1/2 rotate-45 bg-ink-900" />
+        <span class="bg-ink-900 absolute top-full left-1/2 -mt-px h-2 w-2 -translate-x-1/2 rotate-45" />
       </span>
     </span>
   )
@@ -1936,14 +1915,19 @@ function TextInput(props: {
       class={
         inputClass +
         (props.mono ? 'font-mono text-xs' : '') +
-        (props.disabled ? 'cursor-not-allowed bg-steel-50 text-steel-500' : '') +
-        (peekable() ? ' pr-10' : '')
+        (props.disabled
+          ? 'bg-steel-50 text-steel-500 cursor-not-allowed'
+          : '') +
+        (peekable() ? 'pr-10' : '')
       }
     />
   )
 
   return (
-    <Show when={peekable()} fallback={inputEl}>
+    <Show
+      when={peekable()}
+      fallback={inputEl}
+    >
       <div class="relative">
         {inputEl}
         <button
@@ -1952,7 +1936,7 @@ function TextInput(props: {
           title={hidden() ? 'Show password' : 'Hide password'}
           aria-label={hidden() ? 'Show password' : 'Hide password'}
           aria-pressed={!hidden()}
-          class="absolute top-1/2 right-2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-none text-steel-400 hover:bg-steel-100 hover:text-steel-700 focus:text-steel-700 focus:outline-none"
+          class="text-steel-400 hover:bg-steel-100 hover:text-steel-700 focus:text-steel-700 absolute top-1/2 right-2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-none focus:outline-none"
         >
           <Icon
             path={hidden() ? eye : eyeSlash}
@@ -1986,7 +1970,7 @@ function NumberInput(props: {
       }}
       class={
         inputClass +
-        (props.disabled ? 'cursor-not-allowed bg-steel-50 text-steel-500' : '')
+        (props.disabled ? 'bg-steel-50 text-steel-500 cursor-not-allowed' : '')
       }
     />
   )
@@ -2024,7 +2008,7 @@ function Select<T extends string>(props: {
       class={
         inputClass +
         ' appearance-none bg-[length:1rem] bg-[right_0.75rem_center] bg-no-repeat pr-10' +
-        (props.disabled ? 'cursor-not-allowed bg-steel-50 text-steel-500' : '')
+        (props.disabled ? 'bg-steel-50 text-steel-500 cursor-not-allowed' : '')
       }
       style={{
         'background-image':
@@ -2047,7 +2031,7 @@ function Toggle(props: {
 }) {
   return (
     <div
-      class={`inline-flex rounded-none border border-steel-300 bg-steel-50 p-0.5 ${
+      class={`border-steel-300 bg-steel-50 inline-flex rounded-none border p-0.5 ${
         props.disabled ? 'opacity-60' : ''
       }`}
     >
@@ -2057,7 +2041,7 @@ function Toggle(props: {
         onClick={() => props.onChange(true)}
         class={`rounded-none px-4 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed ${
           props.value
-            ? 'bg-white text-ink-900 shadow-sm'
+            ? 'text-ink-900 bg-white shadow-sm'
             : 'text-steel-600 hover:text-ink-900'
         }`}
       >
@@ -2069,7 +2053,7 @@ function Toggle(props: {
         onClick={() => props.onChange(false)}
         class={`rounded-none px-4 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed ${
           !props.value
-            ? 'bg-white text-ink-900 shadow-sm'
+            ? 'text-ink-900 bg-white shadow-sm'
             : 'text-steel-600 hover:text-ink-900'
         }`}
       >
@@ -2082,10 +2066,8 @@ function Toggle(props: {
 function Divider(props: { label: string }) {
   return (
     <div class="flex items-center gap-3 pt-2">
-      <span class="tac-label text-steel-500">
-        {props.label}
-      </span>
-      <div class="h-px flex-1 bg-steel-200" />
+      <span class="tac-label text-steel-500">{props.label}</span>
+      <div class="bg-steel-200 h-px flex-1" />
     </div>
   )
 }
@@ -2098,12 +2080,12 @@ function Divider(props: { label: string }) {
 function Disclosure(props: { label: string; children: JSX.Element }) {
   const [open, setOpen] = createSignal(false)
   return (
-    <div class="rounded-none border border-dashed border-steel-300 bg-steel-50">
+    <div class="border-steel-300 bg-steel-50 rounded-none border border-dashed">
       <button
         type="button"
         onClick={() => setOpen(!open())}
         aria-expanded={open()}
-        class="tac-label flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-steel-600 hover:text-ink-900"
+        class="tac-label text-steel-600 hover:text-ink-900 flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left"
       >
         <span>{props.label}</span>
         <Icon
@@ -2114,14 +2096,13 @@ function Disclosure(props: { label: string; children: JSX.Element }) {
         />
       </button>
       <Show when={open()}>
-        <div class="space-y-5 border-t border-steel-200 bg-white p-4">
+        <div class="border-steel-200 space-y-5 border-t bg-white p-4">
           {props.children}
         </div>
       </Show>
     </div>
   )
 }
-
 
 function StatusPill(props: { status: ConfigStatus }) {
   const styles: Record<ConfigStatus, string> = {
@@ -2146,18 +2127,21 @@ function ShareToCollectionButton(props: { configId: string }) {
   const [loading, setLoading] = createSignal(false)
   const [working, setWorking] = createSignal<string | undefined>()
   const [notice, setNotice] = createSignal<
-    { type: 'ok'; message: string } | { type: 'err'; message: string } | undefined
+    | { type: 'ok'; message: string }
+    | { type: 'err'; message: string }
+    | undefined
   >()
   let containerEl: HTMLDivElement | undefined
 
   async function loadCollections() {
     setLoading(true)
     try {
-      const { listCollections } = await import(
-        '../api/services/collections.service'
-      )
+      const { listCollections } =
+        await import('../api/services/collections.service')
       const rows = await listCollections()
-      setCollections(rows.map((r) => ({ id: r.id, name: r.name, role: r.role })))
+      setCollections(
+        rows.map((r) => ({ id: r.id, name: r.name, role: r.role })),
+      )
     } catch (err) {
       setNotice({
         type: 'err',
@@ -2184,9 +2168,8 @@ function ShareToCollectionButton(props: { configId: string }) {
     setWorking(collectionId)
     setNotice(undefined)
     try {
-      const { importConfigToCollection } = await import(
-        '../api/services/collections.service'
-      )
+      const { importConfigToCollection } =
+        await import('../api/services/collections.service')
       await importConfigToCollection(collectionId, props.configId)
       setNotice({
         type: 'ok',
@@ -2222,19 +2205,19 @@ function ShareToCollectionButton(props: { configId: string }) {
       <button
         type="button"
         onClick={toggle}
-        class="rounded-none border border-steel-300 px-4 py-2 text-sm font-medium text-steel-700 hover:bg-steel-100"
+        class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border px-4 py-2 text-sm font-medium"
       >
         Share to collection
       </button>
       <Show when={open()}>
-        <div class="absolute right-0 z-30 mt-2 w-72 overflow-hidden rounded-none border border-steel-300 bg-white shadow-xl">
-          <div class="tac-label border-b border-steel-200 bg-steel-50 px-4 py-2 text-steel-500">
+        <div class="border-steel-300 absolute right-0 z-30 mt-2 w-72 overflow-hidden rounded-none border bg-white shadow-xl">
+          <div class="tac-label border-steel-200 bg-steel-50 text-steel-500 border-b px-4 py-2">
             Pick a collection
           </div>
           <Show
             when={!loading()}
             fallback={
-              <div class="px-4 py-6 text-center text-xs text-steel-500">
+              <div class="text-steel-500 px-4 py-6 text-center text-xs">
                 Loading collections…
               </div>
             }
@@ -2242,11 +2225,11 @@ function ShareToCollectionButton(props: { configId: string }) {
             <Show
               when={collections().length > 0}
               fallback={
-                <div class="px-4 py-6 text-center text-xs text-steel-500">
+                <div class="text-steel-500 px-4 py-6 text-center text-xs">
                   You don't have any collections yet.{' '}
                   <A
                     href="/collections"
-                    class="font-medium text-ink-900 hover:underline"
+                    class="text-ink-900 font-medium hover:underline"
                   >
                     Create one →
                   </A>
@@ -2261,11 +2244,11 @@ function ShareToCollectionButton(props: { configId: string }) {
                         type="button"
                         onClick={() => void shareTo(col.id, col.name)}
                         disabled={working() !== undefined}
-                        class="flex w-full items-center justify-between gap-2 px-4 py-2 text-left text-sm text-ink-900 hover:bg-steel-50 disabled:cursor-not-allowed"
+                        class="text-ink-900 hover:bg-steel-50 flex w-full items-center justify-between gap-2 px-4 py-2 text-left text-sm disabled:cursor-not-allowed"
                       >
                         <span class="truncate">{col.name}</span>
                         <Show when={working() === col.id}>
-                          <span class="text-xs text-steel-500">Copying…</span>
+                          <span class="text-steel-500 text-xs">Copying…</span>
                         </Show>
                       </button>
                     </li>
@@ -2315,14 +2298,16 @@ function mergeKnownScenarios(
 function NotFoundCard(props: { onBack: () => void }) {
   return (
     <div class="mx-auto max-w-md px-6 py-24 text-center">
-      <h1 class="text-2xl font-extrabold tracking-tight text-ink-900 uppercase">Config not found</h1>
-      <p class="mt-2 text-sm text-steel-600">
+      <h1 class="text-ink-900 text-2xl font-extrabold tracking-tight uppercase">
+        Config not found
+      </h1>
+      <p class="text-steel-600 mt-2 text-sm">
         That config doesn't exist or has been deleted.
       </p>
       <button
         type="button"
         onClick={() => props.onBack()}
-        class="mt-6 inline-flex items-center gap-2 rounded-none bg-ink-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-ink-800"
+        class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-medium text-white"
       >
         <Icon
           path={arrowLeft}

@@ -46,9 +46,9 @@ export function LoginPage() {
   }
 
   return (
-    <div class="min-h-screen bg-steel-50 text-ink-900">
+    <div class="bg-steel-50 text-ink-900 min-h-screen">
       {/* Top nav */}
-      <header class="border-b border-ink-800 bg-ink-950 text-steel-100">
+      <header class="border-ink-800 bg-ink-950 text-steel-100 border-b">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <A
             href="/"
@@ -70,15 +70,9 @@ export function LoginPage() {
       {/* Sign-in panel */}
       <main class="mx-auto flex max-w-md flex-col px-6 pt-16 pb-24">
         <div class="text-center">
-          <div class="tac-label mb-6 inline-flex items-center border border-steel-300 bg-white px-3 py-1.5 text-steel-600">
-            Sign in to MilSim Lab
-          </div>
-          <h1 class="text-4xl font-extrabold tracking-tight text-ink-900 uppercase sm:text-5xl">
+          <h1 class="text-ink-900 text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">
             Welcome back.
           </h1>
-          <p class="mt-3 text-base text-steel-600">
-            Pick up where you left off, your configs are waiting.
-          </p>
         </div>
 
         <form
@@ -90,9 +84,9 @@ export function LoginPage() {
             handleCloseErrorMessage={handleCloseErrorMessage}
           />
 
-          <div class="space-y-3 rounded-none border border-steel-200 bg-white p-6">
+          <div class="border-steel-200 space-y-3 rounded-none border bg-white p-6">
             <label
-              class="tac-label block text-steel-500"
+              class="tac-label text-steel-500 block"
               for="username"
             >
               Username
@@ -102,12 +96,12 @@ export function LoginPage() {
               placeholder="yourcallsign"
               id="username"
               onInput={(e) => setLoginForm('username', e.currentTarget.value)}
-              class="w-full rounded-none border border-steel-300 bg-white px-4 py-3 text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
+              class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-none border bg-white px-4 py-3 focus:outline-none"
               required
             />
 
             <label
-              class="tac-label block pt-2 text-steel-500"
+              class="tac-label text-steel-500 block pt-2"
               for="password"
             >
               Password
@@ -121,13 +115,13 @@ export function LoginPage() {
           </div>
 
           <button
-            class="w-full rounded-none bg-ink-900 px-6 py-3 text-base font-bold tracking-tight text-white uppercase hover:bg-ink-800"
+            class="bg-ink-900 hover:bg-ink-800 w-full rounded-none px-6 py-3 text-base font-bold tracking-tight text-white uppercase"
             type="submit"
           >
             Sign in
           </button>
 
-          <p class="text-center text-sm text-steel-500">
+          <p class="text-steel-500 text-center text-sm">
             Don't have an account?{' '}
             <A
               href={
@@ -144,10 +138,10 @@ export function LoginPage() {
       </main>
 
       {/* Footer */}
-      <footer class="border-t border-steel-200">
-        <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-steel-500 sm:flex-row">
+      <footer class="border-steel-200 border-t">
+        <div class="text-steel-500 mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm sm:flex-row">
           <div class="flex items-center gap-2">
-            <span class="font-medium text-steel-700">MilSim Lab</span>
+            <span class="text-steel-700 font-medium">MilSim Lab</span>
             <span class="text-steel-400">·</span>
             <span>Not affiliated with Bohemia Interactive.</span>
           </div>

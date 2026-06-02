@@ -26,12 +26,12 @@ export function PeekPasswordInput(props: PasswordInputProps) {
         onInput={(e) => {
           props.setPassword('password', e.target.value)
         }}
-        class="w-full rounded-none border border-steel-300 bg-white px-4 py-3 text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
+        class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-none border bg-white px-4 py-3 focus:outline-none"
         type={isShow() ? 'text' : 'password'}
       />
       <button
         onClick={() => setIsShow(!isShow())}
-        class="absolute top-1/2 right-3 -translate-y-1/2 transform text-steel-500 hover:text-ink-900"
+        class="text-steel-500 hover:text-ink-900 absolute top-1/2 right-3 -translate-y-1/2 transform"
         type="button"
       >
         {isShow() ? (
