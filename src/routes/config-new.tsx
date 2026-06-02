@@ -65,7 +65,7 @@ export function ConfigNew() {
             <button
               type="button"
               onClick={() => navigate('/checkout?tier=pro')}
-              class="rounded-none bg-ink-900 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white hover:bg-ink-800"
+              class="bg-ink-900 hover:bg-ink-800 rounded-none px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white"
             >
               Upgrade to Pro
             </button>

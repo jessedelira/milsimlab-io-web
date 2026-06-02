@@ -1,12 +1,12 @@
 import { A, useNavigate, useParams } from '@solidjs/router'
-import {
-  createEffect,
-  createResource,
-  createSignal,
-  Show,
-} from 'solid-js'
 import { Icon } from 'solid-heroicons'
-import { arrowLeft, check, chevronRight, lockClosed } from 'solid-heroicons/outline'
+import {
+  arrowLeft,
+  check,
+  chevronRight,
+  lockClosed,
+} from 'solid-heroicons/outline'
+import { createEffect, createResource, createSignal, Show } from 'solid-js'
 
 import { getConfig, updateConfig } from '../api/services/configs.service'
 import {
@@ -61,7 +61,9 @@ export function OperationGuidePage() {
     try {
       setShareToken(await enableShareLink(params.id))
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Could not create link.')
+      setSaveError(
+        err instanceof Error ? err.message : 'Could not create link.',
+      )
     } finally {
       setShareBusy(false)
     }
@@ -74,7 +76,9 @@ export function OperationGuidePage() {
       await disableShareLink(params.id)
       setShareToken(null)
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Could not disable link.')
+      setSaveError(
+        err instanceof Error ? err.message : 'Could not disable link.',
+      )
     } finally {
       setShareBusy(false)
     }
@@ -114,11 +118,11 @@ export function OperationGuidePage() {
   }
 
   return (
-    <div class="min-h-screen bg-steel-50">
+    <div class="bg-steel-50 min-h-screen">
       <Show
         when={!resource.loading && resource()}
         fallback={
-          <div class="mx-auto max-w-md px-6 py-24 text-center text-sm text-steel-500">
+          <div class="text-steel-500 mx-auto max-w-md px-6 py-24 text-center text-sm">
             Loading…
           </div>
         }
@@ -129,21 +133,21 @@ export function OperationGuidePage() {
             <>
               {/* Header, visually identical to the /configs/:id header so
                   switching tabs feels like a body swap, not a page change. */}
-              <header class="sticky top-0 z-20 border-b border-steel-200 bg-white">
+              <header class="border-steel-200 sticky top-0 z-20 border-b bg-white">
                 <div class="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-6 py-4">
                   <div class="flex min-w-0 items-center gap-3">
                     <button
                       type="button"
                       onClick={() => navigate('/home')}
                       title="Back to home"
-                      class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-steel-300 text-steel-700 hover:bg-steel-100"
+                      class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none border"
                     >
                       <Icon
                         path={arrowLeft}
                         class="h-4 w-4"
                       />
                     </button>
-                    <div class="flex min-w-0 items-center gap-1 text-sm text-steel-500">
+                    <div class="text-steel-500 flex min-w-0 items-center gap-1 text-sm">
                       <A
                         href="/home"
                         class="hover:text-ink-900"
@@ -154,7 +158,7 @@ export function OperationGuidePage() {
                         path={chevronRight}
                         class="h-3.5 w-3.5"
                       />
-                      <span class="truncate font-medium text-ink-900">
+                      <span class="text-ink-900 truncate font-medium">
                         {cfg.name}
                       </span>
                     </div>
@@ -162,14 +166,14 @@ export function OperationGuidePage() {
 
                   <div class="flex items-center gap-2">
                     {/* Tab toggle, same one rendered on /configs/:id */}
-                    <div class="hidden items-center gap-1 rounded-none border border-steel-300 bg-white p-0.5 sm:flex">
+                    <div class="border-steel-300 hidden items-center gap-1 rounded-none border bg-white p-0.5 sm:flex">
                       <A
                         href={`/configs/${cfg.id}`}
-                        class="rounded-none px-3 py-1 text-xs font-medium text-steel-700 hover:bg-steel-100"
+                        class="text-steel-700 hover:bg-steel-100 rounded-none px-3 py-1 text-xs font-medium"
                       >
                         Config
                       </A>
-                      <span class="rounded-none bg-ink-900 px-3 py-1 text-xs font-medium text-white">
+                      <span class="bg-ink-900 rounded-none px-3 py-1 text-xs font-medium text-white">
                         Operation guide
                       </span>
                     </div>
@@ -196,7 +200,7 @@ export function OperationGuidePage() {
                       type="button"
                       onClick={() => void handleSave()}
                       disabled={!canEdit() || !dirty() || saving()}
-                      class="rounded-none bg-ink-900 px-4 py-2 text-sm font-medium text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-400"
+                      class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 rounded-none px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed"
                     >
                       {saving() ? 'Saving…' : 'Save'}
                     </button>
@@ -207,13 +211,13 @@ export function OperationGuidePage() {
               {/* Body, narrower than the header on purpose: editor + JSON
                   pane needs the 1400px on /configs/:id, but the guide is
                   long-form text so it reads better at a column width. */}
-              <main class="mx-auto max-w-5xl px-6 py-8 space-y-12">
+              <main class="mx-auto max-w-5xl space-y-12 px-6 py-8">
                 <Show when={canShare()}>
-                  <section class="border border-steel-200 bg-white p-5">
+                  <section class="border-steel-200 border bg-white p-5">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
                         <p class="tac-label text-steel-500">Share</p>
-                        <p class="mt-1 max-w-md text-sm text-steel-600">
+                        <p class="text-steel-600 mt-1 max-w-md text-sm">
                           Publish a read-only link to this briefing. Anyone with
                           it can view the guide text and images, no login and no
                           server settings.
@@ -224,7 +228,7 @@ export function OperationGuidePage() {
                           type="button"
                           onClick={() => void handleEnableShare()}
                           disabled={shareBusy()}
-                          class="shrink-0 rounded-none bg-ink-900 px-4 py-2 text-sm font-medium text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-400"
+                          class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 shrink-0 rounded-none px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed"
                         >
                           {shareBusy() ? 'Creating…' : 'Create share link'}
                         </button>
@@ -238,12 +242,12 @@ export function OperationGuidePage() {
                           readonly
                           value={shareUrl()}
                           onClick={(e) => e.currentTarget.select()}
-                          class="min-w-0 flex-1 rounded-none border border-steel-300 bg-steel-50 px-3 py-2 font-mono text-xs text-ink-800"
+                          class="border-steel-300 bg-steel-50 text-ink-800 min-w-0 flex-1 rounded-none border px-3 py-2 font-mono text-xs"
                         />
                         <button
                           type="button"
                           onClick={() => void copyShareUrl()}
-                          class="shrink-0 rounded-none border border-steel-300 bg-white px-4 py-2 text-sm font-medium text-steel-700 hover:bg-steel-100"
+                          class="border-steel-300 text-steel-700 hover:bg-steel-100 shrink-0 rounded-none border bg-white px-4 py-2 text-sm font-medium"
                         >
                           {copied() ? 'Copied' : 'Copy'}
                         </button>
@@ -251,7 +255,7 @@ export function OperationGuidePage() {
                           type="button"
                           onClick={() => void handleDisableShare()}
                           disabled={shareBusy()}
-                          class="shrink-0 rounded-none border border-steel-300 bg-white px-4 py-2 text-sm font-medium text-steel-700 hover:bg-steel-100 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                          class="border-steel-300 text-steel-700 hover:bg-steel-100 shrink-0 rounded-none border bg-white px-4 py-2 text-sm font-medium hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           Disable link
                         </button>
@@ -266,10 +270,10 @@ export function OperationGuidePage() {
                 >
                   <section class="space-y-3">
                     <div class="flex items-baseline justify-between gap-3">
-                      <h2 class="text-base font-bold tracking-tight text-ink-900 uppercase">
+                      <h2 class="text-ink-900 text-base font-bold tracking-tight uppercase">
                         Briefing
                       </h2>
-                      <span class="font-mono text-xs text-steel-500">
+                      <span class="text-steel-500 font-mono text-xs">
                         Markdown · use the toolbar for headings, lists, and
                         links
                       </span>
@@ -300,8 +304,8 @@ export function OperationGuidePage() {
 
 function UpgradeOverlay() {
   return (
-    <div class="rounded-none border border-dashed border-steel-300 bg-steel-50 p-12 text-center">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-none bg-ink-900 text-olive-300">
+    <div class="border-steel-300 bg-steel-50 rounded-none border border-dashed p-12 text-center">
+      <div class="bg-ink-900 mx-auto flex h-12 w-12 items-center justify-center rounded-none text-olive-300">
         <Icon
           path={lockClosed}
           class="h-6 w-6"
@@ -310,16 +314,16 @@ function UpgradeOverlay() {
       <p class="tac-label mt-4 inline-flex items-center gap-1.5 border border-olive-600 px-2.5 py-1 text-olive-700">
         Pro feature
       </p>
-      <h3 class="mt-3 text-2xl font-extrabold tracking-tight text-ink-900">
+      <h3 class="text-ink-900 mt-3 text-2xl font-extrabold tracking-tight">
         The Operation Guide is part of Pro.
       </h3>
-      <p class="mx-auto mt-2 max-w-md text-sm text-steel-600">
-        Write briefings, attach maps and ORBAT graphics, keep it all next to
-        the config that loads them.
+      <p class="text-steel-600 mx-auto mt-2 max-w-md text-sm">
+        Write briefings, attach maps and ORBAT graphics, keep it all next to the
+        config that loads them.
       </p>
       <A
         href="/checkout?tier=pro"
-        class="mt-6 inline-flex items-center gap-2 rounded-none bg-ink-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-ink-800"
+        class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-medium text-white"
       >
         Upgrade to Pro
       </A>

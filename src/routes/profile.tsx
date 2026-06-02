@@ -31,14 +31,14 @@ export function ProfilePage() {
   const { user, setUser } = useAuth()
 
   return (
-    <div class="min-h-screen bg-steel-50">
+    <div class="bg-steel-50 min-h-screen">
       <main class="mx-auto max-w-3xl px-6 py-12">
         <div>
           <p class="tac-label text-steel-500">Account settings</p>
-          <h1 class="mt-2 text-4xl font-extrabold tracking-tight text-ink-900 uppercase">
+          <h1 class="text-ink-900 mt-2 text-4xl font-extrabold tracking-tight uppercase">
             Your profile
           </h1>
-          <p class="mt-2 text-base text-steel-600">
+          <p class="text-steel-600 mt-2 text-base">
             Manage how you sign in to MilSim Lab and what other people see.
           </p>
         </div>
@@ -83,9 +83,9 @@ function AccountSummaryCard() {
   const verified = () => Boolean(user()?.emailVerifiedAt)
 
   return (
-    <section class="rounded-sm border border-steel-200 bg-white p-6">
+    <section class="border-steel-200 rounded-sm border bg-white p-6">
       <h2 class="tac-label text-steel-500">Account</h2>
-      <p class="mt-1 text-xs text-steel-500">
+      <p class="text-steel-500 mt-1 text-xs">
         Read-only snapshot of who you are on MilSim Lab.
       </p>
 
@@ -101,7 +101,7 @@ function AccountSummaryCard() {
             <Show
               when={verified()}
               fallback={
-                <span class="tac-label rounded-none border border-steel-300 px-2 py-0.5 text-steel-500">
+                <span class="tac-label border-steel-300 text-steel-500 rounded-none border px-2 py-0.5">
                   Unverified
                 </span>
               }
@@ -144,7 +144,7 @@ function SummaryField(props: {
   return (
     <div>
       <dt class="tac-label text-steel-500">{props.label}</dt>
-      <dd class="mt-1.5 flex items-center gap-2 text-sm font-semibold text-ink-900">
+      <dd class="text-ink-900 mt-1.5 flex items-center gap-2 text-sm font-semibold">
         <span class="truncate">{props.value}</span>
         {props.trailing}
       </dd>
@@ -157,7 +157,9 @@ function SummaryField(props: {
  * =========================================================== */
 
 function ChangeEmailCard(props: {
-  onChanged: (u: ReturnType<typeof useAuth>['user'] extends () => infer T ? T : never) => void
+  onChanged: (
+    u: ReturnType<typeof useAuth>['user'] extends () => infer T ? T : never,
+  ) => void
 }) {
   const { user } = useAuth()
   const [step, setStep] = createSignal<'request' | 'confirm'>('request')
@@ -211,11 +213,11 @@ function ChangeEmailCard(props: {
   }
 
   return (
-    <section class="rounded-sm border border-steel-200 bg-white p-6">
+    <section class="border-steel-200 rounded-sm border bg-white p-6">
       <div class="flex items-start justify-between gap-4">
         <div>
           <h2 class="tac-label text-steel-500">Change email</h2>
-          <p class="mt-1 text-xs text-steel-500">
+          <p class="text-steel-500 mt-1 text-xs">
             We'll send a 6-digit code to the new address. Your current email
             stays active until you confirm.
           </p>
@@ -240,7 +242,7 @@ function ChangeEmailCard(props: {
           >
             <div class="flex-1">
               <label
-                class="tac-label block text-steel-500"
+                class="tac-label text-steel-500 block"
                 for="new-email"
               >
                 New email
@@ -252,13 +254,13 @@ function ChangeEmailCard(props: {
                 placeholder={user()?.email ?? 'you@example.com'}
                 value={newEmail()}
                 onInput={(e) => setNewEmail(e.currentTarget.value)}
-                class="mt-2 w-full rounded-sm border border-steel-300 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
+                class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 mt-2 w-full rounded-sm border bg-white px-4 py-2.5 text-sm focus:outline-none"
               />
             </div>
             <button
               type="submit"
               disabled={submitting() || !newEmail().includes('@')}
-              class="rounded-none bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-300"
+              class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 rounded-none px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
             >
               {submitting() ? 'Sending…' : 'Send code'}
             </button>
@@ -269,15 +271,15 @@ function ChangeEmailCard(props: {
           class="mt-5 space-y-3"
           onSubmit={handleConfirm}
         >
-          <p class="text-sm text-steel-700">
+          <p class="text-steel-700 text-sm">
             We sent a code to{' '}
-            <span class="font-semibold text-ink-900">{newEmail()}</span>. Enter
+            <span class="text-ink-900 font-semibold">{newEmail()}</span>. Enter
             it below to finish the change.
           </p>
           <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div class="flex-1">
               <label
-                class="tac-label block text-steel-500"
+                class="tac-label text-steel-500 block"
                 for="email-code"
               >
                 Verification code
@@ -296,7 +298,7 @@ function ChangeEmailCard(props: {
                   setCode(next)
                   if (error()) setError(undefined)
                 }}
-                class="mt-2 w-full rounded-sm border border-steel-300 bg-white px-4 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-ink-900 focus:border-ink-900 focus:outline-none"
+                class="border-steel-300 text-ink-900 focus:border-ink-900 mt-2 w-full rounded-sm border bg-white px-4 py-2.5 text-center font-mono text-lg tracking-[0.4em] focus:outline-none"
                 placeholder="000000"
               />
             </div>
@@ -304,14 +306,14 @@ function ChangeEmailCard(props: {
               <button
                 type="button"
                 onClick={cancelPending}
-                class="rounded-none border border-steel-300 bg-white px-4 py-2.5 text-sm font-semibold text-steel-700 hover:bg-steel-100"
+                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-4 py-2.5 text-sm font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting() || code().length !== 6}
-                class="rounded-none bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-300"
+                class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 rounded-none px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
               >
                 {submitting() ? 'Confirming…' : 'Confirm'}
               </button>
@@ -359,18 +361,20 @@ function ChangePasswordCard() {
       setSavedNotice(true)
       setTimeout(() => setSavedNotice(false), 2500)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to change password.')
+      setError(
+        err instanceof Error ? err.message : 'Failed to change password.',
+      )
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <section class="rounded-sm border border-steel-200 bg-white p-6">
+    <section class="border-steel-200 rounded-sm border bg-white p-6">
       <div class="flex items-start justify-between gap-4">
         <div>
           <h2 class="tac-label text-steel-500">Change password</h2>
-          <p class="mt-1 text-xs text-steel-500">
+          <p class="text-steel-500 mt-1 text-xs">
             Other devices you're signed in on will be logged out.
           </p>
         </div>
@@ -391,7 +395,7 @@ function ChangePasswordCard() {
       >
         <div>
           <label
-            class="tac-label block text-steel-500"
+            class="tac-label text-steel-500 block"
             for="current-password"
           >
             Current password
@@ -403,12 +407,12 @@ function ChangePasswordCard() {
             required
             value={currentPassword()}
             onInput={(e) => setCurrentPassword(e.currentTarget.value)}
-            class="mt-2 w-full rounded-sm border border-steel-300 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
+            class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 mt-2 w-full rounded-sm border bg-white px-4 py-2.5 text-sm focus:outline-none"
           />
         </div>
         <div>
           <label
-            class="tac-label block text-steel-500"
+            class="tac-label text-steel-500 block"
             for="new-password"
           >
             New password
@@ -421,12 +425,12 @@ function ChangePasswordCard() {
             required
             value={newPassword()}
             onInput={(e) => setNewPassword(e.currentTarget.value)}
-            class="mt-2 w-full rounded-sm border border-steel-300 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
+            class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 mt-2 w-full rounded-sm border bg-white px-4 py-2.5 text-sm focus:outline-none"
           />
         </div>
         <div>
           <label
-            class="tac-label block text-steel-500"
+            class="tac-label text-steel-500 block"
             for="confirm-new-password"
           >
             Confirm new password
@@ -439,7 +443,7 @@ function ChangePasswordCard() {
             required
             value={confirmNewPassword()}
             onInput={(e) => setConfirmNewPassword(e.currentTarget.value)}
-            class="mt-2 w-full rounded-sm border border-steel-300 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
+            class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 mt-2 w-full rounded-sm border bg-white px-4 py-2.5 text-sm focus:outline-none"
           />
         </div>
 
@@ -456,7 +460,7 @@ function ChangePasswordCard() {
               !newPassword() ||
               !confirmNewPassword()
             }
-            class="rounded-none bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-300"
+            class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 rounded-none px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
           >
             {submitting() ? 'Updating…' : 'Update password'}
           </button>
@@ -495,18 +499,20 @@ function ChangeUsernameCard(props: {
       setSavedNotice(true)
       setTimeout(() => setSavedNotice(false), 2500)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to change username.')
+      setError(
+        err instanceof Error ? err.message : 'Failed to change username.',
+      )
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <section class="rounded-sm border border-steel-200 bg-white p-6">
+    <section class="border-steel-200 rounded-sm border bg-white p-6">
       <div class="flex items-start justify-between gap-4">
         <div>
           <h2 class="tac-label text-steel-500">Change username</h2>
-          <p class="mt-1 text-xs text-steel-500">
+          <p class="text-steel-500 mt-1 text-xs">
             Other members see this when you share a collection.
           </p>
         </div>
@@ -527,7 +533,7 @@ function ChangeUsernameCard(props: {
       >
         <div class="flex-1">
           <label
-            class="tac-label block text-steel-500"
+            class="tac-label text-steel-500 block"
             for="username"
           >
             Username
@@ -540,13 +546,13 @@ function ChangeUsernameCard(props: {
             maxLength={32}
             value={username()}
             onInput={(e) => setUsername(e.currentTarget.value)}
-            class="mt-2 w-full rounded-sm border border-steel-300 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
+            class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 mt-2 w-full rounded-sm border bg-white px-4 py-2.5 text-sm focus:outline-none"
           />
         </div>
         <button
           type="submit"
           disabled={submitting() || !dirty() || username().trim().length < 4}
-          class="rounded-none bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-300"
+          class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 rounded-none px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
         >
           {submitting() ? 'Saving…' : 'Save'}
         </button>
@@ -590,13 +596,13 @@ function SubscriptionCard() {
   }
 
   return (
-    <section class="rounded-sm border border-steel-200 bg-white p-6">
+    <section class="border-steel-200 rounded-sm border bg-white p-6">
       <h2 class="tac-label text-steel-500">Subscription</h2>
-      <p class="mt-1 text-xs text-steel-500">
+      <p class="text-steel-500 mt-1 text-xs">
         Update billing details, switch plans, or cancel anytime.
       </p>
       <div class="mt-5 flex flex-wrap items-center gap-3">
-        <span class="tac-label inline-flex items-center rounded-none border border-steel-300 px-3 py-1.5 text-steel-600">
+        <span class="tac-label border-steel-300 text-steel-600 inline-flex items-center rounded-none border px-3 py-1.5">
           Current plan: {planLabel()}
         </span>
         <Show
@@ -604,9 +610,11 @@ function SubscriptionCard() {
           fallback={
             <A
               href="/checkout?tier=pro"
-              class="rounded-none bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800"
+              class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2.5 text-sm font-semibold text-white"
             >
-              {access() === 'trial' ? 'Subscribe to Pro' : 'Subscribe, $4.99/mo'}
+              {access() === 'trial'
+                ? 'Subscribe to Pro'
+                : 'Subscribe, $4.99/mo'}
             </A>
           }
         >
@@ -614,7 +622,7 @@ function SubscriptionCard() {
             type="button"
             onClick={() => void openPortal()}
             disabled={opening()}
-            class="rounded-none border border-steel-300 bg-white px-5 py-2.5 text-sm font-semibold text-steel-700 hover:bg-steel-100 disabled:cursor-not-allowed disabled:opacity-50"
+            class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             {opening() ? 'Opening…' : 'Manage subscription'}
           </button>
@@ -671,7 +679,7 @@ function DangerZoneCard() {
     <>
       <section class="rounded-sm border border-red-300 bg-white p-6">
         <h2 class="tac-label text-red-700">Danger zone</h2>
-        <p class="mt-1 text-xs text-steel-600">
+        <p class="text-steel-600 mt-1 text-xs">
           Deleting your account is permanent. All your configs, collections,
           uploaded images, and operation guides go with it.
         </p>
@@ -683,8 +691,11 @@ function DangerZoneCard() {
             />
             <span>
               You're on <span class="font-semibold">Pro</span>. Deleting your
-              account will <span class="font-semibold">cancel your subscription immediately</span>{' '}
-             , any remaining trial or billing period is forfeited.
+              account will{' '}
+              <span class="font-semibold">
+                cancel your subscription immediately
+              </span>{' '}
+              , any remaining trial or billing period is forfeited.
             </span>
           </p>
         </Show>
@@ -709,20 +720,20 @@ function DangerZoneCard() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            class="w-full max-w-md overflow-hidden rounded-sm border border-steel-200 bg-white shadow-2xl"
+            class="border-steel-200 w-full max-w-md overflow-hidden rounded-sm border bg-white shadow-2xl"
           >
-            <div class="border-b border-steel-200 px-6 py-5">
-              <h3 class="text-base font-bold tracking-tight text-ink-900">
+            <div class="border-steel-200 border-b px-6 py-5">
+              <h3 class="text-ink-900 text-base font-bold tracking-tight">
                 Delete your account?
               </h3>
-              <p class="mt-1 text-sm text-steel-600">
+              <p class="text-steel-600 mt-1 text-sm">
                 This action can't be undone.
               </p>
             </div>
-            <div class="space-y-4 px-6 py-5 text-sm text-steel-700">
+            <div class="text-steel-700 space-y-4 px-6 py-5 text-sm">
               <div>
-                <p class="font-semibold text-ink-900">What gets deleted:</p>
-                <ul class="mt-2 list-disc space-y-1 pl-5 text-steel-600">
+                <p class="text-ink-900 font-semibold">What gets deleted:</p>
+                <ul class="text-steel-600 mt-2 list-disc space-y-1 pl-5">
                   <li>All your personal configs and their attached images</li>
                   <li>All collections you own (members are removed)</li>
                   <li>Your operation guides and account metadata</li>
@@ -737,13 +748,13 @@ function DangerZoneCard() {
                 </ul>
               </div>
 
-              <label class="flex items-start gap-2 text-xs text-steel-700">
+              <label class="text-steel-700 flex items-start gap-2 text-xs">
                 <input
                   type="checkbox"
                   checked={acknowledged()}
                   onChange={(e) => setAcknowledged(e.currentTarget.checked)}
                   disabled={submitting()}
-                  class="mt-0.5 h-4 w-4 rounded-none border-steel-300"
+                  class="border-steel-300 mt-0.5 h-4 w-4 rounded-none"
                 />
                 <span>
                   {hasActiveSub()
@@ -753,7 +764,7 @@ function DangerZoneCard() {
               </label>
 
               <div>
-                <label class="tac-label block text-steel-500">
+                <label class="tac-label text-steel-500 block">
                   Enter your password to confirm
                 </label>
                 <input
@@ -765,7 +776,7 @@ function DangerZoneCard() {
                   }}
                   disabled={submitting()}
                   autocomplete="current-password"
-                  class="mt-2 w-full rounded-sm border border-steel-300 bg-white px-3 py-2 text-sm text-ink-900 focus:border-ink-900 focus:outline-none"
+                  class="border-steel-300 text-ink-900 focus:border-ink-900 mt-2 w-full rounded-sm border bg-white px-3 py-2 text-sm focus:outline-none"
                 />
               </div>
 
@@ -773,7 +784,7 @@ function DangerZoneCard() {
                 <p class="text-sm text-red-700">{error()}</p>
               </Show>
             </div>
-            <div class="flex items-center justify-end gap-2 border-t border-steel-200 bg-steel-50 px-6 py-3">
+            <div class="border-steel-200 bg-steel-50 flex items-center justify-end gap-2 border-t px-6 py-3">
               <button
                 type="button"
                 onClick={() => {
@@ -782,7 +793,7 @@ function DangerZoneCard() {
                   }
                 }}
                 disabled={submitting()}
-                class="rounded-none border border-steel-300 bg-white px-4 py-2 text-sm font-semibold text-steel-700 hover:bg-steel-100 disabled:cursor-not-allowed disabled:opacity-50"
+                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Cancel
               </button>

@@ -76,14 +76,10 @@ export async function uploadImage(
   const putResponse = await fetch(uploadUrl, {
     method: 'PUT',
     body: file,
-    headers: {
-      'Content-Type': file.type,
-    },
+    headers: { 'Content-Type': file.type },
   })
   if (!putResponse.ok) {
-    throw new Error(
-      `Upload failed: bucket returned ${putResponse.status}.`,
-    )
+    throw new Error(`Upload failed: bucket returned ${putResponse.status}.`)
   }
 
   return confirmAsset(configId, {

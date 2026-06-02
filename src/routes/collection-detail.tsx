@@ -1,5 +1,4 @@
 import { A, useNavigate, useParams } from '@solidjs/router'
-import { createResource, createSignal, For, Show } from 'solid-js'
 import { Icon } from 'solid-heroicons'
 import {
   arrowLeft,
@@ -17,6 +16,7 @@ import {
   userGroup,
   xMark,
 } from 'solid-heroicons/outline'
+import { createResource, createSignal, For, Show } from 'solid-js'
 
 import type { CollectionConfig } from '../api/services/collections.service'
 import {
@@ -102,11 +102,11 @@ export function CollectionDetailPage() {
   }
 
   return (
-    <div class="min-h-screen bg-steel-50">
+    <div class="bg-steel-50 min-h-screen">
       <Show
         when={!resource.loading}
         fallback={
-          <div class="mx-auto max-w-md px-6 py-24 text-center font-mono text-sm text-steel-500">
+          <div class="text-steel-500 mx-auto max-w-md px-6 py-24 text-center font-mono text-sm">
             Loading collection…
           </div>
         }
@@ -115,13 +115,13 @@ export function CollectionDetailPage() {
           when={resource()}
           fallback={
             <div class="mx-auto max-w-md px-6 py-24 text-center">
-              <h1 class="text-2xl font-bold tracking-tight text-ink-900">
+              <h1 class="text-ink-900 text-2xl font-bold tracking-tight">
                 Collection not found
               </h1>
               <button
                 type="button"
                 onClick={() => navigate('/collections')}
-                class="mt-6 inline-flex items-center gap-2 rounded-none bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-800"
+                class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-semibold text-white"
               >
                 <Icon
                   path={arrowLeft}
@@ -140,7 +140,7 @@ export function CollectionDetailPage() {
             return (
               <main class="mx-auto max-w-5xl px-6 py-12">
                 {/* Breadcrumb */}
-                <div class="flex items-center gap-2 font-mono text-xs text-steel-500">
+                <div class="text-steel-500 flex items-center gap-2 font-mono text-xs">
                   <A
                     href="/collections"
                     class="hover:text-ink-900"
@@ -157,11 +157,11 @@ export function CollectionDetailPage() {
                 {/* Header */}
                 <div class="mt-3 flex items-start justify-between gap-4">
                   <div>
-                    <h1 class="text-3xl font-extrabold tracking-tight text-ink-900 uppercase">
+                    <h1 class="text-ink-900 text-3xl font-extrabold tracking-tight uppercase">
                       {collection.name}
                     </h1>
                     <Show when={collection.description}>
-                      <p class="mt-2 max-w-2xl text-base text-steel-600">
+                      <p class="text-steel-600 mt-2 max-w-2xl text-base">
                         {collection.description}
                       </p>
                     </Show>
@@ -170,7 +170,7 @@ export function CollectionDetailPage() {
                     <button
                       type="button"
                       onClick={() => void handleDeleteCollection()}
-                      class="rounded-none border border-steel-300 bg-white px-3 py-1.5 text-xs font-semibold text-steel-700 hover:bg-steel-100 hover:text-red-700"
+                      class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-3 py-1.5 text-xs font-semibold hover:text-red-700"
                     >
                       Delete collection
                     </button>
@@ -179,21 +179,23 @@ export function CollectionDetailPage() {
 
                 {/* Configs */}
                 <section class="mt-10">
-                  <h2 class="tac-label mb-3 flex items-center justify-between border-b border-steel-200 pb-2 text-steel-500">
+                  <h2 class="tac-label border-steel-200 text-steel-500 mb-3 flex items-center justify-between border-b pb-2">
                     <span>Configs in this collection</span>
-                    <span class="text-ink-900">{collection.configs.length}</span>
+                    <span class="text-ink-900">
+                      {collection.configs.length}
+                    </span>
                   </h2>
                   <Show
                     when={collection.configs.length > 0}
                     fallback={
-                      <div class="rounded-sm border border-dashed border-steel-300 bg-white p-8 text-center text-sm text-steel-600">
+                      <div class="border-steel-300 text-steel-600 rounded-sm border border-dashed bg-white p-8 text-center text-sm">
                         <Show
                           when={isPaid()}
                           fallback={
                             <span>
                               No configs yet. Pro members can create configs
-                              directly in this collection or move existing
-                              ones in.
+                              directly in this collection or move existing ones
+                              in.
                             </span>
                           }
                         >
@@ -220,27 +222,27 @@ export function CollectionDetailPage() {
 
                 {/* Members */}
                 <section class="mt-10">
-                  <h2 class="tac-label mb-3 border-b border-steel-200 pb-2 text-steel-500">
+                  <h2 class="tac-label border-steel-200 text-steel-500 mb-3 border-b pb-2">
                     Members ({collection.members.length})
                   </h2>
                   <Show when={collection.members.length > 5}>
-                    <div class="mb-3 relative w-full sm:w-64">
+                    <div class="relative mb-3 w-full sm:w-64">
                       <Icon
                         path={magnifyingGlass}
-                        class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-steel-400"
+                        class="text-steel-400 pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
                       />
                       <input
                         type="text"
                         placeholder="Search by username..."
                         value={memberSearch()}
                         onInput={(e) => setMemberSearch(e.currentTarget.value)}
-                        class="w-full rounded-sm border border-steel-300 bg-white py-2 pr-8 pl-9 text-sm text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none"
+                        class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-sm border bg-white py-2 pr-8 pl-9 text-sm focus:outline-none"
                       />
                       <Show when={memberSearch() !== ''}>
                         <button
                           type="button"
                           onClick={() => setMemberSearch('')}
-                          class="absolute top-1/2 right-2 -translate-y-1/2 rounded-none p-1 text-steel-400 hover:bg-steel-100 hover:text-ink-900"
+                          class="text-steel-400 hover:bg-steel-100 hover:text-ink-900 absolute top-1/2 right-2 -translate-y-1/2 rounded-none p-1"
                           aria-label="Clear search"
                         >
                           <Icon
@@ -251,7 +253,7 @@ export function CollectionDetailPage() {
                       </Show>
                     </div>
                   </Show>
-                  <ul class="divide-y divide-steel-200 overflow-hidden rounded-sm border border-steel-200 bg-white">
+                  <ul class="divide-steel-200 border-steel-200 divide-y overflow-hidden rounded-sm border bg-white">
                     <For
                       each={collection.members.filter((m) => {
                         const q = memberSearch().trim().toLowerCase()
@@ -263,7 +265,7 @@ export function CollectionDetailPage() {
                         <li class="flex items-center justify-between gap-3 px-5 py-3">
                           <div class="min-w-0">
                             <div class="flex items-center gap-2">
-                              <span class="truncate text-sm font-semibold text-ink-900">
+                              <span class="text-ink-900 truncate text-sm font-semibold">
                                 {m.username}
                               </span>
                               <Show when={m.userId === collection.ownerId}>
@@ -271,19 +273,25 @@ export function CollectionDetailPage() {
                                   Owner
                                 </span>
                               </Show>
-                              <Show when={!m.canEdit && m.userId !== collection.ownerId}>
-                                <span class="tac-label rounded-none border border-steel-300 px-2 py-0.5 text-steel-500">
+                              <Show
+                                when={
+                                  !m.canEdit && m.userId !== collection.ownerId
+                                }
+                              >
+                                <span class="tac-label border-steel-300 text-steel-500 rounded-none border px-2 py-0.5">
                                   Read-only
                                 </span>
                               </Show>
                             </div>
                           </div>
-                          <Show when={isOwner() && m.userId !== collection.ownerId}>
+                          <Show
+                            when={isOwner() && m.userId !== collection.ownerId}
+                          >
                             <button
                               type="button"
                               onClick={() => void handleRemoveMember(m.userId)}
                               title="Remove member"
-                              class="inline-flex h-7 w-7 items-center justify-center rounded-none text-steel-400 hover:bg-steel-100 hover:text-red-700"
+                              class="text-steel-400 hover:bg-steel-100 inline-flex h-7 w-7 items-center justify-center rounded-none hover:text-red-700"
                             >
                               <Icon
                                 path={xMark}
@@ -300,23 +308,23 @@ export function CollectionDetailPage() {
                 {/* Pending invitations (owner only) */}
                 <Show when={isOwner() && collection.pendingInvites.length > 0}>
                   <section class="mt-10">
-                    <h2 class="tac-label mb-3 border-b border-steel-200 pb-2 text-steel-500">
+                    <h2 class="tac-label border-steel-200 text-steel-500 mb-3 border-b pb-2">
                       Pending invitations ({collection.pendingInvites.length})
                     </h2>
-                    <ul class="divide-y divide-steel-200 overflow-hidden rounded-sm border border-steel-200 bg-white">
+                    <ul class="divide-steel-200 border-steel-200 divide-y overflow-hidden rounded-sm border bg-white">
                       <For each={collection.pendingInvites}>
                         {(p) => (
                           <li class="flex items-center justify-between gap-3 px-5 py-3">
                             <div class="flex items-center gap-3">
                               <Icon
                                 path={envelope}
-                                class="h-4 w-4 text-steel-400"
+                                class="text-steel-400 h-4 w-4"
                               />
                               <div>
-                                <div class="text-sm font-semibold text-ink-900">
+                                <div class="text-ink-900 text-sm font-semibold">
                                   {p.username}
                                 </div>
-                                <div class="font-mono text-xs text-steel-500">
+                                <div class="text-steel-500 font-mono text-xs">
                                   waiting for them to accept
                                 </div>
                               </div>
@@ -325,7 +333,7 @@ export function CollectionDetailPage() {
                               type="button"
                               onClick={() => void handleRemoveMember(p.userId)}
                               title="Cancel invitation"
-                              class="rounded-none border border-steel-300 bg-white px-3 py-1.5 text-xs font-semibold text-steel-700 hover:bg-steel-100"
+                              class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-3 py-1.5 text-xs font-semibold"
                             >
                               Cancel
                             </button>
@@ -339,12 +347,12 @@ export function CollectionDetailPage() {
                 {/* Invite form (owner only) */}
                 <Show when={isOwner()}>
                   <section class="mt-10">
-                    <h2 class="tac-label mb-3 border-b border-steel-200 pb-2 text-steel-500">
+                    <h2 class="tac-label border-steel-200 text-steel-500 mb-3 border-b pb-2">
                       Invite someone
                     </h2>
                     <form
                       onSubmit={handleInvite}
-                      class="rounded-sm border border-steel-200 bg-white p-5"
+                      class="border-steel-200 rounded-sm border bg-white p-5"
                     >
                       <div class="flex gap-2">
                         <input
@@ -355,14 +363,12 @@ export function CollectionDetailPage() {
                             setInviteError(undefined)
                           }}
                           placeholder="username"
-                          class="w-full rounded-sm border border-steel-300 bg-white px-4 py-2 text-sm text-ink-900 focus:border-ink-900 focus:outline-none"
+                          class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-sm border bg-white px-4 py-2 text-sm focus:outline-none"
                         />
                         <button
                           type="submit"
-                          disabled={
-                            inviting() || inviteValue().trim() === ''
-                          }
-                          class="inline-flex shrink-0 items-center gap-1.5 rounded-none bg-ink-900 px-4 py-2 text-sm font-semibold text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:opacity-50"
+                          disabled={inviting() || inviteValue().trim() === ''}
+                          class="bg-ink-900 hover:bg-ink-800 inline-flex shrink-0 items-center gap-1.5 rounded-none px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <Icon
                             path={plus}
@@ -371,15 +377,13 @@ export function CollectionDetailPage() {
                           {inviting() ? 'Sending…' : 'Send invite'}
                         </button>
                       </div>
-                      <p class="mt-2 font-mono text-xs text-steel-500">
+                      <p class="text-steel-500 mt-2 font-mono text-xs">
                         Only Pro accounts can be invited. They'll see the
-                        invitation on their /collections page and have to
-                        accept before they join.
+                        invitation on their /collections page and have to accept
+                        before they join.
                       </p>
                       <Show when={inviteError()}>
-                        <p class="mt-2 text-sm text-red-700">
-                          {inviteError()}
-                        </p>
+                        <p class="mt-2 text-sm text-red-700">{inviteError()}</p>
                       </Show>
                       <Show when={inviteSuccess()}>
                         <p class="mt-2 inline-flex items-center gap-1 text-sm text-olive-600">
@@ -413,9 +417,9 @@ function CollectionConfigsTable(props: {
   onDeleted: () => void
 }) {
   return (
-    <div class="overflow-hidden rounded-sm border border-steel-200">
+    <div class="border-steel-200 overflow-hidden rounded-sm border">
       {/* Column header */}
-      <div class="tac-label hidden border-b border-steel-200 bg-steel-50 px-6 py-3 text-steel-500 sm:grid sm:grid-cols-12 sm:gap-4">
+      <div class="tac-label border-steel-200 bg-steel-50 text-steel-500 hidden border-b px-6 py-3 sm:grid sm:grid-cols-12 sm:gap-4">
         <div class="sm:col-span-5 lg:col-span-4">Config</div>
         <div class="sm:col-span-2">Players</div>
         <div class="sm:col-span-1">Mods</div>
@@ -425,7 +429,7 @@ function CollectionConfigsTable(props: {
       </div>
 
       {/* Rows */}
-      <ul class="divide-y divide-steel-200 bg-white">
+      <ul class="divide-steel-200 divide-y bg-white">
         <For each={props.configs}>
           {(cfg) => (
             <CollectionConfigRow
@@ -451,23 +455,26 @@ function CollectionConfigRow(props: {
   const scenarioFullPath = () => scenarioPath(cfg().scenarioId)
   return (
     <li
-      class="grid cursor-pointer grid-cols-12 items-center gap-4 px-6 py-4 hover:bg-steel-50"
+      class="hover:bg-steel-50 grid cursor-pointer grid-cols-12 items-center gap-4 px-6 py-4"
       onClick={() => navigate(`/configs/${cfg().id}`)}
     >
       {/* Config name + scenario path */}
       <div class="col-span-12 flex items-center gap-3 sm:col-span-5 lg:col-span-4">
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-steel-200 bg-steel-50 text-olive-600">
+        <div class="border-steel-200 bg-steel-50 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border text-olive-600">
           <Icon
             path={serverStack}
             class="h-5 w-5"
           />
         </div>
         <div class="min-w-0">
-          <div class="truncate text-sm font-semibold text-ink-900">
+          <div class="text-ink-900 truncate text-sm font-semibold">
             {cfg().name}
           </div>
-          <div class="truncate font-mono text-xs text-steel-500">
-            <Show when={cfg().scenarioId} fallback={<span>Not set</span>}>
+          <div class="text-steel-500 truncate font-mono text-xs">
+            <Show
+              when={cfg().scenarioId}
+              fallback={<span>Not set</span>}
+            >
               {scenarioName()}
               {' · '}
               <span class="text-steel-400">{scenarioFullPath()}</span>
@@ -479,10 +486,10 @@ function CollectionConfigRow(props: {
       {/* Players */}
       <div class="col-span-4 sm:col-span-2">
         <div class="tac-label text-steel-500 sm:hidden">Players</div>
-        <div class="flex items-center gap-1.5 font-mono text-sm text-ink-900">
+        <div class="text-ink-900 flex items-center gap-1.5 font-mono text-sm">
           <Icon
             path={userGroup}
-            class="h-4 w-4 text-steel-400"
+            class="text-steel-400 h-4 w-4"
           />
           {cfg().maxPlayers}
         </div>
@@ -491,10 +498,10 @@ function CollectionConfigRow(props: {
       {/* Mods */}
       <div class="col-span-4 sm:col-span-1">
         <div class="tac-label text-steel-500 sm:hidden">Mods</div>
-        <div class="flex items-center gap-1.5 font-mono text-sm text-ink-900">
+        <div class="text-ink-900 flex items-center gap-1.5 font-mono text-sm">
           <Icon
             path={puzzlePiece}
-            class="h-4 w-4 text-steel-400"
+            class="text-steel-400 h-4 w-4"
           />
           {cfg().modCount}
         </div>
@@ -502,10 +509,10 @@ function CollectionConfigRow(props: {
 
       {/* Platform, hidden until lg to match /home */}
       <div class="hidden lg:col-span-2 lg:block">
-        <span class="tac-label inline-flex items-center gap-1 rounded-none border border-steel-300 px-2 py-0.5 text-steel-600">
+        <span class="tac-label border-steel-300 text-steel-600 inline-flex items-center gap-1 rounded-none border px-2 py-0.5">
           <Icon
             path={globeAlt}
-            class="h-3 w-3 text-steel-400"
+            class="text-steel-400 h-3 w-3"
           />
           {cfg().crossPlatform ? 'PC + Console' : 'PC'}
         </span>
@@ -513,10 +520,10 @@ function CollectionConfigRow(props: {
 
       {/* Last edited, relative time + username */}
       <div class="hidden lg:col-span-2 lg:block">
-        <div class="font-mono text-sm whitespace-nowrap text-steel-700">
+        <div class="text-steel-700 font-mono text-sm whitespace-nowrap">
           {relativeTime(cfg().updatedAt)}
         </div>
-        <div class="truncate font-mono text-xs text-steel-500">
+        <div class="text-steel-500 truncate font-mono text-xs">
           by {cfg().lastEditorUsername}
         </div>
       </div>
@@ -546,9 +553,7 @@ function DeleteCollectionConfigButton(props: {
     e.stopPropagation()
     if (busy()) return
     if (
-      !window.confirm(
-        `Delete "${props.config.name}"? This can't be undone.`,
-      )
+      !window.confirm(`Delete "${props.config.name}"? This can't be undone.`)
     ) {
       return
     }
@@ -571,7 +576,7 @@ function DeleteCollectionConfigButton(props: {
       disabled={busy()}
       title="Delete config"
       aria-label={`Delete ${props.config.name}`}
-      class="inline-flex h-8 w-8 items-center justify-center rounded-none border border-steel-300 bg-white text-steel-600 transition-colors hover:bg-steel-100 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+      class="border-steel-300 text-steel-600 hover:bg-steel-100 inline-flex h-8 w-8 items-center justify-center rounded-none border bg-white transition-colors hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Icon
         path={trash}
@@ -615,7 +620,7 @@ function CopyJsonButton(props: { config: CollectionConfig }) {
       class={`inline-flex h-8 w-8 items-center justify-center rounded-none border transition-colors disabled:cursor-not-allowed ${
         copied()
           ? 'border-olive-600 bg-olive-100 text-olive-700'
-          : 'border-steel-300 bg-white text-steel-600 hover:bg-steel-100 hover:text-ink-900'
+          : 'border-steel-300 text-steel-600 hover:bg-steel-100 hover:text-ink-900 bg-white'
       }`}
     >
       <Icon
@@ -642,9 +647,7 @@ function CopyToPersonalButton(props: { config: CollectionConfig }) {
       setTimeout(() => navigate(`/configs/${created.id}`), 600)
     } catch (err) {
       console.error('[collection] copy to personal failed', err)
-      alert(
-        err instanceof Error ? err.message : 'Could not copy config.',
-      )
+      alert(err instanceof Error ? err.message : 'Could not copy config.')
     } finally {
       setBusy(false)
     }
@@ -664,7 +667,7 @@ function CopyToPersonalButton(props: { config: CollectionConfig }) {
       class={`inline-flex h-8 w-8 items-center justify-center rounded-none border transition-colors disabled:cursor-not-allowed ${
         copied()
           ? 'border-olive-600 bg-olive-100 text-olive-700'
-          : 'border-steel-300 bg-white text-steel-600 hover:bg-steel-100 hover:text-ink-900'
+          : 'border-steel-300 text-steel-600 hover:bg-steel-100 hover:text-ink-900 bg-white'
       }`}
     >
       <Icon

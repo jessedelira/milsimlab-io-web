@@ -1,6 +1,13 @@
-import { createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js'
 import { Icon } from 'solid-heroicons'
 import { chevronDown } from 'solid-heroicons/outline'
+import {
+  createMemo,
+  createSignal,
+  For,
+  onCleanup,
+  onMount,
+  Show,
+} from 'solid-js'
 
 import type { KnownScenario } from '../../data/configs'
 import { VANILLA_SCENARIOS } from '../../data/vanilla-scenarios'
@@ -84,12 +91,12 @@ export function ScenarioPicker(props: ScenarioPickerProps) {
           value={props.value}
           onInput={(e) => props.onChange(e.currentTarget.value)}
           placeholder="{HASH}Missions/YourScenario.conf"
-          class="w-full rounded-none border border-steel-300 bg-white px-4 py-2.5 font-mono text-xs text-ink-900 focus:border-ink-900 focus:outline-none"
+          class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-none border bg-white px-4 py-2.5 font-mono text-xs focus:outline-none"
         />
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          class="inline-flex shrink-0 items-center gap-1 rounded-none border border-steel-300 bg-white px-3 py-2 text-xs font-medium text-steel-700 hover:bg-steel-100"
+          class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex shrink-0 items-center gap-1 rounded-none border bg-white px-3 py-2 text-xs font-medium"
         >
           Pick scenario
           <Icon
@@ -100,22 +107,22 @@ export function ScenarioPicker(props: ScenarioPickerProps) {
       </div>
 
       <Show when={open()}>
-        <div class="absolute right-0 z-30 mt-2 w-[28rem] max-w-[calc(100vw-3rem)] overflow-hidden rounded-none border border-steel-300 bg-white shadow-xl">
-          <div class="border-b border-steel-200 bg-steel-50 px-3 py-2">
+        <div class="border-steel-300 absolute right-0 z-30 mt-2 w-[28rem] max-w-[calc(100vw-3rem)] overflow-hidden rounded-none border bg-white shadow-xl">
+          <div class="border-steel-200 bg-steel-50 border-b px-3 py-2">
             <input
               type="text"
               value={filter()}
               onInput={(e) => setFilter(e.currentTarget.value)}
               placeholder="Filter…"
-              class="w-full rounded-none border border-steel-300 bg-white px-3 py-1.5 text-xs text-ink-900 focus:border-ink-900 focus:outline-none"
+              class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-none border bg-white px-3 py-1.5 text-xs focus:outline-none"
               autofocus
             />
           </div>
           <div class="max-h-80 overflow-auto">
             <For each={filteredGroups()}>
               {(group) => (
-                <div class="border-b border-steel-200 last:border-b-0">
-                  <div class="tac-label bg-steel-50 px-4 py-1.5 text-steel-500">
+                <div class="border-steel-200 border-b last:border-b-0">
+                  <div class="tac-label bg-steel-50 text-steel-500 px-4 py-1.5">
                     {group.label} · {group.scenarios.length}
                   </div>
                   <ul>
@@ -130,11 +137,11 @@ export function ScenarioPicker(props: ScenarioPickerProps) {
                               class={`w-full border-l-2 px-4 py-2 text-left transition-colors ${
                                 isActive()
                                   ? 'border-l-olive-600 bg-olive-100'
-                                  : 'border-l-transparent hover:bg-steel-100'
+                                  : 'hover:bg-steel-100 border-l-transparent'
                               }`}
                             >
                               <div class="flex items-baseline justify-between gap-3">
-                                <span class="truncate text-sm font-medium text-ink-900">
+                                <span class="text-ink-900 truncate text-sm font-medium">
                                   {scenario.name}
                                 </span>
                                 <Show when={isActive()}>
@@ -143,7 +150,7 @@ export function ScenarioPicker(props: ScenarioPickerProps) {
                                   </span>
                                 </Show>
                               </div>
-                              <div class="mt-0.5 truncate font-mono text-[11px] text-steel-500">
+                              <div class="text-steel-500 mt-0.5 truncate font-mono text-[11px]">
                                 {scenario.gameId}
                               </div>
                             </button>
@@ -156,15 +163,14 @@ export function ScenarioPicker(props: ScenarioPickerProps) {
               )}
             </For>
             <Show when={filteredGroups().length === 0}>
-              <div class="px-4 py-6 text-center text-xs text-steel-500">
-                No matches. Custom paths can still be typed in the input
-                above.
+              <div class="text-steel-500 px-4 py-6 text-center text-xs">
+                No matches. Custom paths can still be typed in the input above.
               </div>
             </Show>
           </div>
-          <div class="border-t border-steel-200 bg-steel-50 px-4 py-2 text-[11px] text-steel-500">
+          <div class="border-steel-200 bg-steel-50 text-steel-500 border-t px-4 py-2 text-[11px]">
             Don't see a mod scenario? Look the mod up under{' '}
-            <span class="font-medium text-steel-700">Mods</span> first.
+            <span class="text-steel-700 font-medium">Mods</span> first.
           </div>
         </div>
       </Show>

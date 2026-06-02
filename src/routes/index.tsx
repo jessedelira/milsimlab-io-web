@@ -13,11 +13,6 @@ import { createSignal, For, type JSX } from 'solid-js'
 
 const FAQ_ITEMS: Array<{ question: string; answer: string }> = [
   {
-    question: 'Do I need a credit card to start?',
-    answer:
-      'No. Every account starts with a 14-day free trial, full access to everything, no card required and nothing to cancel. You only enter payment details when you decide to keep going at $4.99/mo after the trial.',
-  },
-  {
     question:
       'Do I still need a game server, or does MilSimLab host one for me?',
     answer:
@@ -26,18 +21,12 @@ const FAQ_ITEMS: Array<{ question: string; answer: string }> = [
   {
     question: 'What happens to my configs when the trial ends or I cancel?',
     answer:
-      "Your configs are never deleted. When your trial ends (or you cancel) your account goes read-only. You can still view, copy, and download every config you built. Creating and editing configs, workshop lookup, shared collections, operation guides, and image uploads pause until you subscribe.",
-  },
-  {
-    question:
-      'Is the output a standard Reforger serverconfig.json, or some custom format?',
-    answer:
-      "Standard Bohemia serverconfig.json, exactly what Reforger expects. Copy it from the live preview into your server's config folder. No proprietary format, no lock-in, works on every host.",
+      'Your configs are never deleted. When your trial ends (or you cancel) your account goes read-only. You can still view, copy, and download every config you built. Creating and editing configs, workshop lookup, shared collections, operation guides, and image uploads pause until you subscribe.',
   },
   {
     question: 'What happens when Reforger ships a new patch?',
     answer:
-      'Mods auto-pin to latest unless you version-lock them, so most patches keep working. We update the official scenarios list and field tooltips within a few days of each Reforger release.',
+      'We will review as quickly as we can to update config information to keep up with the latest docs BI provides',
   },
   {
     question: "Can people who aren't members see the operation briefing?",
@@ -53,15 +42,15 @@ const FAQ_ITEMS: Array<{ question: string; answer: string }> = [
 
 export function LandingPage() {
   return (
-    <div class="min-h-screen bg-steel-50 text-ink-900">
+    <div class="bg-steel-50 text-ink-900 min-h-screen">
       {/* Top nav */}
-      <header class="border-b border-ink-800 bg-ink-950 text-steel-100">
+      <header class="border-ink-800 bg-ink-950 text-steel-100 border-b">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <A
             href="/"
             class="flex items-center gap-2.5"
           >
-            <span class="flex h-7 w-7 items-center justify-center border border-brass-500 text-brass-400">
+            <span class="border-brass-500 text-brass-400 flex h-7 w-7 items-center justify-center border">
               <Icon
                 path={serverStack}
                 class="h-4 w-4"
@@ -74,13 +63,13 @@ export function LandingPage() {
           <nav class="flex items-center gap-1">
             <a
               href="#pricing"
-              class="hidden tac-label px-4 py-2 text-steel-300 hover:text-white sm:inline-block"
+              class="tac-label text-steel-300 hidden px-4 py-2 hover:text-white sm:inline-block"
             >
               Pricing
             </a>
             <A
               href="/login"
-              class="hidden tac-label px-4 py-2 text-steel-300 hover:text-white sm:inline-block"
+              class="tac-label text-steel-300 hidden px-4 py-2 hover:text-white sm:inline-block"
             >
               Sign in
             </A>
@@ -95,7 +84,7 @@ export function LandingPage() {
       </header>
 
       {/* Hero, dark command surface */}
-      <section class="relative overflow-hidden border-b border-ink-800 bg-ink-950 text-white">
+      <section class="border-ink-800 bg-ink-950 relative overflow-hidden border-b text-white">
         {/* Faint grid / coordinate motif */}
         <div
           class="pointer-events-none absolute inset-0 opacity-[0.06]"
@@ -114,34 +103,10 @@ export function LandingPage() {
               <span class="text-olive-400">Without hand-editing JSON.</span>
             </h1>
 
-            <p class="mt-7 max-w-xl text-lg leading-relaxed text-steel-300">
-              MilSim Lab turns the Reforger workshop into a form: paste a mod ID,
-              pick a scenario, and copy a valid serverconfig.json. No more
+            <p class="text-steel-300 mt-7 max-w-xl text-lg leading-relaxed">
+              MilSim Lab turns the Reforger workshop into a form: paste a mod
+              ID, pick a scenario, and copy a valid serverconfig.json. No more
               hand-editing a blank file.
-            </p>
-
-            <div class="mt-10 flex flex-col gap-3 sm:flex-row">
-              <A
-                href="/register"
-                class="tac-label inline-flex items-center justify-center gap-2 rounded-none bg-olive-600 px-7 py-4 text-white hover:bg-olive-500"
-              >
-                Create your first config
-                <Icon
-                  path={arrowRight}
-                  class="h-4 w-4"
-                />
-              </A>
-              <A
-                href="/login"
-                class="tac-label inline-flex items-center justify-center rounded-none border border-steel-700 px-7 py-4 text-steel-200 hover:border-steel-500 hover:text-white"
-              >
-                Sign in
-              </A>
-            </div>
-
-            <p class="mt-5 font-mono text-xs text-steel-400">
-              14-day free trial, full access, no credit card. $4.99/mo after,
-              cancel anytime.
             </p>
           </div>
 
@@ -153,19 +118,20 @@ export function LandingPage() {
       </section>
 
       {/* Features */}
-      <section class="border-b border-steel-200 bg-steel-50">
+      <section class="border-steel-200 bg-steel-50 border-b">
         <div class="mx-auto max-w-6xl px-6 py-24">
-          <div class="border-b border-steel-200 pb-8">
+          <div class="border-steel-200 border-b pb-8">
             <p class="tac-label text-steel-500">02 / CAPABILITIES</p>
-            <h2 class="mt-3 max-w-2xl text-3xl font-extrabold tracking-tight text-ink-900 uppercase sm:text-4xl">
+            <h2 class="text-ink-900 mt-3 max-w-2xl text-3xl font-extrabold tracking-tight uppercase sm:text-4xl">
               Built for groups that run more than one scenario.
             </h2>
-            <p class="mt-4 max-w-xl text-lg text-steel-600">
-              Manage each scenario&apos;s mods, settings, and notes in one place.
+            <p class="text-steel-600 mt-4 max-w-xl text-lg">
+              Manage each scenario&apos;s mods, settings, and notes in one
+              place.
             </p>
           </div>
 
-          <div class="mt-12 grid gap-px overflow-hidden border border-steel-200 bg-steel-200 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="border-steel-200 bg-steel-200 mt-12 grid gap-px overflow-hidden border sm:grid-cols-2 lg:grid-cols-3">
             <FeatureCard
               index="A-01"
               icon={puzzlePiece}
@@ -181,7 +147,7 @@ export function LandingPage() {
             <FeatureCard
               index="A-03"
               icon={serverStack}
-              title="Share with your group, not the world."
+              title="Share with your group"
               body="Create collections, invite teammates, and co-edit configs together. Personal configs stay personal; shared ones are separate copies."
             />
           </div>
@@ -189,7 +155,7 @@ export function LandingPage() {
       </section>
 
       {/* Share */}
-      <section class="border-b border-ink-800 bg-ink-950 text-white">
+      <section class="border-ink-800 bg-ink-950 border-b text-white">
         <div class="mx-auto max-w-6xl px-6 py-24">
           <div class="grid gap-12 lg:grid-cols-2 lg:items-center">
             <div>
@@ -197,42 +163,32 @@ export function LandingPage() {
               <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-white uppercase sm:text-4xl">
                 Brief your whole op with one link.
               </h2>
-              <p class="mt-5 max-w-xl text-lg leading-relaxed text-steel-300">
+              <p class="text-steel-300 mt-5 max-w-xl text-lg leading-relaxed">
                 Publish any operation guide as a read-only page and drop the
                 link in Discord. No PDFs, no emails, no logins. Everyone joining
                 sees the briefing, rules, and images straight from MilSim Lab,
                 while your passwords and server settings stay private.
               </p>
-              <A
-                href="/register"
-                class="tac-label mt-8 inline-flex items-center gap-2 rounded-none bg-olive-600 px-6 py-3.5 text-white hover:bg-olive-500"
-              >
-                Start your free trial
-                <Icon
-                  path={arrowRight}
-                  class="h-4 w-4"
-                />
-              </A>
             </div>
 
             {/* Faux read-only briefing link */}
-            <div class="border border-ink-800 bg-ink-900 p-6">
+            <div class="border-ink-800 bg-ink-900 border p-6">
               <p class="tac-label text-steel-500">Read-only briefing</p>
-              <div class="mt-3 flex items-center gap-2 overflow-hidden border border-ink-800 bg-ink-950 px-3 py-2.5 font-mono text-sm text-olive-300">
+              <div class="border-ink-800 bg-ink-950 mt-3 flex items-center gap-2 overflow-hidden border px-3 py-2.5 font-mono text-sm text-olive-300">
                 <Icon
                   path={documentDuplicate}
-                  class="h-4 w-4 shrink-0 text-steel-500"
+                  class="text-steel-500 h-4 w-4 shrink-0"
                 />
                 <span class="truncate">milsimlab.io/g/a8Kd2Pq7</span>
               </div>
               <div class="mt-5 space-y-2">
-                <div class="h-3 w-1/2 bg-ink-800" />
-                <div class="h-2.5 w-full bg-ink-800/70" />
-                <div class="h-2.5 w-5/6 bg-ink-800/70" />
+                <div class="bg-ink-800 h-3 w-1/2" />
+                <div class="bg-ink-800/70 h-2.5 w-full" />
+                <div class="bg-ink-800/70 h-2.5 w-5/6" />
                 <div class="mt-3 grid grid-cols-3 gap-2">
-                  <div class="aspect-video bg-ink-800" />
-                  <div class="aspect-video bg-ink-800" />
-                  <div class="aspect-video bg-ink-800" />
+                  <div class="bg-ink-800 aspect-video" />
+                  <div class="bg-ink-800 aspect-video" />
+                  <div class="bg-ink-800 aspect-video" />
                 </div>
               </div>
             </div>
@@ -243,21 +199,21 @@ export function LandingPage() {
       {/* Pricing */}
       <section
         id="pricing"
-        class="border-b border-steel-200 bg-white"
+        class="border-steel-200 border-b bg-white"
       >
         <div class="mx-auto max-w-6xl px-6 py-24">
-          <div class="border-b border-steel-200 pb-8">
+          <div class="border-steel-200 border-b pb-8">
             <p class="tac-label text-steel-500">04 / PRICING</p>
-            <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-ink-900 uppercase sm:text-4xl">
+            <h2 class="text-ink-900 mt-3 text-3xl font-extrabold tracking-tight uppercase sm:text-4xl">
               One plan. Two weeks free.
             </h2>
-            <p class="mt-4 max-w-xl text-lg text-steel-600">
+            <p class="text-steel-600 mt-4 max-w-xl text-lg">
               Start with full access for 14 days, no credit card. Keep going for
               $4.99/mo whenever you&apos;re ready.
             </p>
           </div>
 
-          <div class="mx-auto mt-12 max-w-md overflow-hidden border border-steel-200 bg-steel-200">
+          <div class="border-steel-200 bg-steel-200 mx-auto mt-12 max-w-md overflow-hidden border">
             <PricingCard
               tier="Pro"
               price="$4.99"
@@ -271,21 +227,27 @@ export function LandingPage() {
               features={[
                 { text: '14 days free, no credit card', included: true },
                 { text: 'Unlimited personal configs', included: true },
-                { text: 'Form-first editor with wiki tooltips', included: true },
+                {
+                  text: 'Form-first editor with wiki tooltips',
+                  included: true,
+                },
                 { text: 'Workshop mod lookup & search', included: true },
                 { text: 'Operation guides per config', included: true },
                 {
                   text: 'Create collections and share with other users',
                   included: true,
                 },
-                { text: 'Co-edit shared configs with teammates', included: true },
+                {
+                  text: 'Co-edit shared configs with teammates',
+                  included: true,
+                },
                 { text: 'Email support', included: true },
               ]}
             />
           </div>
 
-          <p class="mt-8 border-l-2 border-olive-500 pl-4 text-sm leading-relaxed text-steel-600">
-            <span class="font-semibold text-ink-900">
+          <p class="text-steel-600 mt-8 border-l-2 border-olive-500 pl-4 text-sm leading-relaxed">
+            <span class="text-ink-900 font-semibold">
               No credit card to start.
             </span>{' '}
             When the trial ends, subscribe for $4.99/mo or stay read-only. Your
@@ -295,16 +257,13 @@ export function LandingPage() {
       </section>
 
       {/* FAQ */}
-      <section class="border-b border-steel-200 bg-steel-50">
+      <section class="border-steel-200 bg-steel-50 border-b">
         <div class="mx-auto max-w-6xl px-6 py-24">
-          <div class="border-b border-steel-200 pb-8 text-center">
+          <div class="border-steel-200 pb-8 text-center">
             <p class="tac-label text-steel-500">05 / FAQ</p>
-            <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-ink-900 uppercase sm:text-4xl">
+            <h2 class="text-ink-900 mt-3 text-3xl font-extrabold tracking-tight uppercase sm:text-4xl">
               Frequently asked questions
             </h2>
-            <p class="mx-auto mt-4 max-w-xl text-lg text-steel-600">
-              Quick answers to what server admins ask before signing up.
-            </p>
           </div>
 
           <div class="mx-auto mt-8 max-w-3xl">
@@ -322,15 +281,12 @@ export function LandingPage() {
       </section>
 
       {/* Bottom CTA, dark */}
-      <section class="border-b border-ink-800 bg-ink-950 text-white">
+      <section class="border-ink-800 bg-ink-950 border-b text-white">
         <div class="mx-auto max-w-4xl px-6 py-24 text-center">
           <p class="tac-label text-olive-400">06 / DEPLOY</p>
           <h2 class="mx-auto mt-5 max-w-2xl text-4xl font-black tracking-tighter text-white uppercase sm:text-5xl">
             Build your first config.
           </h2>
-          <p class="mx-auto mt-5 max-w-xl text-lg text-steel-300">
-            Build it once. It&apos;s yours to keep.
-          </p>
           <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <A
               href="/register"
@@ -342,14 +298,8 @@ export function LandingPage() {
                 class="h-4 w-4"
               />
             </A>
-            <A
-              href="/login"
-              class="tac-label inline-flex items-center justify-center rounded-none border border-steel-700 px-7 py-4 text-steel-200 hover:border-steel-500 hover:text-white"
-            >
-              Sign in
-            </A>
           </div>
-          <p class="mt-5 font-mono text-xs text-steel-400">
+          <p class="text-steel-400 mt-5 font-mono text-xs">
             14 days free, no credit card required.
           </p>
         </div>
@@ -362,7 +312,7 @@ export function LandingPage() {
             <span class="font-black tracking-tight text-white uppercase">
               MilSim Lab
             </span>
-            <span class="hidden text-steel-700 sm:inline">/</span>
+            <span class="text-steel-700 hidden sm:inline">/</span>
             <span class="font-mono text-xs">
               Not affiliated with Bohemia Interactive.
             </span>
@@ -397,7 +347,7 @@ function FAQItem(props: { index: number; question: string; answer: string }) {
   const [open, setOpen] = createSignal(false)
   const num = () => String(props.index).padStart(2, '0')
   return (
-    <div class="border-t border-steel-200 last:border-b">
+    <div class="border-steel-200 border-t last:border-b">
       <button
         type="button"
         onClick={() => setOpen(!open())}
@@ -405,20 +355,20 @@ function FAQItem(props: { index: number; question: string; answer: string }) {
         aria-expanded={open()}
       >
         <span class="flex items-baseline gap-4">
-          <span class="font-mono text-xs text-steel-400">{num()}</span>
-          <span class="text-base font-semibold text-ink-900 sm:text-lg">
+          <span class="text-steel-400 font-mono text-xs">{num()}</span>
+          <span class="text-ink-900 text-base font-semibold sm:text-lg">
             {props.question}
           </span>
         </span>
         <Icon
           path={chevronDown}
-          class={`h-5 w-5 shrink-0 text-steel-500 transition-transform duration-200 ${
+          class={`text-steel-500 h-5 w-5 shrink-0 transition-transform duration-200 ${
             open() ? 'rotate-180' : ''
           }`}
         />
       </button>
       {open() && (
-        <div class="pb-5 pl-10 text-sm leading-relaxed text-steel-600 sm:text-base">
+        <div class="text-steel-600 pb-5 pl-10 text-sm leading-relaxed sm:text-base">
           {props.answer}
         </div>
       )}
@@ -437,27 +387,27 @@ function FeatureCard(props: FeatureCardProps) {
   return (
     <div class="bg-white p-7">
       <div class="flex items-center justify-between">
-        <span class="flex h-10 w-10 items-center justify-center border border-steel-300 text-ink-800">
+        <span class="border-steel-300 text-ink-800 flex h-10 w-10 items-center justify-center border">
           <Icon
             path={props.icon}
             class="h-5 w-5"
           />
         </span>
-        <span class="font-mono text-xs text-steel-400">{props.index}</span>
+        <span class="text-steel-400 font-mono text-xs">{props.index}</span>
       </div>
-      <h3 class="mt-5 text-lg font-bold tracking-tight text-ink-900">
+      <h3 class="text-ink-900 mt-5 text-lg font-bold tracking-tight">
         {props.title}
       </h3>
-      <p class="mt-2 text-sm leading-relaxed text-steel-600">{props.body}</p>
+      <p class="text-steel-600 mt-2 text-sm leading-relaxed">{props.body}</p>
     </div>
   )
 }
 
 function ConfigStackMockup() {
   return (
-    <div class="border border-ink-800 bg-ink-900 shadow-2xl">
+    <div class="border-ink-800 bg-ink-900 border shadow-2xl">
       {/* Card header */}
-      <div class="flex items-center justify-between border-b border-ink-800 px-6 py-4">
+      <div class="border-ink-800 flex items-center justify-between border-b px-6 py-4">
         <div class="flex items-center gap-3">
           <span class="flex h-9 w-9 items-center justify-center border border-olive-600 text-olive-400">
             <Icon
@@ -469,7 +419,7 @@ function ConfigStackMockup() {
             <div class="text-sm font-bold tracking-tight text-white">
               Op Lightfoot · Everon Nightfall
             </div>
-            <div class="font-mono text-xs text-steel-400">
+            <div class="text-steel-400 font-mono text-xs">
               32 PLAYERS · 4 MODS · EDITED 2H AGO
             </div>
           </div>
@@ -480,7 +430,7 @@ function ConfigStackMockup() {
       </div>
 
       {/* Card body, config rows */}
-      <div class="grid gap-px bg-ink-800 sm:grid-cols-2">
+      <div class="bg-ink-800 grid gap-px sm:grid-cols-2">
         <ConfigRow
           label="Scenario"
           value="conflict_everon"
@@ -509,9 +459,9 @@ function ConfigStackMockup() {
       </div>
 
       {/* Card footer */}
-      <div class="flex items-center justify-between border-t border-ink-800 px-6 py-3">
-        <span class="font-mono text-xs text-steel-300">serverconfig.json</span>
-        <span class="font-mono text-xs text-steel-500">
+      <div class="border-ink-800 flex items-center justify-between border-t px-6 py-3">
+        <span class="text-steel-300 font-mono text-xs">serverconfig.json</span>
+        <span class="text-steel-500 font-mono text-xs">
           SAVED · REFORGER v1.3.4
         </span>
       </div>
@@ -521,10 +471,10 @@ function ConfigStackMockup() {
 
 function ConfigRow(props: { label: string; value: string; badge?: string }) {
   return (
-    <div class="flex items-center justify-between bg-ink-900 px-6 py-3">
+    <div class="bg-ink-900 flex items-center justify-between px-6 py-3">
       <span class="tac-label text-steel-500">{props.label}</span>
       <span class="flex items-center gap-2">
-        <span class="font-mono text-xs text-steel-100">{props.value}</span>
+        <span class="text-steel-100 font-mono text-xs">{props.value}</span>
         {props.badge && (
           <span class="tac-label border border-olive-600 px-1.5 py-0.5 text-olive-400">
             {props.badge}
@@ -612,7 +562,7 @@ function PricingCard(props: {
         class={`tac-label mt-7 inline-flex w-full items-center justify-center rounded-none px-5 py-3.5 ${
           props.highlighted
             ? 'bg-olive-600 text-white hover:bg-olive-500'
-            : 'bg-ink-900 text-white hover:bg-ink-800'
+            : 'bg-ink-900 hover:bg-ink-800 text-white'
         }`}
       >
         {props.ctaLabel}

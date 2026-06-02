@@ -1,7 +1,7 @@
 import { A, useNavigate, useSearchParams } from '@solidjs/router'
-import { createSignal, Match, onMount, Switch } from 'solid-js'
 import { Icon } from 'solid-heroicons'
 import { check, xMark } from 'solid-heroicons/outline'
+import { createSignal, Match, onMount, Switch } from 'solid-js'
 
 import { verifySession } from '../api/services/auth.service'
 import { useAuth } from '../contexts/auth-context'
@@ -42,7 +42,7 @@ export function CheckoutDonePage() {
   })
 
   return (
-    <div class="flex min-h-screen items-center justify-center bg-steel-50 px-6 text-ink-900">
+    <div class="bg-steel-50 text-ink-900 flex min-h-screen items-center justify-center px-6">
       <div class="max-w-md text-center">
         <Switch>
           <Match when={status() === 'success'}>
@@ -52,10 +52,10 @@ export function CheckoutDonePage() {
                 class="h-7 w-7"
               />
             </div>
-            <h1 class="mt-6 text-2xl font-extrabold tracking-tight text-ink-900 uppercase">
+            <h1 class="text-ink-900 mt-6 text-2xl font-extrabold tracking-tight uppercase">
               You're in.
             </h1>
-            <p class="mt-2 text-sm text-steel-600">
+            <p class="text-steel-600 mt-2 text-sm">
               {refreshing()
                 ? 'Activating your plan…'
                 : 'Subscription active. Welcome aboard.'}
@@ -64,34 +64,34 @@ export function CheckoutDonePage() {
               type="button"
               onClick={() => navigate('/home')}
               disabled={refreshing()}
-              class="mt-6 rounded-none bg-ink-900 px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase hover:bg-ink-800 disabled:opacity-50"
+              class="bg-ink-900 hover:bg-ink-800 mt-6 rounded-none px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase disabled:opacity-50"
             >
               Go to your configs
             </button>
           </Match>
           <Match when={status() === 'cancel'}>
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-none border border-steel-300 bg-steel-100 text-steel-500">
+            <div class="border-steel-300 bg-steel-100 text-steel-500 mx-auto flex h-14 w-14 items-center justify-center rounded-none border">
               <Icon
                 path={xMark}
                 class="h-7 w-7"
               />
             </div>
-            <h1 class="mt-6 text-2xl font-extrabold tracking-tight text-ink-900 uppercase">
+            <h1 class="text-ink-900 mt-6 text-2xl font-extrabold tracking-tight uppercase">
               Payment canceled
             </h1>
-            <p class="mt-2 text-sm text-steel-600">
+            <p class="text-steel-600 mt-2 text-sm">
               No charge was made. You can pick a plan whenever you're ready.
             </p>
             <div class="mt-6 flex justify-center gap-3">
               <A
                 href="/"
-                class="rounded-none border border-steel-300 bg-white px-5 py-2.5 text-sm font-bold tracking-tight text-steel-700 uppercase hover:bg-steel-100"
+                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-5 py-2.5 text-sm font-bold tracking-tight uppercase"
               >
                 Back to pricing
               </A>
               <A
                 href="/home"
-                class="rounded-none bg-ink-900 px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase hover:bg-ink-800"
+                class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase"
               >
                 Continue on Free
               </A>

@@ -1,5 +1,4 @@
 import { A } from '@solidjs/router'
-import { createSignal, For, Show } from 'solid-js'
 import { Icon } from 'solid-heroicons'
 import {
   arrowLeft,
@@ -11,6 +10,7 @@ import {
   userGroup,
   xMark,
 } from 'solid-heroicons/outline'
+import { createSignal, For, Show } from 'solid-js'
 
 import {
   looksLikeModId,
@@ -68,7 +68,9 @@ function WorkshopLookupForm(props: {
   const [mode, setMode] = createSignal<Mode>('idle')
   const [loading, setLoading] = createSignal(false)
   const [result, setResult] = createSignal<WorkshopMod | undefined>()
-  const [searchResults, setSearchResults] = createSignal<WorkshopSearchHit[]>([])
+  const [searchResults, setSearchResults] = createSignal<WorkshopSearchHit[]>(
+    [],
+  )
   const [error, setError] = createSignal<string | undefined>()
   // Quota-exhausted is shown as a friendly amber banner rather than a red
   // error. Set when the server returns the 402 "Free plan is limited..."
@@ -217,16 +219,15 @@ function WorkshopLookupForm(props: {
   // Show the Pro badge when the user is typing free text AND can't search.
   // We don't show it on lookup intent (mod IDs work for free users) or when
   // the input is empty.
-  const showProBadgeOnInput = () =>
-    !props.canSearch && intent() === 'search'
+  const showProBadgeOnInput = () => !props.canSearch && intent() === 'search'
 
   return (
-    <div class="rounded-none border border-steel-200 bg-white p-4">
+    <div class="border-steel-200 rounded-none border bg-white p-4">
       <div class="flex items-start gap-2">
         <div class="relative flex-1">
           <Icon
             path={magnifyingGlass}
-            class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-steel-400"
+            class="text-steel-400 pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
           />
           <input
             type="text"
@@ -247,7 +248,7 @@ function WorkshopLookupForm(props: {
                 ? 'Search a mod by name, or paste an ID / workshop URL'
                 : 'Paste a mod ID or workshop URL'
             }
-            class={`w-full rounded-none border border-steel-300 bg-white py-2 pl-9 text-sm text-ink-900 placeholder-steel-400 focus:border-ink-900 focus:outline-none ${
+            class={`border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-none border bg-white py-2 pl-9 text-sm focus:outline-none ${
               showProBadgeOnInput() ? 'pr-14' : 'pr-3'
             }`}
           />
@@ -258,7 +259,7 @@ function WorkshopLookupForm(props: {
             <A
               href="/checkout?tier=pro"
               title="Searching by name is a Pro feature. Click to upgrade."
-              class="tac-label absolute top-1/2 right-2 -translate-y-1/2 inline-flex items-center gap-1 border border-olive-600 bg-white px-2 py-1 text-olive-700 hover:bg-olive-100"
+              class="tac-label absolute top-1/2 right-2 inline-flex -translate-y-1/2 items-center gap-1 border border-olive-600 bg-white px-2 py-1 text-olive-700 hover:bg-olive-100"
             >
               Pro
             </A>
@@ -275,7 +276,7 @@ function WorkshopLookupForm(props: {
               onClick={() => void submit()}
               disabled={submitDisabled()}
               title={submitTitle()}
-              class="rounded-none bg-ink-900 px-4 py-2 text-sm font-medium text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-steel-400"
+              class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 rounded-none px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed"
             >
               {submitLabel()}
             </button>
@@ -284,7 +285,7 @@ function WorkshopLookupForm(props: {
           <A
             href="/checkout?tier=pro"
             title="Searching by name is a Pro feature. Click to upgrade."
-            class="inline-flex items-center gap-1.5 rounded-none bg-steel-400 px-4 py-2 text-sm font-medium text-white hover:bg-steel-500"
+            class="bg-steel-400 hover:bg-steel-500 inline-flex items-center gap-1.5 rounded-none px-4 py-2 text-sm font-medium text-white"
           >
             <Icon
               path={lockClosed}
@@ -296,7 +297,7 @@ function WorkshopLookupForm(props: {
       </div>
 
       <Show when={inputHint()}>
-        <p class="mt-2 text-xs text-steel-500">{inputHint()}</p>
+        <p class="text-steel-500 mt-2 text-xs">{inputHint()}</p>
       </Show>
 
       <Show when={quotaError()}>
@@ -306,7 +307,7 @@ function WorkshopLookupForm(props: {
           </p>
           <A
             href="/checkout?tier=pro"
-            class="shrink-0 rounded-none bg-ink-900 px-3 py-1 text-xs font-medium text-white hover:bg-ink-800"
+            class="bg-ink-900 hover:bg-ink-800 shrink-0 rounded-none px-3 py-1 text-xs font-medium text-white"
           >
             Upgrade
           </A>
@@ -321,7 +322,7 @@ function WorkshopLookupForm(props: {
       </Show>
 
       <Show when={loading()}>
-        <div class="mt-4 h-32 rounded-none border border-steel-200 bg-steel-100" />
+        <div class="border-steel-200 bg-steel-100 mt-4 h-32 rounded-none border" />
       </Show>
 
       {/* Search results list */}
@@ -341,7 +342,7 @@ function WorkshopLookupForm(props: {
                 setInput('')
                 setError(undefined)
               }}
-              class="inline-flex items-center gap-1 rounded-none border border-steel-300 bg-white px-2.5 py-1 text-xs font-medium text-steel-700 hover:bg-steel-100"
+              class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex items-center gap-1 rounded-none border bg-white px-2.5 py-1 text-xs font-medium"
             >
               <Icon
                 path={xMark}
@@ -350,7 +351,7 @@ function WorkshopLookupForm(props: {
               Clear
             </button>
           </div>
-          <ul class="divide-y divide-steel-200 overflow-hidden rounded-none border border-steel-200">
+          <ul class="divide-steel-200 border-steel-200 divide-y overflow-hidden rounded-none border">
             <For each={searchResults()}>
               {(hit) => {
                 const already = () => props.isModInConfig(hit.id)
@@ -365,14 +366,14 @@ function WorkshopLookupForm(props: {
                       disabled={loading() || already()}
                       class={`flex w-full items-start gap-3 px-3 py-2 text-left transition-colors ${
                         already()
-                          ? 'cursor-not-allowed bg-steel-50 opacity-70'
+                          ? 'bg-steel-50 cursor-not-allowed opacity-70'
                           : 'hover:bg-steel-50 disabled:cursor-not-allowed'
                       }`}
                     >
                       <Show
                         when={hit.thumbnailUrl}
                         fallback={
-                          <div class="flex h-10 w-16 shrink-0 items-center justify-center rounded-none bg-ink-900 text-olive-300">
+                          <div class="bg-ink-900 flex h-10 w-16 shrink-0 items-center justify-center rounded-none text-olive-300">
                             <Icon
                               path={cpuChip}
                               class="h-4 w-4"
@@ -389,7 +390,7 @@ function WorkshopLookupForm(props: {
                       <div class="min-w-0 flex-1">
                         <div class="flex items-baseline justify-between gap-2">
                           <span class="flex min-w-0 items-center gap-2">
-                            <span class="truncate text-sm font-medium text-ink-900">
+                            <span class="text-ink-900 truncate text-sm font-medium">
                               {hit.name}
                             </span>
                             <Show when={already()}>
@@ -402,11 +403,11 @@ function WorkshopLookupForm(props: {
                               </span>
                             </Show>
                           </span>
-                          <span class="shrink-0 font-mono text-[11px] text-steel-500">
+                          <span class="text-steel-500 shrink-0 font-mono text-[11px]">
                             v{hit.latestVersion || '?'}
                           </span>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2 text-[11px] text-steel-500">
+                        <div class="text-steel-500 flex flex-wrap items-center gap-2 text-[11px]">
                           <Show when={hit.authorName}>
                             <span>by {hit.authorName}</span>
                           </Show>
@@ -416,16 +417,17 @@ function WorkshopLookupForm(props: {
                           >
                             <Icon
                               path={userGroup}
-                              class="h-3 w-3 text-steel-400"
+                              class="text-steel-400 h-3 w-3"
                             />
-                            {(hit.downloadCount ?? 0).toLocaleString()} downloads
+                            {(hit.downloadCount ?? 0).toLocaleString()}{' '}
+                            downloads
                           </span>
                           <Show when={hit.rating > 0}>
                             <span>★ {(hit.rating * 100).toFixed(0)}%</span>
                           </Show>
                         </div>
                         <Show when={hit.summary}>
-                          <p class="mt-0.5 line-clamp-1 text-xs text-steel-600">
+                          <p class="text-steel-600 mt-0.5 line-clamp-1 text-xs">
                             {hit.summary}
                           </p>
                         </Show>
@@ -442,10 +444,13 @@ function WorkshopLookupForm(props: {
       {/* Empty search */}
       <Show
         when={
-          mode() === 'search' && !loading() && searchResults().length === 0 && !error()
+          mode() === 'search' &&
+          !loading() &&
+          searchResults().length === 0 &&
+          !error()
         }
       >
-        <p class="mt-4 rounded-none border border-dashed border-steel-200 bg-steel-50 px-4 py-6 text-center text-sm text-steel-500">
+        <p class="border-steel-200 bg-steel-50 text-steel-500 mt-4 rounded-none border border-dashed px-4 py-6 text-center text-sm">
           No mods found. Try a different name, or paste the mod's 16-character
           workshop ID directly.
         </p>
@@ -462,12 +467,12 @@ function WorkshopLookupForm(props: {
             // still BELOW the outer page header (z-20) and any popovers
             // (z-30). The expanded scenarios list below would otherwise get
             // covered by the bar.
-            <div class="relative z-[15] mt-4 overflow-hidden rounded-none border border-steel-200 bg-white">
+            <div class="border-steel-200 relative z-[15] mt-4 overflow-hidden rounded-none border bg-white">
               <Show when={searchResults().length > 0}>
                 <button
                   type="button"
                   onClick={backToResults}
-                  class="flex w-full items-center gap-1.5 border-b border-steel-200 bg-steel-50 px-4 py-2 text-xs font-medium text-steel-700 hover:bg-steel-100"
+                  class="border-steel-200 bg-steel-50 text-steel-700 hover:bg-steel-100 flex w-full items-center gap-1.5 border-b px-4 py-2 text-xs font-medium"
                 >
                   <Icon
                     path={arrowLeft}
@@ -480,7 +485,7 @@ function WorkshopLookupForm(props: {
                 <Show
                   when={mod.thumbnailUrl}
                   fallback={
-                    <div class="flex h-20 w-32 shrink-0 items-center justify-center rounded-none bg-ink-900 text-olive-300">
+                    <div class="bg-ink-900 flex h-20 w-32 shrink-0 items-center justify-center rounded-none text-olive-300">
                       <Icon
                         path={cpuChip}
                         class="h-8 w-8"
@@ -497,15 +502,15 @@ function WorkshopLookupForm(props: {
                 <div class="min-w-0 flex-1">
                   <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
-                      <h3 class="truncate text-sm font-bold tracking-tight text-ink-900">
+                      <h3 class="text-ink-900 truncate text-sm font-bold tracking-tight">
                         {mod.name}
                       </h3>
-                      <p class="mt-0.5 truncate text-xs text-steel-500">
+                      <p class="text-steel-500 mt-0.5 truncate text-xs">
                         by {mod.author.name || 'unknown'} ·{' '}
                         <span class="font-mono">{mod.id}</span>
                       </p>
                     </div>
-                    <span class="tac-label inline-flex shrink-0 items-center gap-1 border border-steel-300 px-2 py-0.5 text-steel-600">
+                    <span class="tac-label border-steel-300 text-steel-600 inline-flex shrink-0 items-center gap-1 border px-2 py-0.5">
                       <Icon
                         path={cpuChip}
                         class="h-3 w-3"
@@ -513,14 +518,14 @@ function WorkshopLookupForm(props: {
                       {mod.latestVersion || 'unknown'}
                     </span>
                   </div>
-                  <p class="mt-2 line-clamp-2 text-xs text-steel-600">
+                  <p class="text-steel-600 mt-2 line-clamp-2 text-xs">
                     {mod.summary || mod.description.slice(0, 160)}
                   </p>
-                  <div class="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-steel-500">
+                  <div class="text-steel-500 mt-2 flex flex-wrap items-center gap-3 text-[11px]">
                     <span class="inline-flex items-center gap-1">
                       <Icon
                         path={userGroup}
-                        class="h-3 w-3 text-steel-400"
+                        class="text-steel-400 h-3 w-3"
                       />
                       {(mod.downloadCount ?? 0).toLocaleString()} downloads
                     </span>
@@ -543,7 +548,7 @@ function WorkshopLookupForm(props: {
                 </div>
               </div>
 
-              <div class="flex items-center justify-between gap-2 border-t border-steel-200 bg-steel-50 px-4 py-2">
+              <div class="border-steel-200 bg-steel-50 flex items-center justify-between gap-2 border-t px-4 py-2">
                 <Show
                   when={mod.scenarios.length > 0}
                   fallback={<span />}
@@ -551,7 +556,7 @@ function WorkshopLookupForm(props: {
                   <button
                     type="button"
                     onClick={() => setScenariosOpen((v) => !v)}
-                    class="text-xs font-medium text-steel-700 hover:text-ink-900 hover:underline"
+                    class="text-steel-700 hover:text-ink-900 text-xs font-medium hover:underline"
                   >
                     {scenariosOpen() ? 'Hide' : 'Show'} {mod.scenarios.length}{' '}
                     scenario{mod.scenarios.length === 1 ? '' : 's'}
@@ -563,8 +568,8 @@ function WorkshopLookupForm(props: {
                   disabled={already()}
                   class={`inline-flex items-center gap-1.5 rounded-none px-3 py-1.5 text-xs font-medium transition-colors ${
                     already()
-                      ? 'cursor-not-allowed bg-steel-200 text-steel-500'
-                      : 'bg-ink-900 text-white hover:bg-ink-800'
+                      ? 'bg-steel-200 text-steel-500 cursor-not-allowed'
+                      : 'bg-ink-900 hover:bg-ink-800 text-white'
                   }`}
                 >
                   <Icon
@@ -576,22 +581,22 @@ function WorkshopLookupForm(props: {
               </div>
 
               <Show when={scenariosOpen() && mod.scenarios.length > 0}>
-                <div class="divide-y divide-steel-200 border-t border-steel-200">
+                <div class="divide-steel-200 border-steel-200 divide-y border-t">
                   <For each={mod.scenarios}>
                     {(scenario) => (
                       <div class="flex items-center justify-between gap-3 px-4 py-2.5">
                         <div class="min-w-0">
-                          <div class="truncate text-sm font-medium text-ink-900">
+                          <div class="text-ink-900 truncate text-sm font-medium">
                             {scenario.name}
                           </div>
-                          <div class="truncate font-mono text-[11px] text-steel-500">
+                          <div class="text-steel-500 truncate font-mono text-[11px]">
                             {scenario.gameId}
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => props.onUseScenario(scenario, mod)}
-                          class="shrink-0 rounded-none border border-steel-300 bg-white px-3 py-1.5 text-xs font-medium text-steel-700 hover:bg-steel-100"
+                          class="border-steel-300 text-steel-700 hover:bg-steel-100 shrink-0 rounded-none border bg-white px-3 py-1.5 text-xs font-medium"
                         >
                           Use this scenario
                         </button>
@@ -610,8 +615,8 @@ function WorkshopLookupForm(props: {
 
 function UpgradeOverlay() {
   return (
-    <div class="rounded-none border border-dashed border-steel-300 bg-steel-50 p-8 text-center">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-none bg-ink-900 text-olive-300">
+    <div class="border-steel-300 bg-steel-50 rounded-none border border-dashed p-8 text-center">
+      <div class="bg-ink-900 mx-auto flex h-12 w-12 items-center justify-center rounded-none text-olive-300">
         <Icon
           path={lockClosed}
           class="h-6 w-6"
@@ -620,16 +625,16 @@ function UpgradeOverlay() {
       <p class="tac-label mt-4 inline-flex items-center gap-1.5 border border-olive-600 px-2.5 py-1 text-olive-700">
         Pro feature
       </p>
-      <h3 class="mt-3 text-lg font-bold tracking-tight text-ink-900">
+      <h3 class="text-ink-900 mt-3 text-lg font-bold tracking-tight">
         Search by name or paste an ID, we'll find the rest.
       </h3>
-      <p class="mx-auto mt-2 max-w-md text-sm text-steel-600">
+      <p class="text-steel-600 mx-auto mt-2 max-w-md text-sm">
         Auto-fill name, version, and scenarios from the workshop. No more
         copy-pasting from 20 browser tabs.
       </p>
       <A
         href="/checkout?tier=pro"
-        class="mt-6 inline-flex items-center gap-2 rounded-none bg-ink-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-ink-800"
+        class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-medium text-white"
       >
         Upgrade to Pro
       </A>

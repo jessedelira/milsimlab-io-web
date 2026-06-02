@@ -114,9 +114,7 @@ export async function inviteMember(
   collectionId: string,
   username: string,
 ): Promise<void> {
-  await apiClient.post(`/collections/${collectionId}/members`, {
-    username,
-  })
+  await apiClient.post(`/collections/${collectionId}/members`, { username })
 }
 
 export async function removeMember(
