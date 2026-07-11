@@ -1574,22 +1574,27 @@ function JsonPane(props: {
   focusedPath: Accessor<string | undefined>
   hiddenPasswordPaths: Accessor<Set<string>>
 }) {
+  // The real serverconfig.json, exactly as stored. This is what the Copy
+  // button writes to the clipboard — masking is a display-only guard, the
+  // pasted file must always be runnable.
+  const realJson = createMemo(() => JSON.stringify(props.data, null, 2))
+
   // Deep-clone via JSON before mutating so we never leak "****" back into
   // the editor store, the form state and the eventual save payload must
   // keep the real password values. JSON-clone (not structuredClone) is
   // intentional: structuredClone can't handle Solid's reactive proxies and
   // throws "could not be cloned"; JSON.stringify goes through the proxies'
   // getters and produces a plain object.
-  const json = createMemo(() => {
+  const displayJson = createMemo(() => {
     const hidden = props.hiddenPasswordPaths()
-    const clone = JSON.parse(JSON.stringify(props.data)) as ServerConfigData
+    const clone = JSON.parse(realJson()) as ServerConfigData
     if (hidden.has('game.password') && clone.game) clone.game.password = '****'
     if (hidden.has('game.passwordAdmin') && clone.game)
       clone.game.passwordAdmin = '****'
     if (hidden.has('rcon.password') && clone.rcon) clone.rcon.password = '****'
     return JSON.stringify(clone, null, 2)
   })
-  const lines = createMemo(() => json().split('\n'))
+  const lines = createMemo(() => displayJson().split('\n'))
   const pathLineMap = createMemo(() => buildJsonPathMap(lines()))
   const highlighted = createMemo(() => highlightJsonLines(lines()))
   const [copied, setCopied] = createSignal(false)
@@ -1597,7 +1602,7 @@ function JsonPane(props: {
 
   async function handleCopy() {
     try {
-      await navigator.clipboard.writeText(json())
+      await navigator.clipboard.writeText(realJson())
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch (err) {
