@@ -33,6 +33,7 @@ import {
   listConfigs,
 } from '../api/services/configs.service'
 import { VerifyEmailBanner } from '../components/banner/verify-email-banner'
+import { CopyFromServerModal } from '../components/copy-from-server/copy-from-server'
 import { ImportConfigsModal } from '../components/import-configs/import-configs'
 import { useAuth } from '../contexts/auth-context'
 import type { ConfigStatus, SavedConfigSummary } from '../data/configs'
@@ -55,6 +56,7 @@ export function Home() {
   const [configsResource, { refetch }] = createResource(listConfigs)
   const configs = () => configsResource() ?? []
   const [showImport, setShowImport] = createSignal(false)
+  const [showCopyFromServer, setShowCopyFromServer] = createSignal(false)
 
   // Load pending collection invitations in parallel with configs. We never
   // block the page on this, if it errors or is still loading, we just hide
@@ -209,6 +211,23 @@ export function Home() {
               Import configs
             </button>
             <button
+              class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex items-center justify-center gap-2 border bg-white px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+              type="button"
+              disabled={!canCreate()}
+              title={
+                canCreate()
+                  ? "Copy a live server's mods and scenario into a new config"
+                  : createButtonTitle()
+              }
+              onClick={() => setShowCopyFromServer(true)}
+            >
+              <Icon
+                path={serverStack}
+                class="h-4 w-4"
+              />
+              Copy from existing server
+            </button>
+            <button
               class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed"
               type="button"
               disabled={!canCreate()}
@@ -293,6 +312,10 @@ export function Home() {
           onClose={() => setShowImport(false)}
           onImported={() => void refetch()}
         />
+      </Show>
+
+      <Show when={showCopyFromServer()}>
+        <CopyFromServerModal onClose={() => setShowCopyFromServer(false)} />
       </Show>
     </div>
   )
