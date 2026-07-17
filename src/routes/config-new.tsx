@@ -1,7 +1,8 @@
-import { useNavigate } from '@solidjs/router'
+import { useLocation, useNavigate } from '@solidjs/router'
 import { createSignal, Show } from 'solid-js'
 
 import { createConfig } from '../api/services/configs.service'
+import type { LiveServerInfo } from '../api/services/servers.service'
 import {
   NEW_CONFIG_TEMPLATE,
   type SavedConfigDetail,
@@ -11,20 +12,43 @@ import { ConfigEditor, type MetaState } from './config-detail'
 
 export function ConfigNew() {
   const navigate = useNavigate()
+  const location = useLocation<{ copyFromServer?: LiveServerInfo }>()
   const [saveError, setSaveError] = createSignal<string | undefined>()
+
+  // Set when the user arrived via "Copy from existing server" on the
+  // dashboard: the live server's mods/scenario/name get baked into the
+  // template before the editor mounts.
+  const copied = location.state?.copyFromServer
+
+  const config: ServerConfigData = structuredClone(NEW_CONFIG_TEMPLATE)
+  if (copied) {
+    config.game.name = copied.name
+    if (copied.maxPlayers > 0) config.game.maxPlayers = copied.maxPlayers
+    config.game.mods = copied.mods.map((m) =>
+      m.version
+        ? { modId: m.modId, name: m.name, version: m.version }
+        : { modId: m.modId, name: m.name },
+    )
+    // When the scenario couldn't be resolved to an ID, blank it out so the
+    // editor's required-field validation makes the user pick one, instead of
+    // silently keeping the template's Conflict - Everon scenario.
+    config.game.scenarioId = copied.scenarioId ?? ''
+  }
 
   const initial: SavedConfigDetail = {
     id: 'new',
-    name: '',
-    description: '',
-    scenario: 'Conflict',
-    scenarioPath: 'Missions/23_Campaign.conf',
-    maxPlayers: NEW_CONFIG_TEMPLATE.game.maxPlayers,
-    modCount: 0,
-    crossPlatform: NEW_CONFIG_TEMPLATE.game.crossPlatform,
+    name: copied?.name ?? '',
+    description: copied
+      ? `Copied from live server ${copied.ip}:${copied.port}.`
+      : '',
+    scenario: copied?.scenarioName ?? 'Conflict',
+    scenarioPath: config.game.scenarioId.replace(/^\{[0-9A-F]+\}/i, ''),
+    maxPlayers: config.game.maxPlayers,
+    modCount: config.game.mods.length,
+    crossPlatform: config.game.crossPlatform,
     lastEdited: 'Just now',
     status: 'draft',
-    config: NEW_CONFIG_TEMPLATE,
+    config,
     campaignGuide: '',
     knownScenarios: [],
     collectionId: null,
