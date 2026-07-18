@@ -13,6 +13,7 @@ import {
   globeAlt,
   informationCircle,
   lockClosed,
+  magnifyingGlass,
   plus,
   puzzlePiece,
   serverStack,
@@ -1306,6 +1307,23 @@ function ModsSection(props: {
   const isModInConfig = (modId: string) =>
     mods().some((m) => m.modId.toUpperCase() === modId.toUpperCase())
 
+  // Filter for large mod lists (100+ mods on copied servers is common).
+  // Returns the store's own row proxies (not wrappers) so <For> keeps DOM
+  // rows keyed by the same references and inputs don't lose focus mid-edit.
+  const [modFilter, setModFilter] = createSignal('')
+  const visibleMods = () => {
+    const q = modFilter().trim().toLowerCase()
+    if (!q) return mods()
+    return mods().filter(
+      (m) =>
+        m.name.toLowerCase().includes(q) || m.modId.toLowerCase().includes(q),
+    )
+  }
+  // Edits/removes must target the mod's index in the FULL list, which
+  // differs from its row position while a filter is active.
+  const originalIndex = (mod: ServerConfigData['game']['mods'][number]) =>
+    mods().indexOf(mod)
+
   function addMod(mod: { id: string; name: string; latestVersion: string }) {
     if (isModInConfig(mod.id)) return
     // Intentionally omit `version` so Reforger auto-pins to latest.
@@ -1345,6 +1363,9 @@ function ModsSection(props: {
   }
 
   function addEmpty() {
+    // A fresh row is blank, so it would never survive an active filter —
+    // clear it so the user can see what they just added.
+    setModFilter('')
     props.setConfig('game', 'mods', [...mods(), { modId: '', name: '' }])
     props.onDirty()
   }
@@ -1394,78 +1415,130 @@ function ModsSection(props: {
           </p>
         }
       >
-        <div class="border-steel-200 overflow-hidden rounded-none border">
-          <table class="w-full text-sm">
-            <thead class="tac-label bg-steel-50 text-steel-500">
-              <tr>
-                <th class="px-4 py-2 text-left font-normal">Name</th>
-                <th class="px-4 py-2 text-left font-normal">ID</th>
-                <th class="px-4 py-2 text-left font-normal">Version</th>
-                <th class="px-4 py-2"></th>
-              </tr>
-            </thead>
-            <tbody class="divide-steel-200 divide-y">
-              <For each={mods()}>
-                {(mod, i) => (
-                  <tr class="hover:bg-steel-50">
-                    <td class="px-3 py-2">
-                      <input
-                        type="text"
-                        value={mod.name}
-                        placeholder="Mod name"
-                        onInput={(e) =>
-                          updateMod(i(), 'name', e.currentTarget.value)
-                        }
-                        class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-none border bg-white px-2 py-1.5 text-sm focus:outline-none"
-                      />
-                    </td>
-                    <td class="px-3 py-2">
-                      <input
-                        type="text"
-                        value={mod.modId}
-                        placeholder="16-char hex"
-                        onInput={(e) =>
-                          updateMod(
-                            i(),
-                            'modId',
-                            e.currentTarget.value.toUpperCase(),
-                          )
-                        }
-                        class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-none border bg-white px-2 py-1.5 font-mono text-xs uppercase focus:outline-none"
-                      />
-                    </td>
-                    <td class="px-3 py-2">
-                      <input
-                        type="text"
-                        value={mod.version ?? ''}
-                        placeholder="latest"
-                        title="Leave blank to auto-pin to latest"
-                        onInput={(e) =>
-                          updateMod(i(), 'version', e.currentTarget.value)
-                        }
-                        class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-none border bg-white px-2 py-1.5 font-mono text-xs focus:outline-none"
-                      />
-                    </td>
-                    <td class="px-3 py-2 text-right">
-                      <button
-                        type="button"
-                        onClick={() => removeMod(i())}
-                        title="Remove mod"
-                        aria-label="Remove mod"
-                        class="text-steel-400 inline-flex h-7 w-7 items-center justify-center rounded-none hover:bg-red-50 hover:text-red-700"
-                      >
-                        <Icon
-                          path={xMark}
-                          class="h-4 w-4"
+        <Show when={mods().length > 5}>
+          <div class="relative">
+            <Icon
+              path={magnifyingGlass}
+              class="text-steel-400 pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+            />
+            <input
+              type="text"
+              value={modFilter()}
+              placeholder={`Filter ${mods().length} mods by name or ID…`}
+              onInput={(e) => setModFilter(e.currentTarget.value)}
+              class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-none border bg-white py-2 pr-9 pl-9 text-sm focus:outline-none"
+            />
+            <Show when={modFilter() !== ''}>
+              <button
+                type="button"
+                onClick={() => setModFilter('')}
+                title="Clear filter"
+                aria-label="Clear filter"
+                class="text-steel-400 hover:text-steel-700 absolute top-1/2 right-2 -translate-y-1/2 rounded-none p-1"
+              >
+                <Icon
+                  path={xMark}
+                  class="h-4 w-4"
+                />
+              </button>
+            </Show>
+          </div>
+        </Show>
+
+        <Show
+          when={visibleMods().length > 0}
+          fallback={
+            <p class="text-steel-500 text-sm">
+              No mods match "{modFilter().trim()}".
+            </p>
+          }
+        >
+          <div class="border-steel-200 overflow-hidden rounded-none border">
+            <table class="w-full text-sm">
+              <thead class="tac-label bg-steel-50 text-steel-500">
+                <tr>
+                  <th class="px-4 py-2 text-left font-normal">Name</th>
+                  <th class="px-4 py-2 text-left font-normal">ID</th>
+                  <th class="px-4 py-2 text-left font-normal">Version</th>
+                  <th class="px-4 py-2"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-steel-200 divide-y">
+                <For each={visibleMods()}>
+                  {(mod) => (
+                    <tr class="hover:bg-steel-50">
+                      <td class="px-3 py-2">
+                        <input
+                          type="text"
+                          value={mod.name}
+                          placeholder="Mod name"
+                          onInput={(e) =>
+                            updateMod(
+                              originalIndex(mod),
+                              'name',
+                              e.currentTarget.value,
+                            )
+                          }
+                          class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-none border bg-white px-2 py-1.5 text-sm focus:outline-none"
                         />
-                      </button>
-                    </td>
-                  </tr>
-                )}
-              </For>
-            </tbody>
-          </table>
-        </div>
+                      </td>
+                      <td class="px-3 py-2">
+                        <input
+                          type="text"
+                          value={mod.modId}
+                          placeholder="16-char hex"
+                          onInput={(e) =>
+                            updateMod(
+                              originalIndex(mod),
+                              'modId',
+                              e.currentTarget.value.toUpperCase(),
+                            )
+                          }
+                          class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-none border bg-white px-2 py-1.5 font-mono text-xs uppercase focus:outline-none"
+                        />
+                      </td>
+                      <td class="px-3 py-2">
+                        <input
+                          type="text"
+                          value={mod.version ?? ''}
+                          placeholder="latest"
+                          title="Leave blank to auto-pin to latest"
+                          onInput={(e) =>
+                            updateMod(
+                              originalIndex(mod),
+                              'version',
+                              e.currentTarget.value,
+                            )
+                          }
+                          class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-none border bg-white px-2 py-1.5 font-mono text-xs focus:outline-none"
+                        />
+                      </td>
+                      <td class="px-3 py-2 text-right">
+                        <button
+                          type="button"
+                          onClick={() => removeMod(originalIndex(mod))}
+                          title="Remove mod"
+                          aria-label="Remove mod"
+                          class="text-steel-400 inline-flex h-7 w-7 items-center justify-center rounded-none hover:bg-red-50 hover:text-red-700"
+                        >
+                          <Icon
+                            path={xMark}
+                            class="h-4 w-4"
+                          />
+                        </button>
+                      </td>
+                    </tr>
+                  )}
+                </For>
+              </tbody>
+            </table>
+          </div>
+          <Show when={modFilter().trim() !== ''}>
+            <p class="text-steel-500 text-xs">
+              Showing {visibleMods().length} of {mods().length} mods.
+            </p>
+          </Show>
+        </Show>
       </Show>
 
       <button
