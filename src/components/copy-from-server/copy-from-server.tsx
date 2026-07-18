@@ -389,7 +389,9 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
                     </ul>
                   </Show>
 
-                  <Show when={server().dependencyMods.length > 0}>
+                  {/* Optional chaining: tolerate an older API that doesn't
+                      send the dependency fields yet (deploy skew). */}
+                  <Show when={(server().dependencyMods?.length ?? 0) > 0}>
                     <details class="border-steel-200 bg-steel-50 mt-3 rounded-none border px-3 py-2">
                       <summary class="text-steel-600 cursor-pointer text-xs">
                         {server().dependencyMods.length} dependenc
@@ -416,7 +418,7 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
                     </details>
                   </Show>
 
-                  <Show when={!server().dependenciesResolved}>
+                  <Show when={server().dependenciesResolved === false}>
                     <p class="mt-2 text-xs text-amber-700">
                       Couldn't verify every mod's dependencies, so some listed
                       mods may be ones Reforger would download automatically
