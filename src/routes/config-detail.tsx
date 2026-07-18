@@ -1510,9 +1510,11 @@ function ModsSection(props: {
             </p>
           }
         >
-          <div class="border-steel-200 overflow-hidden rounded-none border">
+          {/* Capped height with internal scroll — 130-mod configs made the
+              section (and the page) enormous. Header stays pinned. */}
+          <div class="border-steel-200 max-h-96 overflow-y-auto rounded-none border">
             <table class="w-full text-sm">
-              <thead class="tac-label bg-steel-50 text-steel-500">
+              <thead class="tac-label bg-steel-50 text-steel-500 sticky top-0 z-10">
                 <tr>
                   <th class="w-8 px-2 py-2"></th>
                   <th class="px-4 py-2 text-left font-normal">Name</th>
