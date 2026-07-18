@@ -1,4 +1,4 @@
-import { A, useNavigate, useParams } from '@solidjs/router'
+import { A, useBeforeLeave, useNavigate, useParams } from '@solidjs/router'
 import { Icon } from 'solid-heroicons'
 import {
   adjustmentsHorizontal,
@@ -312,6 +312,33 @@ export function ConfigEditor(props: {
   )
   const [dirty, setDirty] = createSignal(false)
   const [saving, setSaving] = createSignal(false)
+
+  // Losing edits silently is worse than an extra prompt: warn on tab
+  // close/refresh while dirty…
+  createEffect(() => {
+    if (!dirty()) return
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      // Chrome requires returnValue to be set for the prompt to appear.
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    onCleanup(() => window.removeEventListener('beforeunload', warn))
+  })
+
+  // …and confirm in-app navigation away (back button, breadcrumb, guide
+  // tab) while dirty. retry(true) re-runs the navigation once, skipping
+  // this guard.
+  useBeforeLeave((e) => {
+    // saving() covers create mode, where onSave navigates to the new
+    // config's page before setDirty(false) has run.
+    if (dirty() && !saving() && !e.defaultPrevented) {
+      e.preventDefault()
+      if (window.confirm('You have unsaved changes. Leave without saving?')) {
+        e.retry(true)
+      }
+    }
+  })
   const [saveError, setSaveError] = createSignal<string | undefined>()
   const [activeSection, setActiveSection] = createSignal<Section>('general')
   const [focusedPath, setFocusedPath] = createSignal<string | undefined>()
@@ -381,6 +408,9 @@ export function ConfigEditor(props: {
   }
 
   function discard() {
+    // Discarding is an explicit choice — don't let the unsaved-changes
+    // guard prompt again if onDiscard navigates away.
+    setDirty(false)
     if (props.onDiscard) {
       props.onDiscard()
       return
@@ -526,8 +556,12 @@ export function ConfigEditor(props: {
               >
                 <span
                   title="You have unsaved changes"
-                  class="tac-label border-steel-300 text-steel-600 hidden items-center border px-2.5 py-1 sm:inline-flex"
+                  class="tac-label inline-flex items-center gap-1.5 border border-amber-400 bg-amber-50 px-2.5 py-1 text-amber-800"
                 >
+                  <span class="relative flex h-2 w-2">
+                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
+                    <span class="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
+                  </span>
                   Unsaved
                 </span>
               </Show>
@@ -1365,7 +1399,56 @@ function ModsSection(props: {
   const [dropRow, setDropRow] = createSignal<number | null>(null)
   const canReorder = () => modFilter().trim() === ''
 
+  // Browsers don't reliably auto-scroll an inner overflow container during
+  // an HTML5 drag (only the window), so long lists were impossible to
+  // reorder across the fold. While a drag is live, a rAF loop scrolls the
+  // table container whenever the pointer hovers near its top/bottom edge,
+  // with speed ramping up the closer it gets (plain vars, not signals — this
+  // runs per frame and must not touch the reactive graph).
+  let modScrollEl: HTMLDivElement | undefined
+  let dragPointerY = 0
+  let autoScrollRaf: number | null = null
+  const AUTOSCROLL_ZONE_PX = 56
+  const AUTOSCROLL_MAX_STEP_PX = 14
+
+  function autoScrollStep() {
+    const el = modScrollEl
+    if (el) {
+      const rect = el.getBoundingClientRect()
+      const step = (edgeDistance: number) =>
+        Math.round(
+          ((AUTOSCROLL_ZONE_PX - Math.max(edgeDistance, 0)) /
+            AUTOSCROLL_ZONE_PX) *
+            AUTOSCROLL_MAX_STEP_PX,
+        )
+      const fromTop = dragPointerY - rect.top
+      const fromBottom = rect.bottom - dragPointerY
+      if (fromTop < AUTOSCROLL_ZONE_PX) {
+        el.scrollTop -= step(fromTop)
+      } else if (fromBottom < AUTOSCROLL_ZONE_PX) {
+        el.scrollTop += step(fromBottom)
+      }
+    }
+    autoScrollRaf = requestAnimationFrame(autoScrollStep)
+  }
+
+  function startAutoScroll() {
+    if (autoScrollRaf === null) {
+      autoScrollRaf = requestAnimationFrame(autoScrollStep)
+    }
+  }
+
+  function stopAutoScroll() {
+    if (autoScrollRaf !== null) {
+      cancelAnimationFrame(autoScrollRaf)
+      autoScrollRaf = null
+    }
+  }
+
+  onCleanup(stopAutoScroll)
+
   function endDrag() {
+    stopAutoScroll()
     setArmedRow(null)
     setDragRow(null)
     setDropRow(null)
@@ -1511,8 +1594,16 @@ function ModsSection(props: {
           }
         >
           {/* Capped height with internal scroll — 130-mod configs made the
-              section (and the page) enormous. Header stays pinned. */}
-          <div class="border-steel-200 max-h-96 overflow-y-auto rounded-none border">
+              section (and the page) enormous. Header stays pinned. The
+              dragover listener feeds the pointer position to the drag
+              auto-scroll loop (it bubbles up from the rows). */}
+          <div
+            ref={modScrollEl}
+            onDragOver={(e) => {
+              dragPointerY = e.clientY
+            }}
+            class="border-steel-200 max-h-96 overflow-y-auto rounded-none border"
+          >
             <table class="w-full text-sm">
               <thead class="tac-label bg-steel-50 text-steel-500 sticky top-0 z-10">
                 <tr>
@@ -1544,6 +1635,8 @@ function ModsSection(props: {
                       }}
                       onDragStart={(e) => {
                         setDragRow(originalIndex(mod))
+                        dragPointerY = e.clientY
+                        startAutoScroll()
                         if (e.dataTransfer)
                           e.dataTransfer.effectAllowed = 'move'
                       }}
