@@ -1365,7 +1365,56 @@ function ModsSection(props: {
   const [dropRow, setDropRow] = createSignal<number | null>(null)
   const canReorder = () => modFilter().trim() === ''
 
+  // Browsers don't reliably auto-scroll an inner overflow container during
+  // an HTML5 drag (only the window), so long lists were impossible to
+  // reorder across the fold. While a drag is live, a rAF loop scrolls the
+  // table container whenever the pointer hovers near its top/bottom edge,
+  // with speed ramping up the closer it gets (plain vars, not signals — this
+  // runs per frame and must not touch the reactive graph).
+  let modScrollEl: HTMLDivElement | undefined
+  let dragPointerY = 0
+  let autoScrollRaf: number | null = null
+  const AUTOSCROLL_ZONE_PX = 56
+  const AUTOSCROLL_MAX_STEP_PX = 14
+
+  function autoScrollStep() {
+    const el = modScrollEl
+    if (el) {
+      const rect = el.getBoundingClientRect()
+      const step = (edgeDistance: number) =>
+        Math.round(
+          ((AUTOSCROLL_ZONE_PX - Math.max(edgeDistance, 0)) /
+            AUTOSCROLL_ZONE_PX) *
+            AUTOSCROLL_MAX_STEP_PX,
+        )
+      const fromTop = dragPointerY - rect.top
+      const fromBottom = rect.bottom - dragPointerY
+      if (fromTop < AUTOSCROLL_ZONE_PX) {
+        el.scrollTop -= step(fromTop)
+      } else if (fromBottom < AUTOSCROLL_ZONE_PX) {
+        el.scrollTop += step(fromBottom)
+      }
+    }
+    autoScrollRaf = requestAnimationFrame(autoScrollStep)
+  }
+
+  function startAutoScroll() {
+    if (autoScrollRaf === null) {
+      autoScrollRaf = requestAnimationFrame(autoScrollStep)
+    }
+  }
+
+  function stopAutoScroll() {
+    if (autoScrollRaf !== null) {
+      cancelAnimationFrame(autoScrollRaf)
+      autoScrollRaf = null
+    }
+  }
+
+  onCleanup(stopAutoScroll)
+
   function endDrag() {
+    stopAutoScroll()
     setArmedRow(null)
     setDragRow(null)
     setDropRow(null)
@@ -1511,8 +1560,16 @@ function ModsSection(props: {
           }
         >
           {/* Capped height with internal scroll — 130-mod configs made the
-              section (and the page) enormous. Header stays pinned. */}
-          <div class="border-steel-200 max-h-96 overflow-y-auto rounded-none border">
+              section (and the page) enormous. Header stays pinned. The
+              dragover listener feeds the pointer position to the drag
+              auto-scroll loop (it bubbles up from the rows). */}
+          <div
+            ref={modScrollEl}
+            onDragOver={(e) => {
+              dragPointerY = e.clientY
+            }}
+            class="border-steel-200 max-h-96 overflow-y-auto rounded-none border"
+          >
             <table class="w-full text-sm">
               <thead class="tac-label bg-steel-50 text-steel-500 sticky top-0 z-10">
                 <tr>
@@ -1544,6 +1601,8 @@ function ModsSection(props: {
                       }}
                       onDragStart={(e) => {
                         setDragRow(originalIndex(mod))
+                        dragPointerY = e.clientY
+                        startAutoScroll()
                         if (e.dataTransfer)
                           e.dataTransfer.effectAllowed = 'move'
                       }}
