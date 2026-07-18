@@ -7,6 +7,7 @@ import {
   check,
   chevronRight,
   clipboard,
+  clock,
   cog,
   exclamationCircle,
   eye,
@@ -41,6 +42,7 @@ import {
   getConfig as fetchConfig,
   updateConfig,
 } from '../api/services/configs.service'
+import { ConfigHistoryModal } from '../components/config-history/config-history'
 import { ScenarioPicker } from '../components/scenario-picker/scenario-picker'
 import { WorkshopLookup } from '../components/workshop-lookup/workshop-lookup'
 import { useAuth } from '../contexts/auth-context'
@@ -341,6 +343,7 @@ export function ConfigEditor(props: {
   })
   const [saveError, setSaveError] = createSignal<string | undefined>()
   const [activeSection, setActiveSection] = createSignal<Section>('general')
+  const [showHistory, setShowHistory] = createSignal(false)
   const [focusedPath, setFocusedPath] = createSignal<string | undefined>()
   // All three password paths start hidden, the JSON pane masks them as
   // "****" and the form inputs render as type="password" until the user
@@ -583,6 +586,20 @@ export function ConfigEditor(props: {
                 </A>
               </div>
             </Show>
+            <Show when={props.mode !== 'create'}>
+              <button
+                type="button"
+                onClick={() => setShowHistory(true)}
+                title="Revision history"
+                aria-label="Revision history"
+                class="border-steel-300 text-steel-600 hover:bg-steel-100 hover:text-ink-900 hidden h-8 w-8 items-center justify-center rounded-none border bg-white sm:inline-flex"
+              >
+                <Icon
+                  path={clock}
+                  class="h-4 w-4"
+                />
+              </button>
+            </Show>
             <Show when={props.mode !== 'create' && !props.initial.collectionId}>
               <ShareToCollectionButton configId={props.initial.id} />
             </Show>
@@ -630,6 +647,14 @@ export function ConfigEditor(props: {
           </div>
         </div>
       </header>
+
+      <Show when={showHistory()}>
+        <ConfigHistoryModal
+          configId={props.initial.id}
+          configName={meta.name}
+          onClose={() => setShowHistory(false)}
+        />
+      </Show>
 
       {/* Main layout: TOC | long form | JSON pane */}
       <FieldContext.Provider

@@ -228,6 +228,22 @@ export async function deleteConfig(id: string): Promise<void> {
   invalidateConfig(id)
 }
 
+export interface ConfigRevision {
+  id: string
+  createdAt: string
+  /** Human-readable change lines, e.g. 'Renamed "A" to "B"'. */
+  changes: string[]
+  editorUsername: string | null
+}
+
+/** Newest-first change log for a config. */
+export async function listRevisions(id: string): Promise<ConfigRevision[]> {
+  const { data } = await apiClient.get<{ revisions: ConfigRevision[] }>(
+    `/configs/${id}/revisions`,
+  )
+  return data.revisions
+}
+
 export async function duplicateConfig(
   id: string,
 ): Promise<SavedConfigDetailFromApi> {
