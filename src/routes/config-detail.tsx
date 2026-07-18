@@ -3,6 +3,7 @@ import { Icon } from 'solid-heroicons'
 import {
   adjustmentsHorizontal,
   arrowLeft,
+  bars_3,
   check,
   chevronRight,
   clipboard,
@@ -1324,6 +1325,31 @@ function ModsSection(props: {
   const originalIndex = (mod: ServerConfigData['game']['mods'][number]) =>
     mods().indexOf(mod)
 
+  // Drag-and-drop reordering. Only while unfiltered — dropping between
+  // rows of a filtered subset has no unambiguous position in the full
+  // list. Rows aren't draggable by default (they're full of text inputs);
+  // pressing the grip handle arms the row for one drag.
+  const [armedRow, setArmedRow] = createSignal<number | null>(null)
+  const [dragRow, setDragRow] = createSignal<number | null>(null)
+  const [dropRow, setDropRow] = createSignal<number | null>(null)
+  const canReorder = () => modFilter().trim() === ''
+
+  function endDrag() {
+    setArmedRow(null)
+    setDragRow(null)
+    setDropRow(null)
+  }
+
+  function moveMod(from: number, to: number) {
+    if (from === to) return
+    const next = [...mods()]
+    const [moved] = next.splice(from, 1)
+    if (!moved) return
+    next.splice(to, 0, moved)
+    props.setConfig('game', 'mods', next)
+    props.onDirty()
+  }
+
   function addMod(mod: { id: string; name: string; latestVersion: string }) {
     if (isModInConfig(mod.id)) return
     // Intentionally omit `version` so Reforger auto-pins to latest.
@@ -1457,6 +1483,7 @@ function ModsSection(props: {
             <table class="w-full text-sm">
               <thead class="tac-label bg-steel-50 text-steel-500">
                 <tr>
+                  <th class="w-8 px-2 py-2"></th>
                   <th class="px-4 py-2 text-left font-normal">Name</th>
                   <th class="px-4 py-2 text-left font-normal">ID</th>
                   <th class="px-4 py-2 text-left font-normal">Version</th>
@@ -1466,7 +1493,66 @@ function ModsSection(props: {
               <tbody class="divide-steel-200 divide-y">
                 <For each={visibleMods()}>
                   {(mod) => (
-                    <tr class="hover:bg-steel-50">
+                    <tr
+                      class="hover:bg-steel-50"
+                      draggable={
+                        canReorder() && armedRow() === originalIndex(mod)
+                      }
+                      classList={{
+                        'opacity-50': dragRow() === originalIndex(mod),
+                        'border-t-2 border-t-olive-600':
+                          dropRow() === originalIndex(mod) &&
+                          dragRow() !== null &&
+                          dragRow()! > originalIndex(mod),
+                        'border-b-2 border-b-olive-600':
+                          dropRow() === originalIndex(mod) &&
+                          dragRow() !== null &&
+                          dragRow()! < originalIndex(mod),
+                      }}
+                      onDragStart={(e) => {
+                        setDragRow(originalIndex(mod))
+                        if (e.dataTransfer)
+                          e.dataTransfer.effectAllowed = 'move'
+                      }}
+                      onDragEnd={endDrag}
+                      onDragOver={(e) => {
+                        if (dragRow() === null) return
+                        e.preventDefault()
+                        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
+                        setDropRow(originalIndex(mod))
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault()
+                        const from = dragRow()
+                        if (from !== null) moveMod(from, originalIndex(mod))
+                        endDrag()
+                      }}
+                    >
+                      <td class="px-2 py-2">
+                        <span
+                          onPointerDown={() =>
+                            canReorder() && setArmedRow(originalIndex(mod))
+                          }
+                          onPointerUp={() => {
+                            if (dragRow() === null) setArmedRow(null)
+                          }}
+                          title={
+                            canReorder()
+                              ? 'Drag to reorder'
+                              : 'Clear the filter to reorder'
+                          }
+                          class={`inline-flex h-7 w-6 items-center justify-center ${
+                            canReorder()
+                              ? 'text-steel-400 hover:text-steel-700 cursor-grab'
+                              : 'text-steel-300 cursor-not-allowed'
+                          }`}
+                        >
+                          <Icon
+                            path={bars_3}
+                            class="h-4 w-4"
+                          />
+                        </span>
+                      </td>
                       <td class="px-3 py-2">
                         <input
                           type="text"
