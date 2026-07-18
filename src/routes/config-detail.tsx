@@ -1,4 +1,4 @@
-import { A, useNavigate, useParams } from '@solidjs/router'
+import { A, useBeforeLeave, useNavigate, useParams } from '@solidjs/router'
 import { Icon } from 'solid-heroicons'
 import {
   adjustmentsHorizontal,
@@ -312,6 +312,33 @@ export function ConfigEditor(props: {
   )
   const [dirty, setDirty] = createSignal(false)
   const [saving, setSaving] = createSignal(false)
+
+  // Losing edits silently is worse than an extra prompt: warn on tab
+  // close/refresh while dirty…
+  createEffect(() => {
+    if (!dirty()) return
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      // Chrome requires returnValue to be set for the prompt to appear.
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    onCleanup(() => window.removeEventListener('beforeunload', warn))
+  })
+
+  // …and confirm in-app navigation away (back button, breadcrumb, guide
+  // tab) while dirty. retry(true) re-runs the navigation once, skipping
+  // this guard.
+  useBeforeLeave((e) => {
+    // saving() covers create mode, where onSave navigates to the new
+    // config's page before setDirty(false) has run.
+    if (dirty() && !saving() && !e.defaultPrevented) {
+      e.preventDefault()
+      if (window.confirm('You have unsaved changes. Leave without saving?')) {
+        e.retry(true)
+      }
+    }
+  })
   const [saveError, setSaveError] = createSignal<string | undefined>()
   const [activeSection, setActiveSection] = createSignal<Section>('general')
   const [focusedPath, setFocusedPath] = createSignal<string | undefined>()
@@ -381,6 +408,9 @@ export function ConfigEditor(props: {
   }
 
   function discard() {
+    // Discarding is an explicit choice — don't let the unsaved-changes
+    // guard prompt again if onDiscard navigates away.
+    setDirty(false)
     if (props.onDiscard) {
       props.onDiscard()
       return
@@ -526,8 +556,12 @@ export function ConfigEditor(props: {
               >
                 <span
                   title="You have unsaved changes"
-                  class="tac-label border-steel-300 text-steel-600 hidden items-center border px-2.5 py-1 sm:inline-flex"
+                  class="tac-label inline-flex items-center gap-1.5 border border-amber-400 bg-amber-50 px-2.5 py-1 text-amber-800"
                 >
+                  <span class="relative flex h-2 w-2">
+                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
+                    <span class="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
+                  </span>
                   Unsaved
                 </span>
               </Show>
