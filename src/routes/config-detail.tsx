@@ -162,6 +162,21 @@ function validate(
     e['game.maxPlayers'] = 'Must be between 1 and 128.'
   }
 
+  // Mods — Reforger silently fails to load a mod with a malformed ID, so
+  // catch empty/invalid rows here instead of letting them save.
+  for (const [i, mod] of (config.game?.mods ?? []).entries()) {
+    if (!str(mod?.name)) {
+      e[`game.mods.${i}.name`] = 'Mod name is required.'
+    }
+    const modId = str(mod?.modId)
+    if (!modId) {
+      e[`game.mods.${i}.modId`] = 'Mod ID is required.'
+    } else if (!/^[0-9A-F]{16}$/i.test(modId)) {
+      e[`game.mods.${i}.modId`] =
+        'Must be a 16-character hex ID, e.g. 5965550F24A0C152.'
+    }
+  }
+
   // Game properties
   const gp = config.game?.gameProperties
   const maxView = gp?.serverMaxViewDistance ?? 0
@@ -1325,6 +1340,22 @@ function ModsSection(props: {
   const originalIndex = (mod: ServerConfigData['game']['mods'][number]) =>
     mods().indexOf(mod)
 
+  // Row-level validation feedback (validate() flags empty names and
+  // malformed mod IDs; saving is blocked while any exist).
+  const ctx = useFieldContext()
+  const modError = (
+    mod: ServerConfigData['game']['mods'][number],
+    field: 'name' | 'modId',
+  ) => ctx?.errors()[`game.mods.${originalIndex(mod)}.${field}`]
+  const invalidModRows = () => {
+    const rows = new Set<string>()
+    for (const key of Object.keys(ctx?.errors() ?? {})) {
+      const m = key.match(/^game\.mods\.(\d+)\./)
+      if (m?.[1]) rows.add(m[1])
+    }
+    return rows.size
+  }
+
   // Drag-and-drop reordering. Only while unfiltered — dropping between
   // rows of a filtered subset has no unambiguous position in the full
   // list. Rows aren't draggable by default (they're full of text inputs);
@@ -1479,9 +1510,11 @@ function ModsSection(props: {
             </p>
           }
         >
-          <div class="border-steel-200 overflow-hidden rounded-none border">
+          {/* Capped height with internal scroll — 130-mod configs made the
+              section (and the page) enormous. Header stays pinned. */}
+          <div class="border-steel-200 max-h-96 overflow-y-auto rounded-none border">
             <table class="w-full text-sm">
-              <thead class="tac-label bg-steel-50 text-steel-500">
+              <thead class="tac-label bg-steel-50 text-steel-500 sticky top-0 z-10">
                 <tr>
                   <th class="w-8 px-2 py-2"></th>
                   <th class="px-4 py-2 text-left font-normal">Name</th>
@@ -1558,6 +1591,10 @@ function ModsSection(props: {
                           type="text"
                           value={mod.name}
                           placeholder="Mod name"
+                          title={modError(mod, 'name')}
+                          aria-invalid={
+                            modError(mod, 'name') ? 'true' : undefined
+                          }
                           onInput={(e) =>
                             updateMod(
                               originalIndex(mod),
@@ -1565,7 +1602,11 @@ function ModsSection(props: {
                               e.currentTarget.value,
                             )
                           }
-                          class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-none border bg-white px-2 py-1.5 text-sm focus:outline-none"
+                          class={`text-ink-900 w-full rounded-none border bg-white px-2 py-1.5 text-sm focus:outline-none ${
+                            modError(mod, 'name')
+                              ? 'border-red-400 focus:border-red-600'
+                              : 'border-steel-300 focus:border-ink-900'
+                          }`}
                         />
                       </td>
                       <td class="px-3 py-2">
@@ -1573,6 +1614,10 @@ function ModsSection(props: {
                           type="text"
                           value={mod.modId}
                           placeholder="16-char hex"
+                          title={modError(mod, 'modId')}
+                          aria-invalid={
+                            modError(mod, 'modId') ? 'true' : undefined
+                          }
                           onInput={(e) =>
                             updateMod(
                               originalIndex(mod),
@@ -1580,7 +1625,11 @@ function ModsSection(props: {
                               e.currentTarget.value.toUpperCase(),
                             )
                           }
-                          class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-none border bg-white px-2 py-1.5 font-mono text-xs uppercase focus:outline-none"
+                          class={`text-ink-900 w-full rounded-none border bg-white px-2 py-1.5 font-mono text-xs uppercase focus:outline-none ${
+                            modError(mod, 'modId')
+                              ? 'border-red-400 focus:border-red-600'
+                              : 'border-steel-300 focus:border-ink-900'
+                          }`}
                         />
                       </td>
                       <td class="px-3 py-2">
@@ -1624,6 +1673,14 @@ function ModsSection(props: {
               Showing {visibleMods().length} of {mods().length} mods.
             </p>
           </Show>
+        </Show>
+        <Show when={invalidModRows() > 0}>
+          <p class="text-xs text-red-700">
+            {invalidModRows()}{' '}
+            {invalidModRows() === 1 ? 'mod needs' : 'mods need'} attention:
+            every mod needs a name and a 16-character hex ID (e.g.
+            5965550F24A0C152). Invalid rows are outlined in red.
+          </p>
         </Show>
       </Show>
 
