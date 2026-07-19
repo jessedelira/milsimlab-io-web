@@ -3,6 +3,7 @@ import { Icon } from 'solid-heroicons'
 import {
   adjustmentsHorizontal,
   arrowLeft,
+  arrowTopRightOnSquare,
   bars_3,
   check,
   chevronRight,
@@ -1742,6 +1743,21 @@ function ModsSection(props: {
                         />
                       </td>
                       <td class="px-3 py-2 text-right">
+                        <Show when={/^[0-9A-F]{16}$/i.test(mod.modId)}>
+                          <a
+                            href={`https://reforger.armaplatform.com/workshop/${mod.modId.toUpperCase()}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Open in Reforger Workshop"
+                            aria-label="Open in Reforger Workshop"
+                            class="text-steel-400 hover:bg-steel-100 hover:text-ink-900 inline-flex h-7 w-7 items-center justify-center rounded-none"
+                          >
+                            <Icon
+                              path={arrowTopRightOnSquare}
+                              class="h-4 w-4"
+                            />
+                          </a>
+                        </Show>
                         <button
                           type="button"
                           onClick={() => removeMod(originalIndex(mod))}
