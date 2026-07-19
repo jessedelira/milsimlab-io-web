@@ -29,6 +29,7 @@ import { createPortalSession } from '../api/services/billing.service'
 import { listInvitations } from '../api/services/collections.service'
 import {
   deleteConfig,
+  duplicateConfig,
   getConfig,
   listConfigs,
 } from '../api/services/configs.service'
@@ -592,25 +593,45 @@ function CopyConfigButton(props: { config: SavedConfig }) {
 }
 
 function DuplicateConfigButton(props: { config: SavedConfig }) {
-  function handleDuplicate(e: MouseEvent) {
+  const navigate = useNavigate()
+  const [busy, setBusy] = createSignal(false)
+
+  async function handleDuplicate(e: MouseEvent) {
     e.stopPropagation()
-    // Mock: a real implementation would POST a new config with `${name} (copy)`
-    // and the same fields, then route to the editor.
-    console.log('Duplicate config as base:', props.config.name)
+    if (busy()) return
+    setBusy(true)
+    try {
+      // Server-side copy: "<name> (copy)", draft status, always lands in
+      // the personal library. Then jump straight into the new config.
+      const created = await duplicateConfig(props.config.id)
+      navigate(`/configs/${created.id}`)
+    } catch (err) {
+      console.error('[home] duplicate failed', err)
+      alert(err instanceof Error ? err.message : 'Could not duplicate config.')
+      setBusy(false)
+    }
   }
 
   return (
     <button
       type="button"
-      onClick={(e) => handleDuplicate(e)}
+      onClick={(e) => void handleDuplicate(e)}
+      disabled={busy()}
       title="Duplicate as new config"
       aria-label={`Duplicate ${props.config.name} as a new config`}
-      class="border-steel-300 text-steel-600 hover:bg-steel-100 hover:text-ink-900 inline-flex h-8 w-8 items-center justify-center border bg-white transition-colors"
+      class="border-steel-300 text-steel-600 hover:bg-steel-100 hover:text-ink-900 inline-flex h-8 w-8 items-center justify-center border bg-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <Icon
-        path={documentDuplicate}
-        class="h-4 w-4"
-      />
+      <Show
+        when={!busy()}
+        fallback={
+          <span class="border-steel-500 inline-block h-3.5 w-3.5 animate-spin rounded-none border-2 border-t-transparent" />
+        }
+      >
+        <Icon
+          path={documentDuplicate}
+          class="h-4 w-4"
+        />
+      </Show>
     </button>
   )
 }
