@@ -362,7 +362,7 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
                 {/* Mods */}
                 <div class="px-4 py-3">
                   <p class="tac-label text-steel-500">
-                    Mods ({server().mods.length})
+                    Mods to declare ({server().mods.length})
                   </p>
                   <Show
                     when={server().mods.length > 0}
@@ -387,6 +387,44 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
                         )}
                       </For>
                     </ul>
+                  </Show>
+
+                  {/* Optional chaining: tolerate an older API that doesn't
+                      send the dependency fields yet (deploy skew). */}
+                  <Show when={(server().dependencyMods?.length ?? 0) > 0}>
+                    <details class="border-steel-200 bg-steel-50 mt-3 rounded-none border px-3 py-2">
+                      <summary class="text-steel-600 cursor-pointer text-xs">
+                        {server().dependencyMods.length} dependenc
+                        {server().dependencyMods.length === 1
+                          ? 'y'
+                          : 'ies'}{' '}
+                        excluded — Reforger downloads these automatically with
+                        the mods above
+                      </summary>
+                      <ul class="divide-steel-100 mt-2 max-h-32 divide-y overflow-y-auto">
+                        <For each={server().dependencyMods}>
+                          {(mod) => (
+                            <li class="flex items-baseline justify-between gap-3 py-1 text-xs">
+                              <span class="text-steel-600 truncate">
+                                {mod.name}
+                              </span>
+                              <span class="text-steel-400 shrink-0 font-mono">
+                                {mod.modId}
+                              </span>
+                            </li>
+                          )}
+                        </For>
+                      </ul>
+                    </details>
+                  </Show>
+
+                  <Show when={server().dependenciesResolved === false}>
+                    <p class="mt-2 text-xs text-amber-700">
+                      Couldn't verify every mod's dependencies, so some listed
+                      mods may be ones Reforger would download automatically
+                      anyway. Look the server up again in a minute for a cleaner
+                      list.
+                    </p>
                   </Show>
                 </div>
               </div>

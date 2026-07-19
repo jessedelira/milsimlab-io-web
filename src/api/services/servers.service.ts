@@ -22,7 +22,18 @@ export interface LiveServerInfo {
    * the scenario manually in the editor.
    */
   scenarioId: string | null
+  /** Parent mods only — the list a serverconfig actually declares. */
   mods: LiveServerMod[]
+  /**
+   * Mods the server had loaded that another mod in the list depends on.
+   * Excluded from `mods`; Reforger downloads them automatically.
+   */
+  dependencyMods: LiveServerMod[]
+  /**
+   * False when the API couldn't verify every mod's dependencies — some
+   * entries in `mods` may be auto-downloaded children it couldn't prove.
+   */
+  dependenciesResolved: boolean
 }
 
 /** Lightweight row returned by name search — enough to pick a server from. */
