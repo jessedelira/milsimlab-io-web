@@ -1503,6 +1503,21 @@ function ModsSection(props: {
     props.onDirty()
   }
 
+  const pinnedCount = () =>
+    mods().filter((m) => m.version !== undefined && m.version !== '').length
+
+  function clearAllVersionPins() {
+    // Unset per-row (not a rebuilt array) so <For> keeps the same row
+    // proxies and the table doesn't re-render. undefined deletes the key,
+    // which is what makes Reforger load the latest version.
+    for (let i = 0; i < mods().length; i++) {
+      if (mods()[i]?.version !== undefined) {
+        props.setConfig('game', 'mods', i, 'version', undefined)
+      }
+    }
+    props.onDirty()
+  }
+
   function addEmpty() {
     // A fresh row is blank, so it would never survive an active filter —
     // clear it so the user can see what they just added.
@@ -1793,17 +1808,33 @@ function ModsSection(props: {
         </Show>
       </Show>
 
-      <button
-        type="button"
-        onClick={addEmpty}
-        class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex items-center gap-1.5 rounded-none border bg-white px-3 py-1.5 text-xs font-medium"
-      >
-        <Icon
-          path={plus}
-          class="h-3.5 w-3.5"
-        />
-        Add mod manually
-      </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={addEmpty}
+          class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex items-center gap-1.5 rounded-none border bg-white px-3 py-1.5 text-xs font-medium"
+        >
+          <Icon
+            path={plus}
+            class="h-3.5 w-3.5"
+          />
+          Add mod manually
+        </button>
+        <Show when={pinnedCount() > 0}>
+          <button
+            type="button"
+            onClick={clearAllVersionPins}
+            title="Remove the version pin from every mod so they all load the latest version"
+            class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex items-center gap-1.5 rounded-none border bg-white px-3 py-1.5 text-xs font-medium"
+          >
+            <Icon
+              path={xMark}
+              class="h-3.5 w-3.5"
+            />
+            Clear all version pins ({pinnedCount()})
+          </button>
+        </Show>
+      </div>
     </FormSection>
   )
 }
