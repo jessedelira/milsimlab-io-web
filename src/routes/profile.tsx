@@ -3,7 +3,6 @@ import { Icon } from 'solid-heroicons'
 import { check, exclamationTriangle } from 'solid-heroicons/outline'
 import { createSignal, Show } from 'solid-js'
 
-import { createPortalSession } from '../api/services/billing.service'
 import {
   changePassword,
   changeUsername,
@@ -14,7 +13,8 @@ import {
 import { useAuth } from '../contexts/auth-context'
 import {
   accessState,
-  hasActiveSubscription,
+  hasActivePro,
+  proDaysRemaining,
   trialDaysRemaining,
 } from '../utils/access'
 
@@ -25,7 +25,7 @@ import {
  *    confirm so a typo can't lock the user out)
  *  - password change (current password required; other sessions invalidated)
  *  - username change (uniqueness enforced server-side)
- *  - links out to Stripe portal + account deletion
+ *  - Pro access summary + account deletion
  */
 export function ProfilePage() {
   const { user, setUser } = useAuth()
@@ -55,7 +55,7 @@ export function ProfilePage() {
               )
             }
           />
-          <SubscriptionCard />
+          <ProAccessCard />
           <DangerZoneCard />
         </div>
       </main>
@@ -72,8 +72,8 @@ function AccountSummaryCard() {
   const access = () => accessState(user())
   const planLabel = () => {
     switch (access()) {
-      case 'subscribed':
-        return 'Pro'
+      case 'pro':
+        return `Pro, ${proDaysRemaining(user())} days left`
       case 'trial':
         return `Trial, ${trialDaysRemaining(user())} days left`
       default:
@@ -113,10 +113,10 @@ function AccountSummaryCard() {
           }
         />
         <SummaryField
-          label="Plan"
+          label="Access"
           value={planLabel()}
           trailing={
-            <Show when={access() === 'subscribed'}>
+            <Show when={access() === 'pro'}>
               <span class="tac-label rounded-none border border-olive-600 px-2 py-0.5 text-olive-600">
                 Pro
               </span>
@@ -565,68 +565,50 @@ function ChangeUsernameCard(props: {
 }
 
 /* ===========================================================
- * Subscription link-out
+ * Pro access
  * =========================================================== */
 
-function SubscriptionCard() {
+function ProAccessCard() {
   const { user } = useAuth()
-  const [opening, setOpening] = createSignal(false)
   const access = () => accessState(user())
   const planLabel = () => {
     switch (access()) {
-      case 'subscribed':
-        return 'Pro'
+      case 'pro':
+        return `Pro, ${proDaysRemaining(user())} days left`
       case 'trial':
         return `Trial, ${trialDaysRemaining(user())} days left`
       default:
         return 'Read-only'
     }
   }
-
-  async function openPortal() {
-    setOpening(true)
-    try {
-      const url = await createPortalSession()
-      window.location.href = url
-    } catch (err) {
-      console.error('[billing] portal failed', err)
-    } finally {
-      setOpening(false)
-    }
+  const proEnds = () => {
+    const raw = user()?.proExpiresAt
+    return raw ? new Date(raw).toLocaleDateString() : null
   }
 
   return (
     <section class="border-steel-200 rounded-sm border bg-white p-6">
-      <h2 class="tac-label text-steel-500">Subscription</h2>
+      <h2 class="tac-label text-steel-500">Pro access</h2>
       <p class="text-steel-500 mt-1 text-xs">
-        Update billing details, switch plans, or cancel anytime.
+        Pro is a one-time $20 purchase, a year of full access. No subscription,
+        no card on file — buying again adds another year on top of whatever time
+        you have left.
       </p>
       <div class="mt-5 flex flex-wrap items-center gap-3">
         <span class="tac-label border-steel-300 text-steel-600 inline-flex items-center rounded-none border px-3 py-1.5">
-          Current plan: {planLabel()}
+          {planLabel()}
         </span>
-        <Show
-          when={hasActiveSubscription(user())}
-          fallback={
-            <A
-              href="/checkout?tier=pro"
-              class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2.5 text-sm font-semibold text-white"
-            >
-              {access() === 'trial'
-                ? 'Subscribe to Pro'
-                : 'Subscribe, $4.99/mo'}
-            </A>
-          }
-        >
-          <button
-            type="button"
-            onClick={() => void openPortal()}
-            disabled={opening()}
-            class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {opening() ? 'Opening…' : 'Manage subscription'}
-          </button>
+        <Show when={hasActivePro(user()) && proEnds()}>
+          <span class="text-steel-500 text-xs">
+            Access runs through {proEnds()}
+          </span>
         </Show>
+        <A
+          href="/checkout"
+          class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2.5 text-sm font-semibold text-white"
+        >
+          {hasActivePro(user()) ? 'Add a year, $20' : 'Get Pro, $20 for a year'}
+        </A>
       </div>
     </section>
   )
@@ -644,7 +626,7 @@ function DangerZoneCard() {
   const [submitting, setSubmitting] = createSignal(false)
   const [error, setError] = createSignal<string | undefined>()
 
-  const hasActiveSub = () => hasActiveSubscription(user())
+  const hasPro = () => hasActivePro(user())
 
   function reset() {
     setPassword('')
@@ -683,7 +665,7 @@ function DangerZoneCard() {
           Deleting your account is permanent. All your configs, collections,
           uploaded images, and operation guides go with it.
         </p>
-        <Show when={hasActiveSub()}>
+        <Show when={hasPro()}>
           <p class="mt-2 inline-flex items-start gap-1.5 text-xs text-red-700">
             <Icon
               path={exclamationTriangle}
@@ -691,11 +673,11 @@ function DangerZoneCard() {
             />
             <span>
               You're on <span class="font-semibold">Pro</span>. Deleting your
-              account will{' '}
+              account{' '}
               <span class="font-semibold">
-                cancel your subscription immediately
-              </span>{' '}
-              , any remaining trial or billing period is forfeited.
+                forfeits the rest of your Pro time
+              </span>
+              , it is not refunded.
             </span>
           </p>
         </Show>
@@ -737,12 +719,12 @@ function DangerZoneCard() {
                   <li>All your personal configs and their attached images</li>
                   <li>All collections you own (members are removed)</li>
                   <li>Your operation guides and account metadata</li>
-                  <Show when={hasActiveSub()}>
+                  <Show when={hasPro()}>
                     <li class="text-red-700">
-                      <span class="font-semibold">Your Pro subscription</span>,
-                      canceled in Stripe right away. Remaining trial /
-                      billing-period time is{' '}
-                      <span class="font-semibold">not refunded</span>.
+                      <span class="font-semibold">
+                        The rest of your Pro time
+                      </span>
+                      , it is <span class="font-semibold">not refunded</span>.
                     </li>
                   </Show>
                 </ul>
@@ -757,8 +739,8 @@ function DangerZoneCard() {
                   class="border-steel-300 mt-0.5 h-4 w-4 rounded-none"
                 />
                 <span>
-                  {hasActiveSub()
-                    ? 'I understand this permanently deletes my data and cancels my Pro subscription.'
+                  {hasPro()
+                    ? 'I understand this permanently deletes my data and forfeits my remaining Pro time.'
                     : 'I understand this permanently deletes my data.'}
                 </span>
               </label>
@@ -805,11 +787,7 @@ function DangerZoneCard() {
                 }
                 class="rounded-none bg-red-700 px-5 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:bg-red-300"
               >
-                {submitting()
-                  ? 'Deleting…'
-                  : hasActiveSub()
-                    ? 'Delete account & cancel subscription'
-                    : 'Permanently delete'}
+                {submitting() ? 'Deleting…' : 'Permanently delete'}
               </button>
             </div>
           </div>

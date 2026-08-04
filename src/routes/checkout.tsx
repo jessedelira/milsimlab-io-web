@@ -1,29 +1,19 @@
-import { useNavigate, useSearchParams } from '@solidjs/router'
+import { useNavigate } from '@solidjs/router'
 import { createSignal, onMount, Show } from 'solid-js'
 
-import {
-  createCheckoutSession,
-  type PaidTier,
-} from '../api/services/billing.service'
+import { createCheckoutSession } from '../api/services/billing.service'
 
 export function CheckoutPage() {
-  const [params] = useSearchParams()
   const navigate = useNavigate()
   const [error, setError] = createSignal<string | undefined>()
 
   onMount(() => {
-    const raw = params.tier
-    const tier: PaidTier | undefined = raw === 'pro' ? raw : undefined
-    if (!tier) {
-      setError('No plan selected.')
-      return
-    }
-    void start(tier)
+    void start()
   })
 
-  async function start(tier: PaidTier) {
+  async function start() {
     try {
-      const url = await createCheckoutSession(tier)
+      const url = await createCheckoutSession()
       window.location.href = url
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not start checkout.')

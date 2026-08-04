@@ -191,17 +191,18 @@ function UpgradeOverlay() {
         Pro feature
       </p>
       <h3 class="text-ink-900 mt-3 text-lg font-bold tracking-tight">
-        Campaign guides need an active plan
+        Campaign guides need full access
       </h3>
       <p class="text-steel-600 mx-auto mt-2 max-w-md text-sm">
         Plan briefings, rules of engagement, and after-action notes right next
-        to the config. Free during your trial, subscribe to keep editing them.
+        to the config. Free during your trial — after that, Pro is a one-time
+        $20 for a year.
       </p>
       <A
-        href="/checkout?tier=pro"
+        href="/checkout"
         class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-medium text-white"
       >
-        Upgrade to Pro
+        Get Pro
       </A>
     </div>
   )

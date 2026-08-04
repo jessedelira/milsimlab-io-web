@@ -1,18 +1,12 @@
 import { apiClient } from '../apiClient'
 
-export type PaidTier = 'pro'
-
-export async function createCheckoutSession(tier: PaidTier): Promise<string> {
+/**
+ * Starts the one-time Pro purchase (a single Stripe payment — no
+ * subscription, no card kept on file). Returns the Stripe Checkout URL.
+ */
+export async function createCheckoutSession(): Promise<string> {
   const { data } = await apiClient.post<{ url: string }>(
     '/billing/create-checkout-session',
-    { tier },
-  )
-  return data.url
-}
-
-export async function createPortalSession(): Promise<string> {
-  const { data } = await apiClient.post<{ url: string }>(
-    '/billing/create-portal-session',
   )
   return data.url
 }

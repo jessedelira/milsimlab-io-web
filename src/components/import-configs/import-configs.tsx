@@ -74,10 +74,10 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
   }
 
   // The API returns a 402 with this copy when a read-only account (trial
-  // ended, no subscription) tries to create a config. We stop the batch and
-  // prompt them to subscribe.
+  // ended, no Pro) tries to create a config. We stop the batch and prompt
+  // them to get Pro.
   function isSlotLimitError(message: string): boolean {
-    return /trial has ended|subscribe to/i.test(message)
+    return /access has ended|get pro/i.test(message)
   }
 
   async function handleFiles(fileList: FileList | File[]) {
@@ -256,7 +256,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
   }
 
   function handleUpgrade() {
-    navigate('/checkout?tier=pro')
+    navigate('/checkout')
   }
 
   return (
@@ -316,14 +316,14 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
                   Imported {successCount()} of {totalCount()}.
                 </p>
                 <p class="mt-0.5">
-                  Your trial has ended, subscribe to import the rest.
+                  Your access has ended, get Pro to import the rest.
                 </p>
                 <button
                   type="button"
                   onClick={handleUpgrade}
                   class="bg-ink-900 hover:bg-ink-800 mt-3 inline-flex items-center gap-2 rounded-none px-3 py-1.5 text-xs font-medium text-white"
                 >
-                  Upgrade to Pro
+                  Get Pro
                 </button>
               </div>
             </Show>

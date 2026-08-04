@@ -322,10 +322,10 @@ function UpgradeOverlay() {
         config that loads them.
       </p>
       <A
-        href="/checkout?tier=pro"
+        href="/checkout"
         class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-medium text-white"
       >
-        Upgrade to Pro
+        Get Pro
       </A>
     </div>
   )

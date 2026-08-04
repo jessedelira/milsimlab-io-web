@@ -211,7 +211,7 @@ function WorkshopLookupForm(props: {
 
   const submitTitle = () => {
     if (intent() === 'search' && !props.canSearch) {
-      return 'Searching by name is a Pro feature. Click to upgrade.'
+      return 'Searching by name needs full access. Click to get Pro.'
     }
     return undefined
   }
@@ -257,8 +257,8 @@ function WorkshopLookupForm(props: {
               checkout so the click is one tap away. */}
           <Show when={showProBadgeOnInput()}>
             <A
-              href="/checkout?tier=pro"
-              title="Searching by name is a Pro feature. Click to upgrade."
+              href="/checkout"
+              title="Searching by name needs full access. Click to get Pro."
               class="tac-label absolute top-1/2 right-2 inline-flex -translate-y-1/2 items-center gap-1 border border-olive-600 bg-white px-2 py-1 text-olive-700 hover:bg-olive-100"
             >
               Pro
@@ -283,8 +283,8 @@ function WorkshopLookupForm(props: {
           }
         >
           <A
-            href="/checkout?tier=pro"
-            title="Searching by name is a Pro feature. Click to upgrade."
+            href="/checkout"
+            title="Searching by name needs full access. Click to get Pro."
             class="bg-steel-400 hover:bg-steel-500 inline-flex items-center gap-1.5 rounded-none px-4 py-2 text-sm font-medium text-white"
           >
             <Icon
@@ -303,10 +303,10 @@ function WorkshopLookupForm(props: {
       <Show when={quotaError()}>
         <div class="mt-3 flex items-start justify-between gap-3 rounded-none border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
           <p>
-            You've used all 5 of today's free lookups. Upgrade for unlimited.
+            You've used all 5 of today's free lookups. Get Pro for unlimited.
           </p>
           <A
-            href="/checkout?tier=pro"
+            href="/checkout"
             class="bg-ink-900 hover:bg-ink-800 shrink-0 rounded-none px-3 py-1 text-xs font-medium text-white"
           >
             Upgrade
@@ -633,10 +633,10 @@ function UpgradeOverlay() {
         copy-pasting from 20 browser tabs.
       </p>
       <A
-        href="/checkout?tier=pro"
+        href="/checkout"
         class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-medium text-white"
       >
-        Upgrade to Pro
+        Get Pro
       </A>
     </div>
   )

@@ -19,9 +19,9 @@ const FAQ_ITEMS: Array<{ question: string; answer: string }> = [
       'MilSimLab is the config builder, not the host. You still bring your own server, Nitrado, GTX, self-hosted, anywhere that runs Reforger. We make the serverconfig.json that runs on it.',
   },
   {
-    question: 'What happens to my configs when the trial ends or I cancel?',
+    question: 'What happens to my configs when my access ends?',
     answer:
-      'Your configs are never deleted. When your trial ends (or you cancel) your account goes read-only. You can still view, copy, and download every config you built. Creating and editing configs, workshop lookup, shared collections, operation guides, and image uploads pause until you subscribe.',
+      'Your configs are never deleted. When your trial or Pro year ends, your account goes read-only. You can still view, copy, and download every config you built. Creating and editing configs, workshop lookup, shared collections, operation guides, and image uploads pause until you buy Pro again.',
   },
   {
     question: 'What happens when Reforger ships a new patch?',
@@ -36,7 +36,7 @@ const FAQ_ITEMS: Array<{ question: string; answer: string }> = [
   {
     question: 'Can my milsim group edit configs together?',
     answer:
-      'Yes, during your trial or on Pro you create Collections, invite teammates by email or username, and co-edit configs together. Anyone you invite can view, but editing a shared config needs an active trial or subscription. Personal configs stay personal.',
+      'Yes, during your trial or on Pro you create Collections, invite teammates by email or username, and co-edit configs together. Anyone you invite can view, but editing a shared config needs an active trial or Pro. Personal configs stay personal.',
   },
 ]
 
@@ -205,27 +205,28 @@ export function LandingPage() {
           <div class="border-steel-200 border-b pb-8">
             <p class="tac-label text-steel-500">04 / PRICING</p>
             <h2 class="text-ink-900 mt-3 text-3xl font-extrabold tracking-tight uppercase sm:text-4xl">
-              One plan. Two weeks free.
+              One price. No subscription.
             </h2>
             <p class="text-steel-600 mt-4 max-w-xl text-lg">
-              Start with full access for 14 days, no credit card. Keep going for
-              $4.99/mo whenever you&apos;re ready.
+              Start with full access for 14 days, no credit card. Then one $20
+              payment buys a year of Pro — no auto-renewal, no card on file.
             </p>
           </div>
 
           <div class="border-steel-200 bg-steel-200 mx-auto mt-12 max-w-md overflow-hidden border">
             <PricingCard
               tier="Pro"
-              price="$4.99"
-              cadence="per month"
+              price="$20"
+              cadence="one-time · 1 year of access"
               tagline="Starts with a 14-day free trial, no card required."
-              description="Everything MilSimLab does. Unlimited configs + collections you can share with your group."
+              description="Everything MilSimLab does. Unlimited configs + collections you can share with your group. Pay once, use it for a year — buy again only if you want to keep going."
               ctaLabel="Start your 14-day free trial"
               ctaHref="/register"
               highlighted
               badge="14-day free trial"
               features={[
                 { text: '14 days free, no credit card', included: true },
+                { text: 'One-time payment, never auto-renews', included: true },
                 { text: 'Unlimited personal configs', included: true },
                 {
                   text: 'Form-first editor with wiki tooltips',
@@ -248,10 +249,10 @@ export function LandingPage() {
 
           <p class="text-steel-600 mt-8 border-l-2 border-olive-500 pl-4 text-sm leading-relaxed">
             <span class="text-ink-900 font-semibold">
-              No credit card to start.
+              No credit card to start, no subscription ever.
             </span>{' '}
-            When the trial ends, subscribe for $4.99/mo or stay read-only. Your
-            configs are always yours to view and download.
+            When the trial ends, a one-time $20 buys a year of Pro — or stay
+            read-only. Your configs are always yours to view and download.
           </p>
         </div>
       </section>
@@ -537,7 +538,7 @@ function PricingCard(props: {
               props.highlighted ? 'text-steel-400' : 'text-steel-500'
             }`}
           >
-            / {props.cadence}
+            {props.cadence}
           </span>
         )}
       </div>

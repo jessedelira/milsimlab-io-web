@@ -96,7 +96,7 @@ export function CollectionsPage() {
             title={
               isPaid()
                 ? 'Create a new collection'
-                : 'Upgrade to Pro to create collections'
+                : 'Get Pro to create collections'
             }
             class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 inline-flex items-center justify-center gap-2 rounded-none px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
           >
@@ -315,10 +315,10 @@ function EmptyState(props: { canCreate: boolean }) {
         when={props.canCreate}
         fallback={
           <A
-            href="/checkout?tier=pro"
+            href="/checkout"
             class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-semibold text-white"
           >
-            Upgrade to Pro
+            Get Pro
           </A>
         }
       >
