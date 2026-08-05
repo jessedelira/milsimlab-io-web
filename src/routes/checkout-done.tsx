@@ -5,7 +5,7 @@ import { createSignal, Match, onMount, Switch } from 'solid-js'
 
 import { verifySession } from '../api/services/auth.service'
 import { useAuth } from '../contexts/auth-context'
-import { hasActivePro } from '../utils/access'
+import { hasPro } from '../utils/access'
 
 export function CheckoutDonePage() {
   const [params] = useSearchParams()
@@ -27,9 +27,9 @@ export function CheckoutDonePage() {
       let data = await verifySession()
       if (data.authenticated) setUser(data.user)
 
-      // If the Pro term hasn't landed yet, give the webhook a moment and
+      // If the Pro grant hasn't landed yet, give the webhook a moment and
       // try again.
-      if (data.authenticated && !hasActivePro(data.user)) {
+      if (data.authenticated && !hasPro(data.user)) {
         await new Promise((r) => setTimeout(r, 1500))
         data = await verifySession()
         if (data.authenticated) setUser(data.user)
@@ -58,7 +58,7 @@ export function CheckoutDonePage() {
             <p class="text-steel-600 mt-2 text-sm">
               {refreshing()
                 ? 'Activating your access…'
-                : 'Pro unlocked for the next year. One payment, nothing recurring.'}
+                : 'Pro unlocked, forever. One payment, nothing recurring.'}
             </p>
             <button
               type="button"

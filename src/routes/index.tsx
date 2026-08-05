@@ -21,7 +21,7 @@ const FAQ_ITEMS: Array<{ question: string; answer: string }> = [
   {
     question: 'What happens to my configs when my access ends?',
     answer:
-      'Your configs are never deleted. When your trial or Pro year ends, your account goes read-only. You can still view, copy, and download every config you built. Creating and editing configs, workshop lookup, shared collections, operation guides, and image uploads pause until you buy Pro again.',
+      'Your configs are never deleted. If your trial ends without a Pro purchase, your account goes read-only. You can still view, copy, and download every config you built. Creating and editing configs, workshop lookup, shared collections, operation guides, and image uploads pause until you buy Pro — and once you do, access never ends.',
   },
   {
     question: 'What happens when Reforger ships a new patch?',
@@ -36,7 +36,7 @@ const FAQ_ITEMS: Array<{ question: string; answer: string }> = [
   {
     question: 'Can my milsim group edit configs together?',
     answer:
-      'Yes, during your trial or on Pro you create Collections, invite teammates by email or username, and co-edit configs together. Anyone you invite can view, but editing a shared config needs an active trial or Pro. Personal configs stay personal.',
+      'Yes, during your trial or on Pro you create Collections, invite teammates by email or username, and co-edit configs together. Anyone you invite can view, but editing a shared config needs an open trial or Pro. Personal configs stay personal.',
   },
 ]
 
@@ -209,7 +209,7 @@ export function LandingPage() {
             </h2>
             <p class="text-steel-600 mt-4 max-w-xl text-lg">
               Start with full access for 14 days, no credit card. Then one $20
-              payment buys a year of Pro — no auto-renewal, no card on file.
+              payment unlocks Pro for life — no renewals, no card on file.
             </p>
           </div>
 
@@ -217,9 +217,9 @@ export function LandingPage() {
             <PricingCard
               tier="Pro"
               price="$20"
-              cadence="one-time · 1 year of access"
+              cadence="one-time"
               tagline="Starts with a 14-day free trial, no card required."
-              description="Everything MilSimLab does. Unlimited configs + collections you can share with your group. Pay once, use it for a year — buy again only if you want to keep going."
+              description="Everything MilSimLab does. Unlimited configs + collections you can share with your group. Pay once, own it forever."
               ctaLabel="Start your 14-day free trial"
               ctaHref="/register"
               highlighted
@@ -251,7 +251,7 @@ export function LandingPage() {
             <span class="text-ink-900 font-semibold">
               No credit card to start, no subscription ever.
             </span>{' '}
-            When the trial ends, a one-time $20 buys a year of Pro — or stay
+            When the trial ends, a one-time $20 unlocks Pro forever — or stay
             read-only. Your configs are always yours to view and download.
           </p>
         </div>

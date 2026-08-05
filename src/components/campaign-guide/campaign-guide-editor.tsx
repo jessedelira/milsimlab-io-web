@@ -196,7 +196,7 @@ function UpgradeOverlay() {
       <p class="text-steel-600 mx-auto mt-2 max-w-md text-sm">
         Plan briefings, rules of engagement, and after-action notes right next
         to the config. Free during your trial — after that, Pro is a one-time
-        $20 for a year.
+        $20, yours forever.
       </p>
       <A
         href="/checkout"

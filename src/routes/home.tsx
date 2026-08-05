@@ -40,9 +40,8 @@ import type { ConfigStatus, SavedConfigSummary } from '../data/configs'
 import {
   type AccessState,
   accessState,
-  hasActivePro,
   hasFullAccess,
-  proDaysRemaining,
+  hasPro,
   trialDaysRemaining,
 } from '../utils/access'
 
@@ -150,23 +149,14 @@ export function Home() {
                 Welcome back, {user()?.username}
               </p>
               <PlanPill access={access()} />
-              <Show
-                when={hasActivePro(user())}
-                fallback={
-                  <button
-                    type="button"
-                    onClick={() => navigate('/checkout')}
-                    class="tac-label text-olive-600 transition-colors hover:text-olive-700"
-                  >
-                    {access() === 'trial'
-                      ? 'Get Pro'
-                      : 'Get Pro, $20 for a year'}
-                  </button>
-                }
-              >
-                <span class="tac-label text-steel-500">
-                  {proDaysRemaining(user())} days left
-                </span>
+              <Show when={!hasPro(user())}>
+                <button
+                  type="button"
+                  onClick={() => navigate('/checkout')}
+                  class="tac-label text-olive-600 transition-colors hover:text-olive-700"
+                >
+                  {access() === 'trial' ? 'Get Pro' : 'Get Pro, $20 once'}
+                </button>
               </Show>
             </div>
             <h1 class="font-display text-ink-900 mt-2 text-4xl font-black tracking-tight uppercase">
@@ -675,7 +665,7 @@ function TrialBanner(props: { daysLeft: number; onGetPro: () => void }) {
         <p class="mt-1.5 font-semibold">{label()}</p>
         <p class="text-steel-600 mt-0.5 text-xs">
           You have full access during the trial. When it ends, Pro is a one-time
-          $20 for a year of access — no subscription, no card on file.
+          $20 for lifetime access — no subscription, no card on file.
         </p>
       </div>
       <button
@@ -697,7 +687,7 @@ function ReadOnlyBanner(props: { onGetPro: () => void }) {
         <p class="mt-1.5 font-semibold">Your access has ended.</p>
         <p class="text-steel-600 mt-0.5 text-xs">
           Your configs are safe, you can still view, copy, and download them.
-          Get Pro — one-time $20, a year of access — to create and edit again.
+          Get Pro — one-time $20, yours forever — to create and edit again.
         </p>
       </div>
       <button

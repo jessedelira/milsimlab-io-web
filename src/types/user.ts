@@ -4,9 +4,9 @@ export interface User {
   email: string
   emailVerifiedAt: string | null
   dateCreated: string
-  // ISO timestamp the purchased Pro term ends, or null. Pro is a one-time
-  // purchase — each purchase extends this. See utils/access.ts.
-  proExpiresAt: string | null
+  // ISO timestamp of the one-time Pro purchase, or null if never bought.
+  // Pro is a lifetime unlock — it never expires. See utils/access.ts.
+  proPurchasedAt: string | null
   // ISO timestamp the no-card trial ends, or null. Set at registration.
   trialEndsAt: string | null
 }

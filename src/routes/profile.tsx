@@ -11,12 +11,7 @@ import {
   requestEmailChange,
 } from '../api/services/profile.service'
 import { useAuth } from '../contexts/auth-context'
-import {
-  accessState,
-  hasActivePro,
-  proDaysRemaining,
-  trialDaysRemaining,
-} from '../utils/access'
+import { accessState, hasPro, trialDaysRemaining } from '../utils/access'
 
 /**
  * Account settings. Lives at /profile. Surfaces:
@@ -73,7 +68,7 @@ function AccountSummaryCard() {
   const planLabel = () => {
     switch (access()) {
       case 'pro':
-        return `Pro, ${proDaysRemaining(user())} days left`
+        return 'Pro'
       case 'trial':
         return `Trial, ${trialDaysRemaining(user())} days left`
       default:
@@ -574,41 +569,40 @@ function ProAccessCard() {
   const planLabel = () => {
     switch (access()) {
       case 'pro':
-        return `Pro, ${proDaysRemaining(user())} days left`
+        return 'Pro'
       case 'trial':
         return `Trial, ${trialDaysRemaining(user())} days left`
       default:
         return 'Read-only'
     }
   }
-  const proEnds = () => {
-    const raw = user()?.proExpiresAt
-    return raw ? new Date(raw).toLocaleDateString() : null
-  }
 
   return (
     <section class="border-steel-200 rounded-sm border bg-white p-6">
       <h2 class="tac-label text-steel-500">Pro access</h2>
       <p class="text-steel-500 mt-1 text-xs">
-        Pro is a one-time $20 purchase, a year of full access. No subscription,
-        no card on file — buying again adds another year on top of whatever time
-        you have left.
+        Pro is a one-time $20 purchase — full access forever. No subscription,
+        no card on file, nothing to renew.
       </p>
       <div class="mt-5 flex flex-wrap items-center gap-3">
         <span class="tac-label border-steel-300 text-steel-600 inline-flex items-center rounded-none border px-3 py-1.5">
           {planLabel()}
         </span>
-        <Show when={hasActivePro(user()) && proEnds()}>
-          <span class="text-steel-500 text-xs">
-            Access runs through {proEnds()}
-          </span>
-        </Show>
-        <A
-          href="/checkout"
-          class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2.5 text-sm font-semibold text-white"
+        <Show
+          when={!hasPro(user())}
+          fallback={
+            <span class="text-steel-500 text-xs">
+              You own Pro. Nothing expires, nothing to manage.
+            </span>
+          }
         >
-          {hasActivePro(user()) ? 'Add a year, $20' : 'Get Pro, $20 for a year'}
-        </A>
+          <A
+            href="/checkout"
+            class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            Get Pro, $20 once
+          </A>
+        </Show>
       </div>
     </section>
   )
@@ -626,7 +620,7 @@ function DangerZoneCard() {
   const [submitting, setSubmitting] = createSignal(false)
   const [error, setError] = createSignal<string | undefined>()
 
-  const hasPro = () => hasActivePro(user())
+  const ownsPro = () => hasPro(user())
 
   function reset() {
     setPassword('')
@@ -665,19 +659,17 @@ function DangerZoneCard() {
           Deleting your account is permanent. All your configs, collections,
           uploaded images, and operation guides go with it.
         </p>
-        <Show when={hasPro()}>
+        <Show when={ownsPro()}>
           <p class="mt-2 inline-flex items-start gap-1.5 text-xs text-red-700">
             <Icon
               path={exclamationTriangle}
               class="mt-0.5 h-3.5 w-3.5 shrink-0"
             />
             <span>
-              You're on <span class="font-semibold">Pro</span>. Deleting your
+              You own <span class="font-semibold">Pro</span>. Deleting your
               account{' '}
-              <span class="font-semibold">
-                forfeits the rest of your Pro time
-              </span>
-              , it is not refunded.
+              <span class="font-semibold">forfeits your Pro purchase</span>, it
+              is not refunded.
             </span>
           </p>
         </Show>
@@ -719,12 +711,10 @@ function DangerZoneCard() {
                   <li>All your personal configs and their attached images</li>
                   <li>All collections you own (members are removed)</li>
                   <li>Your operation guides and account metadata</li>
-                  <Show when={hasPro()}>
+                  <Show when={ownsPro()}>
                     <li class="text-red-700">
-                      <span class="font-semibold">
-                        The rest of your Pro time
-                      </span>
-                      , it is <span class="font-semibold">not refunded</span>.
+                      <span class="font-semibold">Your Pro purchase</span>, it
+                      is <span class="font-semibold">not refunded</span>.
                     </li>
                   </Show>
                 </ul>
@@ -739,8 +729,8 @@ function DangerZoneCard() {
                   class="border-steel-300 mt-0.5 h-4 w-4 rounded-none"
                 />
                 <span>
-                  {hasPro()
-                    ? 'I understand this permanently deletes my data and forfeits my remaining Pro time.'
+                  {ownsPro()
+                    ? 'I understand this permanently deletes my data and forfeits my Pro purchase.'
                     : 'I understand this permanently deletes my data.'}
                 </span>
               </label>
