@@ -98,7 +98,7 @@ export function CollectionsPage() {
                 ? 'Create a new collection'
                 : 'Upgrade to Pro to create collections'
             }
-            class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 inline-flex items-center justify-center gap-2 rounded-sm px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
+            class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
           >
             <Icon
               path={plus}
@@ -115,9 +115,9 @@ export function CollectionsPage() {
             <ul class="space-y-3">
               <For each={invitations() ?? []}>
                 {(inv) => (
-                  <li class="border-steel-200 flex flex-col gap-3 rounded-sm border bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <li class="border-steel-200 flex flex-col gap-3 rounded-md border bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex items-start gap-3">
-                      <div class="bg-steel-50 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-olive-600">
+                      <div class="bg-steel-50 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-olive-600">
                         <Icon
                           path={envelope}
                           class="h-5 w-5"
@@ -139,7 +139,7 @@ export function CollectionsPage() {
                       <button
                         type="button"
                         onClick={() => void handleDecline(inv.collectionId)}
-                        class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-sm border bg-white px-3 py-1.5 text-xs font-semibold"
+                        class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-md border bg-white px-3 py-1.5 text-xs font-semibold"
                       >
                         Decline
                       </button>
@@ -147,7 +147,7 @@ export function CollectionsPage() {
                         type="button"
                         onClick={() => void handleAccept(inv.collectionId)}
                         title="Accept invitation"
-                        class="disabled:bg-steel-300 inline-flex items-center gap-1.5 rounded-sm bg-olive-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-olive-700 disabled:cursor-not-allowed"
+                        class="disabled:bg-steel-300 inline-flex items-center gap-1.5 rounded-md bg-olive-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-olive-700 disabled:cursor-not-allowed"
                       >
                         <Icon
                           path={check}
@@ -167,7 +167,7 @@ export function CollectionsPage() {
         <Show when={creating()}>
           <form
             onSubmit={handleCreate}
-            class="border-steel-200 mt-8 space-y-3 rounded-sm border bg-white p-6"
+            class="border-steel-200 mt-8 space-y-3 rounded-md border bg-white p-6"
           >
             <h3 class="text-ink-900 text-lg font-bold tracking-tight">
               New collection
@@ -178,7 +178,7 @@ export function CollectionsPage() {
               onInput={(e) => setNewName(e.currentTarget.value)}
               placeholder="Collection name"
               required
-              class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-sm border bg-white px-4 py-2.5 text-sm focus:outline-none"
+              class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-md border bg-white px-4 py-2.5 text-sm focus:outline-none"
               autofocus
             />
             <textarea
@@ -186,7 +186,7 @@ export function CollectionsPage() {
               onInput={(e) => setNewDescription(e.currentTarget.value)}
               placeholder="Optional description"
               rows={2}
-              class="border-steel-300 text-ink-900 focus:border-ink-900 w-full resize-y rounded-sm border bg-white px-4 py-2.5 text-sm focus:outline-none"
+              class="border-steel-300 text-ink-900 focus:border-ink-900 w-full resize-y rounded-md border bg-white px-4 py-2.5 text-sm focus:outline-none"
             />
             <Show when={creatingError()}>
               <p class="text-sm text-red-700">{creatingError()}</p>
@@ -198,14 +198,14 @@ export function CollectionsPage() {
                   setCreating(false)
                   setCreatingError(undefined)
                 }}
-                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-sm border bg-white px-4 py-2 text-sm font-semibold"
+                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-md border bg-white px-4 py-2 text-sm font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting() || newName().trim() === ''}
-                class="bg-ink-900 hover:bg-ink-800 rounded-sm px-5 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                class="bg-ink-900 hover:bg-ink-800 rounded-md px-5 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting() ? 'Creating…' : 'Create'}
               </button>
@@ -221,7 +221,7 @@ export function CollectionsPage() {
               <div class="space-y-2">
                 <For each={[0, 1, 2]}>
                   {() => (
-                    <div class="border-steel-200 bg-steel-100 h-20 rounded-sm border" />
+                    <div class="border-steel-200 bg-steel-100 h-20 rounded-md border" />
                   )}
                 </For>
               </div>
@@ -230,7 +230,7 @@ export function CollectionsPage() {
             <Show
               when={!collections.error}
               fallback={
-                <div class="border-steel-200 text-steel-600 rounded-sm border bg-white p-6 text-center text-sm">
+                <div class="border-steel-200 text-steel-600 rounded-md border bg-white p-6 text-center text-sm">
                   Couldn't load collections.{' '}
                   <button
                     type="button"
@@ -252,7 +252,7 @@ export function CollectionsPage() {
                       <li>
                         <A
                           href={`/collections/${c.id}`}
-                          class="border-steel-200 hover:border-ink-900 flex items-center justify-between gap-4 rounded-sm border bg-white p-5"
+                          class="border-steel-200 hover:border-ink-900 flex items-center justify-between gap-4 rounded-md border bg-white p-5"
                         >
                           <div class="min-w-0">
                             <div class="flex items-center gap-2">
@@ -260,7 +260,7 @@ export function CollectionsPage() {
                                 {c.name}
                               </h3>
                               <Show when={c.role === 'owner'}>
-                                <span class="tac-label rounded-sm border border-olive-600 px-2 py-0.5 text-olive-600">
+                                <span class="tac-label rounded-md border border-olive-600 px-2 py-0.5 text-olive-600">
                                   Owner
                                 </span>
                               </Show>
@@ -297,8 +297,8 @@ export function CollectionsPage() {
 
 function EmptyState(props: { canCreate: boolean }) {
   return (
-    <div class="border-steel-300 rounded-sm border border-dashed bg-white p-12 text-center">
-      <div class="bg-steel-50 text-steel-400 mx-auto flex h-12 w-12 items-center justify-center rounded-sm">
+    <div class="border-steel-300 rounded-md border border-dashed bg-white p-12 text-center">
+      <div class="bg-steel-50 text-steel-400 mx-auto flex h-12 w-12 items-center justify-center rounded-md">
         <Icon
           path={userGroup}
           class="h-6 w-6"
@@ -316,7 +316,7 @@ function EmptyState(props: { canCreate: boolean }) {
         fallback={
           <A
             href="/checkout?tier=pro"
-            class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-sm px-5 py-2.5 text-sm font-semibold text-white"
+            class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold text-white"
           >
             Upgrade to Pro
           </A>

@@ -25,9 +25,9 @@ export function VerifyEmailBanner(props: { email: string }) {
   }
 
   return (
-    <div class="border-steel-200 flex flex-col items-start justify-between gap-3 border border-l-2 border-l-olive-600 bg-white px-5 py-4 sm:flex-row sm:items-center">
+    <div class="border-steel-200 flex flex-col items-start justify-between gap-3 rounded-md border border-l-2 border-l-olive-600 bg-white px-5 py-4 sm:flex-row sm:items-center">
       <div class="flex items-start gap-3">
-        <div class="bg-steel-100 text-steel-600 flex h-9 w-9 shrink-0 items-center justify-center">
+        <div class="bg-steel-100 text-steel-600 flex h-9 w-9 shrink-0 items-center justify-center rounded-md">
           <Icon
             path={envelope}
             class="h-5 w-5"
@@ -52,7 +52,7 @@ export function VerifyEmailBanner(props: { email: string }) {
           type="button"
           onClick={() => void handleResend()}
           disabled={resending()}
-          class="border-steel-300 text-steel-700 hover:bg-steel-100 border bg-white px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50"
+          class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-md border bg-white px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50"
         >
           {resending() ? 'Sending…' : 'Resend code'}
         </button>

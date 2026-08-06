@@ -91,12 +91,12 @@ export function ScenarioPicker(props: ScenarioPickerProps) {
           value={props.value}
           onInput={(e) => props.onChange(e.currentTarget.value)}
           placeholder="{HASH}Missions/YourScenario.conf"
-          class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-sm border bg-white px-4 py-2.5 font-mono text-xs focus:outline-none"
+          class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-md border bg-white px-4 py-2.5 font-mono text-xs focus:outline-none"
         />
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex shrink-0 items-center gap-1 rounded-sm border bg-white px-3 py-2 text-xs font-medium"
+          class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex shrink-0 items-center gap-1 rounded-md border bg-white px-3 py-2 text-xs font-medium"
         >
           Pick scenario
           <Icon
@@ -107,14 +107,14 @@ export function ScenarioPicker(props: ScenarioPickerProps) {
       </div>
 
       <Show when={open()}>
-        <div class="border-steel-300 absolute right-0 z-30 mt-2 w-[28rem] max-w-[calc(100vw-3rem)] overflow-hidden rounded-sm border bg-white shadow-xl">
+        <div class="border-steel-300 absolute right-0 z-30 mt-2 w-[28rem] max-w-[calc(100vw-3rem)] overflow-hidden rounded-md border bg-white shadow-xl">
           <div class="border-steel-200 bg-steel-50 border-b px-3 py-2">
             <input
               type="text"
               value={filter()}
               onInput={(e) => setFilter(e.currentTarget.value)}
               placeholder="Filter…"
-              class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-sm border bg-white px-3 py-1.5 text-xs focus:outline-none"
+              class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-md border bg-white px-3 py-1.5 text-xs focus:outline-none"
               autofocus
             />
           </div>
@@ -145,7 +145,7 @@ export function ScenarioPicker(props: ScenarioPickerProps) {
                                   {scenario.name}
                                 </span>
                                 <Show when={isActive()}>
-                                  <span class="tac-label shrink-0 border border-olive-600 px-1.5 py-0.5 text-olive-700">
+                                  <span class="tac-label shrink-0 rounded-md border border-olive-600 px-1.5 py-0.5 text-olive-700">
                                     Active
                                   </span>
                                 </Show>

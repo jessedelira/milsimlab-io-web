@@ -113,7 +113,7 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
         onClick={() => props.onClose()}
       />
 
-      <div class="border-steel-300 relative z-50 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-sm border bg-white shadow-xl">
+      <div class="border-steel-300 relative z-50 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-md border bg-white shadow-xl">
         {/* Header */}
         <div class="border-steel-200 flex items-start justify-between border-b px-6 py-5">
           <div>
@@ -128,7 +128,7 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
           <button
             type="button"
             onClick={() => props.onClose()}
-            class="text-steel-400 hover:bg-steel-100 hover:text-steel-700 rounded-sm p-1.5"
+            class="text-steel-400 hover:bg-steel-100 hover:text-steel-700 rounded-md p-1.5"
             aria-label="Close"
           >
             <Icon
@@ -141,7 +141,7 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
         {/* Body */}
         <div class="flex-1 overflow-y-auto px-6 py-5">
           {/* Mode tabs */}
-          <div class="border-steel-300 flex border">
+          <div class="border-steel-300 flex rounded-md border">
             <For
               each={
                 [
@@ -185,7 +185,7 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
                   placeholder="203.0.113.42"
                   value={ip()}
                   onInput={(e) => setIp(e.currentTarget.value)}
-                  class="border-steel-300 text-ink-900 placeholder-steel-400 mt-1.5 w-full rounded-sm border bg-white px-3 py-2 font-mono text-sm focus:border-olive-600 focus:outline-none"
+                  class="border-steel-300 text-ink-900 placeholder-steel-400 mt-1.5 w-full rounded-md border bg-white px-3 py-2 font-mono text-sm focus:border-olive-600 focus:outline-none"
                 />
               </div>
               <div class="w-28">
@@ -202,18 +202,18 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
                   placeholder="2001"
                   value={port()}
                   onInput={(e) => setPort(e.currentTarget.value)}
-                  class="border-steel-300 text-ink-900 placeholder-steel-400 mt-1.5 w-full rounded-sm border bg-white px-3 py-2 font-mono text-sm focus:border-olive-600 focus:outline-none"
+                  class="border-steel-300 text-ink-900 placeholder-steel-400 mt-1.5 w-full rounded-md border bg-white px-3 py-2 font-mono text-sm focus:border-olive-600 focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={!canLookup()}
-                class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 inline-flex items-center gap-2 rounded-sm px-4 py-2 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed"
+                class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed"
               >
                 <Show
                   when={!busy()}
                   fallback={
-                    <span class="inline-block h-3.5 w-3.5 animate-spin rounded-sm border-2 border-white border-t-transparent" />
+                    <span class="inline-block h-3.5 w-3.5 animate-spin rounded-md border-2 border-white border-t-transparent" />
                   }
                 >
                   <Icon
@@ -244,18 +244,18 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
                   placeholder="e.g. 77th JSOC"
                   value={query()}
                   onInput={(e) => setQuery(e.currentTarget.value)}
-                  class="border-steel-300 text-ink-900 placeholder-steel-400 mt-1.5 w-full rounded-sm border bg-white px-3 py-2 text-sm focus:border-olive-600 focus:outline-none"
+                  class="border-steel-300 text-ink-900 placeholder-steel-400 mt-1.5 w-full rounded-md border bg-white px-3 py-2 text-sm focus:border-olive-600 focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={!canSearch()}
-                class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 inline-flex items-center gap-2 rounded-sm px-4 py-2 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed"
+                class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed"
               >
                 <Show
                   when={!busy()}
                   fallback={
-                    <span class="inline-block h-3.5 w-3.5 animate-spin rounded-sm border-2 border-white border-t-transparent" />
+                    <span class="inline-block h-3.5 w-3.5 animate-spin rounded-md border-2 border-white border-t-transparent" />
                   }
                 >
                   <Icon
@@ -277,7 +277,7 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
                     </p>
                   }
                 >
-                  <ul class="border-steel-200 divide-steel-100 mt-4 max-h-56 divide-y overflow-y-auto border">
+                  <ul class="border-steel-200 divide-steel-100 mt-4 max-h-56 divide-y overflow-y-auto rounded-md border">
                     <For each={servers()}>
                       {(server) => (
                         <li>
@@ -315,7 +315,7 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
           </Show>
 
           <Show when={error()}>
-            <div class="mt-4 flex items-start gap-2 rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+            <div class="mt-4 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
               <Icon
                 path={exclamationTriangle}
                 class="mt-0.5 h-4 w-4 shrink-0"
@@ -326,7 +326,7 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
 
           <Show when={result()}>
             {(server) => (
-              <div class="border-steel-200 mt-5 rounded-sm border">
+              <div class="border-steel-200 mt-5 rounded-md border">
                 {/* Server summary */}
                 <div class="border-steel-200 bg-steel-50 border-b px-4 py-3">
                   <p class="text-ink-900 truncate text-sm font-semibold">
@@ -392,7 +392,7 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
                   {/* Optional chaining: tolerate an older API that doesn't
                       send the dependency fields yet (deploy skew). */}
                   <Show when={(server().dependencyMods?.length ?? 0) > 0}>
-                    <details class="border-steel-200 bg-steel-50 mt-3 rounded-sm border px-3 py-2">
+                    <details class="border-steel-200 bg-steel-50 mt-3 rounded-md border px-3 py-2">
                       <summary class="text-steel-600 cursor-pointer text-xs">
                         {server().dependencyMods.length} dependenc
                         {server().dependencyMods.length === 1
@@ -437,7 +437,7 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
           <button
             type="button"
             onClick={() => props.onClose()}
-            class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-sm border bg-white px-4 py-2 text-sm font-medium"
+            class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-md border bg-white px-4 py-2 text-sm font-medium"
           >
             Cancel
           </button>
@@ -445,7 +445,7 @@ export function CopyFromServerModal(props: CopyFromServerModalProps) {
             <button
               type="button"
               onClick={handleUse}
-              class="bg-ink-900 hover:bg-ink-800 inline-flex items-center gap-2 rounded-sm px-5 py-2 text-sm font-medium text-white"
+              class="bg-ink-900 hover:bg-ink-800 inline-flex items-center gap-2 rounded-md px-5 py-2 text-sm font-medium text-white"
             >
               <Icon
                 path={check}

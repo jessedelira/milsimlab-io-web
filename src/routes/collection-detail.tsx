@@ -121,7 +121,7 @@ export function CollectionDetailPage() {
               <button
                 type="button"
                 onClick={() => navigate('/collections')}
-                class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-sm px-5 py-2.5 text-sm font-semibold text-white"
+                class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold text-white"
               >
                 <Icon
                   path={arrowLeft}
@@ -170,7 +170,7 @@ export function CollectionDetailPage() {
                     <button
                       type="button"
                       onClick={() => void handleDeleteCollection()}
-                      class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-sm border bg-white px-3 py-1.5 text-xs font-semibold hover:text-red-700"
+                      class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-md border bg-white px-3 py-1.5 text-xs font-semibold hover:text-red-700"
                     >
                       Delete collection
                     </button>
@@ -188,7 +188,7 @@ export function CollectionDetailPage() {
                   <Show
                     when={collection.configs.length > 0}
                     fallback={
-                      <div class="border-steel-300 text-steel-600 rounded-sm border border-dashed bg-white p-8 text-center text-sm">
+                      <div class="border-steel-300 text-steel-600 rounded-md border border-dashed bg-white p-8 text-center text-sm">
                         <Show
                           when={isPaid()}
                           fallback={
@@ -236,13 +236,13 @@ export function CollectionDetailPage() {
                         placeholder="Search by username..."
                         value={memberSearch()}
                         onInput={(e) => setMemberSearch(e.currentTarget.value)}
-                        class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-sm border bg-white py-2 pr-8 pl-9 text-sm focus:outline-none"
+                        class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-md border bg-white py-2 pr-8 pl-9 text-sm focus:outline-none"
                       />
                       <Show when={memberSearch() !== ''}>
                         <button
                           type="button"
                           onClick={() => setMemberSearch('')}
-                          class="text-steel-400 hover:bg-steel-100 hover:text-ink-900 absolute top-1/2 right-2 -translate-y-1/2 rounded-sm p-1"
+                          class="text-steel-400 hover:bg-steel-100 hover:text-ink-900 absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1"
                           aria-label="Clear search"
                         >
                           <Icon
@@ -253,7 +253,7 @@ export function CollectionDetailPage() {
                       </Show>
                     </div>
                   </Show>
-                  <ul class="divide-steel-200 border-steel-200 divide-y overflow-hidden rounded-sm border bg-white">
+                  <ul class="divide-steel-200 border-steel-200 divide-y overflow-hidden rounded-md border bg-white">
                     <For
                       each={collection.members.filter((m) => {
                         const q = memberSearch().trim().toLowerCase()
@@ -269,7 +269,7 @@ export function CollectionDetailPage() {
                                 {m.username}
                               </span>
                               <Show when={m.userId === collection.ownerId}>
-                                <span class="tac-label rounded-sm border border-olive-600 px-2 py-0.5 text-olive-600">
+                                <span class="tac-label rounded-md border border-olive-600 px-2 py-0.5 text-olive-600">
                                   Owner
                                 </span>
                               </Show>
@@ -278,7 +278,7 @@ export function CollectionDetailPage() {
                                   !m.canEdit && m.userId !== collection.ownerId
                                 }
                               >
-                                <span class="tac-label border-steel-300 text-steel-500 rounded-sm border px-2 py-0.5">
+                                <span class="tac-label border-steel-300 text-steel-500 rounded-md border px-2 py-0.5">
                                   Read-only
                                 </span>
                               </Show>
@@ -291,7 +291,7 @@ export function CollectionDetailPage() {
                               type="button"
                               onClick={() => void handleRemoveMember(m.userId)}
                               title="Remove member"
-                              class="text-steel-400 hover:bg-steel-100 inline-flex h-7 w-7 items-center justify-center rounded-sm hover:text-red-700"
+                              class="text-steel-400 hover:bg-steel-100 inline-flex h-7 w-7 items-center justify-center rounded-md hover:text-red-700"
                             >
                               <Icon
                                 path={xMark}
@@ -311,7 +311,7 @@ export function CollectionDetailPage() {
                     <h2 class="tac-label border-steel-200 text-steel-500 mb-3 border-b pb-2">
                       Pending invitations ({collection.pendingInvites.length})
                     </h2>
-                    <ul class="divide-steel-200 border-steel-200 divide-y overflow-hidden rounded-sm border bg-white">
+                    <ul class="divide-steel-200 border-steel-200 divide-y overflow-hidden rounded-md border bg-white">
                       <For each={collection.pendingInvites}>
                         {(p) => (
                           <li class="flex items-center justify-between gap-3 px-5 py-3">
@@ -333,7 +333,7 @@ export function CollectionDetailPage() {
                               type="button"
                               onClick={() => void handleRemoveMember(p.userId)}
                               title="Cancel invitation"
-                              class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-sm border bg-white px-3 py-1.5 text-xs font-semibold"
+                              class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-md border bg-white px-3 py-1.5 text-xs font-semibold"
                             >
                               Cancel
                             </button>
@@ -352,7 +352,7 @@ export function CollectionDetailPage() {
                     </h2>
                     <form
                       onSubmit={handleInvite}
-                      class="border-steel-200 rounded-sm border bg-white p-5"
+                      class="border-steel-200 rounded-md border bg-white p-5"
                     >
                       <div class="flex gap-2">
                         <input
@@ -363,12 +363,12 @@ export function CollectionDetailPage() {
                             setInviteError(undefined)
                           }}
                           placeholder="username"
-                          class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-sm border bg-white px-4 py-2 text-sm focus:outline-none"
+                          class="border-steel-300 text-ink-900 focus:border-ink-900 w-full rounded-md border bg-white px-4 py-2 text-sm focus:outline-none"
                         />
                         <button
                           type="submit"
                           disabled={inviting() || inviteValue().trim() === ''}
-                          class="bg-ink-900 hover:bg-ink-800 inline-flex shrink-0 items-center gap-1.5 rounded-sm px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                          class="bg-ink-900 hover:bg-ink-800 inline-flex shrink-0 items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <Icon
                             path={plus}
@@ -417,7 +417,7 @@ function CollectionConfigsTable(props: {
   onDeleted: () => void
 }) {
   return (
-    <div class="border-steel-200 overflow-hidden rounded-sm border">
+    <div class="border-steel-200 overflow-hidden rounded-md border">
       {/* Column header */}
       <div class="tac-label border-steel-200 bg-steel-50 text-steel-500 hidden border-b px-6 py-3 sm:grid sm:grid-cols-12 sm:gap-4">
         <div class="sm:col-span-5 lg:col-span-4">Config</div>
@@ -460,7 +460,7 @@ function CollectionConfigRow(props: {
     >
       {/* Config name + scenario path */}
       <div class="col-span-12 flex items-center gap-3 sm:col-span-5 lg:col-span-4">
-        <div class="bg-steel-50 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-olive-600">
+        <div class="bg-steel-50 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-olive-600">
           <Icon
             path={serverStack}
             class="h-5 w-5"
@@ -509,7 +509,7 @@ function CollectionConfigRow(props: {
 
       {/* Platform, hidden until lg to match /home */}
       <div class="hidden lg:col-span-2 lg:block">
-        <span class="tac-label border-steel-300 text-steel-600 inline-flex items-center gap-1 rounded-sm border px-2 py-0.5">
+        <span class="tac-label border-steel-300 text-steel-600 inline-flex items-center gap-1 rounded-md border px-2 py-0.5">
           <Icon
             path={globeAlt}
             class="text-steel-400 h-3 w-3"
@@ -576,7 +576,7 @@ function DeleteCollectionConfigButton(props: {
       disabled={busy()}
       title="Delete config"
       aria-label={`Delete ${props.config.name}`}
-      class="text-steel-600 hover:bg-steel-100 inline-flex h-8 w-8 items-center justify-center rounded-sm bg-white transition-colors hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+      class="text-steel-600 hover:bg-steel-100 inline-flex h-8 w-8 items-center justify-center rounded-md bg-white transition-colors hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Icon
         path={trash}
@@ -617,7 +617,7 @@ function CopyJsonButton(props: { config: CollectionConfig }) {
       disabled={busy()}
       title={copied() ? 'Copied!' : 'Copy serverconfig.json'}
       aria-label={`Copy ${props.config.name} as JSON`}
-      class={`inline-flex h-8 w-8 items-center justify-center rounded-sm transition-colors disabled:cursor-not-allowed ${
+      class={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors disabled:cursor-not-allowed ${
         copied()
           ? 'bg-olive-100 text-olive-700'
           : 'text-steel-600 hover:bg-steel-100 hover:text-ink-900 bg-white'
@@ -664,7 +664,7 @@ function CopyToPersonalButton(props: { config: CollectionConfig }) {
           : 'Copy to my personal library'
       }
       aria-label={`Copy ${props.config.name} to your personal library`}
-      class={`inline-flex h-8 w-8 items-center justify-center rounded-sm transition-colors disabled:cursor-not-allowed ${
+      class={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors disabled:cursor-not-allowed ${
         copied()
           ? 'bg-olive-100 text-olive-700'
           : 'text-steel-600 hover:bg-steel-100 hover:text-ink-900 bg-white'

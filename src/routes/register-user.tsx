@@ -67,7 +67,7 @@ export function RegisterUserPage() {
             <nav class="flex items-center gap-1">
               <A
                 href="/login"
-                class="tac-label text-steel-300 rounded-sm px-4 py-2 hover:text-white"
+                class="tac-label text-steel-300 rounded-md px-4 py-2 hover:text-white"
               >
                 Sign in
               </A>
@@ -90,7 +90,7 @@ export function RegisterUserPage() {
             class="mt-10 space-y-6"
             onSubmit={handleSubmit}
           >
-            <div class="border-steel-200 space-y-3 rounded-sm border bg-white p-6">
+            <div class="border-steel-200 space-y-3 rounded-md border bg-white p-6">
               <label
                 class="tac-label text-steel-500 block"
                 for="username"
@@ -107,7 +107,7 @@ export function RegisterUserPage() {
                 }}
                 placeholder="yourcallsign"
                 id="username"
-                class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-sm border bg-white px-4 py-3 focus:outline-none"
+                class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-md border bg-white px-4 py-3 focus:outline-none"
                 required
               />
 
@@ -128,7 +128,7 @@ export function RegisterUserPage() {
                 placeholder="you@example.com"
                 id="email"
                 autocomplete="email"
-                class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-sm border bg-white px-4 py-3 focus:outline-none"
+                class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-md border bg-white px-4 py-3 focus:outline-none"
                 required
               />
 
@@ -151,7 +151,7 @@ export function RegisterUserPage() {
             </div>
 
             <button
-              class="w-full rounded-sm bg-olive-600 px-6 py-3 text-base font-bold tracking-tight text-white uppercase hover:bg-olive-700"
+              class="w-full rounded-md bg-olive-600 px-6 py-3 text-base font-bold tracking-tight text-white uppercase hover:bg-olive-700"
               type="submit"
             >
               Create account

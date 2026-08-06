@@ -21,7 +21,7 @@ export function NavigationBar() {
           class="flex items-center gap-2.5"
         >
           {/* Squared insignia mark instead of a soft rounded logo. */}
-          <span class="bg-ink-900 font-display flex h-7 w-7 items-center justify-center text-[13px] font-black text-white">
+          <span class="bg-ink-900 font-display flex h-7 w-7 items-center justify-center rounded-md text-[13px] font-black text-white">
             ML
           </span>
           <span class="font-display text-ink-900 text-[15px] font-extrabold tracking-tight uppercase">
@@ -39,7 +39,7 @@ export function NavigationBar() {
           <button
             onClick={handleSignOut}
             type="button"
-            class="tac-label rounded-md border border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800 px-3 py-2 transition-colors"
+            class="tac-label rounded-md border border-red-300 px-3 py-2 text-red-700 transition-colors hover:bg-red-50 hover:text-red-800"
           >
             Sign out
           </button>

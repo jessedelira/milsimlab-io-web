@@ -65,6 +65,15 @@
     font-family: var(--font-display);
     letter-spacing: -0.01em;
   }
+
+  /* Softened corners: interactive elements default to a slight radius even
+     when no rounded-* utility is set; utilities still override. */
+  button,
+  input,
+  select,
+  textarea {
+    border-radius: 0.375rem;
+  }
 }
 
 /* Coordinate/eyebrow label — squared, monospace, lightly tracked. Replaces

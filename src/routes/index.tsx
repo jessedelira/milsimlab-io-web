@@ -75,7 +75,7 @@ export function LandingPage() {
             </A>
             <A
               href="/register"
-              class="tac-label rounded-sm bg-olive-600 px-4 py-2.5 text-white hover:bg-olive-500"
+              class="tac-label rounded-md bg-olive-600 px-4 py-2.5 text-white hover:bg-olive-500"
             >
               Get started
             </A>
@@ -131,7 +131,7 @@ export function LandingPage() {
             </p>
           </div>
 
-          <div class="border-steel-200 bg-steel-200 mt-12 grid gap-px overflow-hidden border sm:grid-cols-2 lg:grid-cols-3">
+          <div class="border-steel-200 bg-steel-200 mt-12 grid gap-px overflow-hidden rounded-md border sm:grid-cols-2 lg:grid-cols-3">
             <FeatureCard
               index="A-01"
               icon={puzzlePiece}
@@ -172,9 +172,9 @@ export function LandingPage() {
             </div>
 
             {/* Faux read-only briefing link */}
-            <div class="border-ink-800 bg-ink-900 border p-6">
+            <div class="border-ink-800 bg-ink-900 rounded-md border p-6">
               <p class="tac-label text-steel-500">Read-only briefing</p>
-              <div class="border-ink-800 bg-ink-950 mt-3 flex items-center gap-2 overflow-hidden border px-3 py-2.5 font-mono text-sm text-olive-300">
+              <div class="border-ink-800 bg-ink-950 mt-3 flex items-center gap-2 overflow-hidden rounded-md border px-3 py-2.5 font-mono text-sm text-olive-300">
                 <Icon
                   path={documentDuplicate}
                   class="text-steel-500 h-4 w-4 shrink-0"
@@ -213,7 +213,7 @@ export function LandingPage() {
             </p>
           </div>
 
-          <div class="border-steel-200 bg-steel-200 mx-auto mt-12 max-w-md overflow-hidden border">
+          <div class="border-steel-200 bg-steel-200 mx-auto mt-12 max-w-md overflow-hidden rounded-md border">
             <PricingCard
               tier="Pro"
               price="$4.99"
@@ -290,7 +290,7 @@ export function LandingPage() {
           <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <A
               href="/register"
-              class="tac-label inline-flex items-center justify-center gap-2 rounded-sm bg-olive-600 px-7 py-4 text-white hover:bg-olive-500"
+              class="tac-label inline-flex items-center justify-center gap-2 rounded-md bg-olive-600 px-7 py-4 text-white hover:bg-olive-500"
             >
               Start your free trial
               <Icon
@@ -405,7 +405,7 @@ function FeatureCard(props: FeatureCardProps) {
 
 function ConfigStackMockup() {
   return (
-    <div class="border-ink-800 bg-ink-900 border shadow-2xl">
+    <div class="border-ink-800 bg-ink-900 rounded-md border shadow-2xl">
       {/* Card header */}
       <div class="border-ink-800 flex items-center justify-between border-b px-6 py-4">
         <div class="flex items-center gap-3">
@@ -424,7 +424,7 @@ function ConfigStackMockup() {
             </div>
           </div>
         </div>
-        <span class="tac-label border border-olive-600 px-2 py-1 text-olive-400">
+        <span class="tac-label rounded-md border border-olive-600 px-2 py-1 text-olive-400">
           Live
         </span>
       </div>
@@ -476,7 +476,7 @@ function ConfigRow(props: { label: string; value: string; badge?: string }) {
       <span class="flex items-center gap-2">
         <span class="text-steel-100 font-mono text-xs">{props.value}</span>
         {props.badge && (
-          <span class="tac-label border border-olive-600 px-1.5 py-0.5 text-olive-400">
+          <span class="tac-label rounded-md border border-olive-600 px-1.5 py-0.5 text-olive-400">
             {props.badge}
           </span>
         )}
@@ -517,7 +517,7 @@ function PricingCard(props: {
           {props.tier}
         </h3>
         {props.badge && (
-          <span class="tac-label border border-olive-500 px-2 py-1 text-olive-500">
+          <span class="tac-label rounded-md border border-olive-500 px-2 py-1 text-olive-500">
             {props.badge}
           </span>
         )}
@@ -559,7 +559,7 @@ function PricingCard(props: {
 
       <A
         href={props.ctaHref}
-        class={`tac-label mt-7 inline-flex w-full items-center justify-center rounded-sm px-5 py-3.5 ${
+        class={`tac-label mt-7 inline-flex w-full items-center justify-center rounded-md px-5 py-3.5 ${
           props.highlighted
             ? 'bg-olive-600 text-white hover:bg-olive-500'
             : 'bg-ink-900 hover:bg-ink-800 text-white'

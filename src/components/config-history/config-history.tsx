@@ -25,7 +25,7 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
         onClick={() => props.onClose()}
       />
 
-      <div class="border-steel-300 relative z-50 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-sm border bg-white shadow-xl">
+      <div class="border-steel-300 relative z-50 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-md border bg-white shadow-xl">
         {/* Header */}
         <div class="border-steel-200 flex items-start justify-between border-b px-6 py-5">
           <div>
@@ -39,7 +39,7 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
           <button
             type="button"
             onClick={() => props.onClose()}
-            class="text-steel-400 hover:bg-steel-100 hover:text-steel-700 rounded-sm p-1.5"
+            class="text-steel-400 hover:bg-steel-100 hover:text-steel-700 rounded-md p-1.5"
             aria-label="Close"
           >
             <Icon
@@ -76,7 +76,7 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
                   <For each={revisions()}>
                     {(rev) => (
                       <li class="relative">
-                        <span class="absolute top-1 -left-[27px] flex h-4 w-4 items-center justify-center rounded-sm bg-white">
+                        <span class="absolute top-1 -left-[27px] flex h-4 w-4 items-center justify-center rounded-md bg-white">
                           <Icon
                             path={clock}
                             class="text-steel-500 h-3 w-3"

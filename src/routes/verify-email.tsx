@@ -92,7 +92,7 @@ export function VerifyEmailPage() {
 
       <main class="mx-auto flex max-w-md flex-col px-6 pt-12 pb-24">
         <div class="text-center">
-          <div class="tac-label border-steel-300 text-steel-600 mb-6 inline-flex items-center border bg-white px-3 py-1.5">
+          <div class="tac-label border-steel-300 text-steel-600 mb-6 inline-flex items-center rounded-md border bg-white px-3 py-1.5">
             Verify your email
           </div>
           <h1 class="text-ink-900 text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">
@@ -109,7 +109,7 @@ export function VerifyEmailPage() {
           class="mt-10 space-y-4"
           onSubmit={handleSubmit}
         >
-          <div class="border-steel-200 rounded-sm border bg-white p-6">
+          <div class="border-steel-200 rounded-md border bg-white p-6">
             <label
               class="tac-label text-steel-500 block"
               for="code"
@@ -130,7 +130,7 @@ export function VerifyEmailPage() {
                 setCode(next)
                 if (error()) setError(undefined)
               }}
-              class="border-steel-300 bg-steel-50 text-ink-900 focus:border-ink-900 mt-2 w-full rounded-sm border px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] focus:bg-white focus:outline-none"
+              class="border-steel-300 bg-steel-50 text-ink-900 focus:border-ink-900 mt-2 w-full rounded-md border px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] focus:bg-white focus:outline-none"
               placeholder="000000"
               autofocus
             />
@@ -143,7 +143,7 @@ export function VerifyEmailPage() {
           </div>
 
           <button
-            class="bg-ink-900 hover:bg-ink-800 w-full rounded-sm px-6 py-3 text-base font-bold tracking-tight text-white uppercase disabled:cursor-not-allowed disabled:opacity-50"
+            class="bg-ink-900 hover:bg-ink-800 w-full rounded-md px-6 py-3 text-base font-bold tracking-tight text-white uppercase disabled:cursor-not-allowed disabled:opacity-50"
             type="submit"
             disabled={submitting() || code().length !== 6}
           >

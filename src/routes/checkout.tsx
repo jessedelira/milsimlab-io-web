@@ -44,7 +44,7 @@ export function CheckoutPage() {
               <button
                 type="button"
                 onClick={() => navigate('/home')}
-                class="bg-ink-900 hover:bg-ink-800 mt-6 rounded-sm px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase"
+                class="bg-ink-900 hover:bg-ink-800 mt-6 rounded-md px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase"
               >
                 Back to home
               </button>

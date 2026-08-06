@@ -195,7 +195,7 @@ export function Home() {
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button
-              class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex items-center justify-center gap-2 border bg-white px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+              class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex items-center justify-center gap-2 rounded-md border bg-white px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
               type="button"
               disabled={!isVerified()}
               title={
@@ -212,7 +212,7 @@ export function Home() {
               Import configs
             </button>
             <button
-              class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex items-center justify-center gap-2 border bg-white px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+              class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex items-center justify-center gap-2 rounded-md border bg-white px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
               type="button"
               disabled={!canCreate()}
               title={
@@ -342,7 +342,7 @@ function StatusFilterTabs(props: {
             <button
               type="button"
               onClick={() => props.onChange(tab.value)}
-              class={`tac-label inline-flex items-center gap-2 border px-3 py-1.5 transition-colors ${
+              class={`tac-label inline-flex items-center gap-2 rounded-md border px-3 py-1.5 transition-colors ${
                 isActive()
                   ? 'border-ink-900 bg-ink-900 text-white'
                   : 'border-steel-300 text-steel-700 hover:bg-steel-100 bg-white'
@@ -376,7 +376,7 @@ function SearchInput(props: { value: string; onInput: Setter<string> }) {
         placeholder="Search by name..."
         value={props.value}
         onInput={(e) => props.onInput(e.currentTarget.value)}
-        class="border-steel-300 text-ink-900 placeholder-steel-400 w-full rounded-sm border bg-white py-2 pr-8 pl-9 text-sm focus:border-olive-600 focus:outline-none"
+        class="border-steel-300 text-ink-900 placeholder-steel-400 w-full rounded-md border bg-white py-2 pr-8 pl-9 text-sm focus:border-olive-600 focus:outline-none"
       />
       <Show when={props.value !== ''}>
         <button
@@ -397,7 +397,7 @@ function SearchInput(props: { value: string; onInput: Setter<string> }) {
 
 function ListView(props: { configs: SavedConfig[]; onDeleted: () => void }) {
   return (
-    <div class="border-steel-200 mt-6 overflow-hidden border">
+    <div class="border-steel-200 mt-6 overflow-hidden rounded-md border">
       {/* Column header */}
       <div class="tac-label border-steel-200 bg-steel-100 text-steel-500 hidden border-b px-6 py-3 sm:grid sm:grid-cols-12 sm:gap-4">
         <div class="sm:col-span-5 lg:col-span-4">Config</div>
@@ -433,7 +433,7 @@ function ListRow(props: { config: SavedConfig; onDeleted: () => void }) {
     >
       {/* Config name + scenario path */}
       <div class="col-span-12 flex items-center gap-3 sm:col-span-5 lg:col-span-4">
-        <div class="bg-steel-100 text-steel-600 flex h-9 w-9 shrink-0 items-center justify-center">
+        <div class="bg-steel-100 text-steel-600 flex h-9 w-9 shrink-0 items-center justify-center rounded-md">
           <Icon
             path={serverStack}
             class="h-5 w-5"
@@ -537,7 +537,7 @@ function DeleteConfigButton(props: {
       disabled={busy()}
       title="Delete config"
       aria-label={`Delete ${props.config.name}`}
-      class="text-steel-600 inline-flex h-8 w-8 items-center justify-center bg-white transition-colors hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+      class="text-steel-600 inline-flex h-8 w-8 items-center justify-center rounded-md bg-white transition-colors hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Icon
         path={trash}
@@ -619,12 +619,12 @@ function DuplicateConfigButton(props: { config: SavedConfig }) {
       disabled={busy()}
       title="Duplicate as new config"
       aria-label={`Duplicate ${props.config.name} as a new config`}
-      class="text-steel-600 hover:bg-steel-100 hover:text-ink-900 inline-flex h-8 w-8 items-center justify-center bg-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+      class="text-steel-600 hover:bg-steel-100 hover:text-ink-900 inline-flex h-8 w-8 items-center justify-center rounded-md bg-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Show
         when={!busy()}
         fallback={
-          <span class="border-steel-500 inline-block h-3.5 w-3.5 animate-spin rounded-sm border-2 border-t-transparent" />
+          <span class="border-steel-500 inline-block h-3.5 w-3.5 animate-spin rounded-md border-2 border-t-transparent" />
         }
       >
         <Icon
@@ -656,9 +656,9 @@ function PendingInvitationsBanner(props: { count: number }) {
   return (
     <A
       href="/collections"
-      class="border-steel-200 text-ink-900 hover:bg-steel-50 mb-8 flex items-center gap-3 border border-l-2 border-l-olive-600 bg-white px-5 py-4 text-sm transition-colors"
+      class="border-steel-200 text-ink-900 hover:bg-steel-50 mb-8 flex items-center gap-3 rounded-md border border-l-2 border-l-olive-600 bg-white px-5 py-4 text-sm transition-colors"
     >
-      <div class="bg-steel-100 text-steel-600 flex h-9 w-9 shrink-0 items-center justify-center">
+      <div class="bg-steel-100 text-steel-600 flex h-9 w-9 shrink-0 items-center justify-center rounded-md">
         <Icon
           path={envelope}
           class="h-5 w-5"
@@ -680,7 +680,7 @@ function TrialBanner(props: { daysLeft: number; onSubscribe: () => void }) {
     return `${d} days left in your free trial.`
   }
   return (
-    <div class="border-steel-200 text-ink-900 mb-8 flex flex-col gap-3 border border-l-2 border-l-olive-600 bg-white px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+    <div class="border-steel-200 text-ink-900 mb-8 flex flex-col gap-3 rounded-md border border-l-2 border-l-olive-600 bg-white px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="tac-label text-olive-600">Free trial</p>
         <p class="mt-1.5 font-semibold">{label()}</p>
@@ -702,7 +702,7 @@ function TrialBanner(props: { daysLeft: number; onSubscribe: () => void }) {
 
 function ReadOnlyBanner(props: { onSubscribe: () => void }) {
   return (
-    <div class="border-steel-200 border-l-brass-500 text-ink-900 mb-8 flex flex-col gap-3 border border-l-2 bg-white px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+    <div class="border-steel-200 border-l-brass-500 text-ink-900 mb-8 flex flex-col gap-3 rounded-md border border-l-2 bg-white px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p class="tac-label text-brass-600">Read-only</p>
         <p class="mt-1.5 font-semibold">Your free trial has ended.</p>
@@ -741,8 +741,8 @@ function StatusBadge(props: { status: ConfigStatus }) {
 
 function NoMatchesState(props: { onClear: () => void }) {
   return (
-    <div class="border-steel-300 mt-12 border border-dashed bg-white p-12 text-center">
-      <div class="bg-steel-100 text-steel-500 mx-auto flex h-12 w-12 items-center justify-center">
+    <div class="border-steel-300 mt-12 rounded-md border border-dashed bg-white p-12 text-center">
+      <div class="bg-steel-100 text-steel-500 mx-auto flex h-12 w-12 items-center justify-center rounded-md">
         <Icon
           path={magnifyingGlass}
           class="h-6 w-6"
@@ -757,7 +757,7 @@ function NoMatchesState(props: { onClear: () => void }) {
       <button
         type="button"
         onClick={() => props.onClear()}
-        class="border-steel-300 text-steel-700 hover:bg-steel-100 mt-6 inline-flex items-center gap-2 border bg-white px-5 py-2.5 text-sm font-medium transition-colors"
+        class="border-steel-300 text-steel-700 hover:bg-steel-100 mt-6 inline-flex items-center gap-2 rounded-md border bg-white px-5 py-2.5 text-sm font-medium transition-colors"
       >
         Clear filters
       </button>
@@ -768,14 +768,14 @@ function NoMatchesState(props: { onClear: () => void }) {
 function PlanPill(props: { access: AccessState }) {
   if (props.access === 'subscribed') {
     return (
-      <span class="tac-label inline-flex items-center border border-olive-600 px-2 py-0.5 text-olive-700">
+      <span class="tac-label inline-flex items-center rounded-md border border-olive-600 px-2 py-0.5 text-olive-700">
         Pro
       </span>
     )
   }
   if (props.access === 'trial') {
     return (
-      <span class="tac-label border-steel-400 text-steel-600 inline-flex items-center border px-2 py-0.5">
+      <span class="tac-label border-steel-400 text-steel-600 inline-flex items-center rounded-md border px-2 py-0.5">
         Trial
       </span>
     )
@@ -786,8 +786,8 @@ function PlanPill(props: { access: AccessState }) {
 function EmptyState(props: { canCreate: boolean }) {
   const navigate = useNavigate()
   return (
-    <div class="border-steel-300 mt-12 border border-dashed bg-white p-12 text-center">
-      <div class="bg-steel-100 text-steel-500 mx-auto flex h-12 w-12 items-center justify-center">
+    <div class="border-steel-300 mt-12 rounded-md border border-dashed bg-white p-12 text-center">
+      <div class="bg-steel-100 text-steel-500 mx-auto flex h-12 w-12 items-center justify-center rounded-md">
         <Icon
           path={documentDuplicate}
           class="h-6 w-6"
@@ -823,7 +823,7 @@ function EmptyState(props: { canCreate: boolean }) {
 
 function LoadingState() {
   return (
-    <div class="border-steel-200 mt-6 border">
+    <div class="border-steel-200 mt-6 rounded-md border">
       <div class="tac-label border-steel-200 bg-steel-100 text-steel-500 border-b px-6 py-3">
         Loading…
       </div>
@@ -843,7 +843,7 @@ function LoadingState() {
 
 function ErrorState(props: { onRetry: () => void }) {
   return (
-    <div class="border-steel-200 mt-12 border border-l-2 border-l-red-600 bg-white p-8 text-center">
+    <div class="border-steel-200 mt-12 rounded-md border border-l-2 border-l-red-600 bg-white p-8 text-center">
       <p class="tac-label text-red-700">Connection error</p>
       <h2 class="font-display text-ink-900 mt-2 text-lg font-bold tracking-tight uppercase">
         Couldn't load your configs

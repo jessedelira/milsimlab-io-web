@@ -266,7 +266,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
         onClick={handleClose}
       />
 
-      <div class="border-steel-300 relative z-50 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-sm border bg-white shadow-xl">
+      <div class="border-steel-300 relative z-50 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-md border bg-white shadow-xl">
         {/* Header */}
         <div class="border-steel-200 flex items-start justify-between border-b px-6 py-5">
           <div>
@@ -283,7 +283,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
             type="button"
             onClick={handleClose}
             disabled={isImporting()}
-            class="text-steel-400 hover:bg-steel-100 hover:text-steel-700 rounded-sm p-1.5 disabled:cursor-not-allowed disabled:opacity-50"
+            class="text-steel-400 hover:bg-steel-100 hover:text-steel-700 rounded-md p-1.5 disabled:cursor-not-allowed disabled:opacity-50"
             aria-label="Close"
           >
             <Icon
@@ -311,7 +311,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
             </ul>
 
             <Show when={hitSlotLimit()}>
-              <div class="mt-5 rounded-sm border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <div class="mt-5 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                 <p class="font-semibold">
                   Imported {successCount()} of {totalCount()}.
                 </p>
@@ -321,7 +321,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
                 <button
                   type="button"
                   onClick={handleUpgrade}
-                  class="bg-ink-900 hover:bg-ink-800 mt-3 inline-flex items-center gap-2 rounded-sm px-3 py-1.5 text-xs font-medium text-white"
+                  class="bg-ink-900 hover:bg-ink-800 mt-3 inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium text-white"
                 >
                   Upgrade to Pro
                 </button>
@@ -329,7 +329,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
             </Show>
 
             <Show when={batchDone() && !hitSlotLimit() && totalCount() > 0}>
-              <div class="mt-5 rounded-sm border border-olive-300 bg-olive-100 px-4 py-3 text-sm text-olive-800">
+              <div class="mt-5 rounded-md border border-olive-300 bg-olive-100 px-4 py-3 text-sm text-olive-800">
                 <p class="font-semibold">
                   Imported {successCount()} of {totalCount()}.
                 </p>
@@ -345,7 +345,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
               type="button"
               onClick={handleClose}
               disabled={isImporting()}
-              class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-sm border bg-white px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+              class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-md border bg-white px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancel
             </button>
@@ -354,7 +354,7 @@ export function ImportConfigsModal(props: ImportConfigsModalProps) {
             <button
               type="button"
               onClick={() => props.onClose()}
-              class="bg-ink-900 hover:bg-ink-800 rounded-sm px-5 py-2 text-sm font-medium text-white"
+              class="bg-ink-900 hover:bg-ink-800 rounded-md px-5 py-2 text-sm font-medium text-white"
             >
               Done
             </button>
@@ -377,13 +377,13 @@ function Dropzone(props: {
       onDrop={(e) => props.onDrop(e)}
       onDragOver={(e) => props.onDragOver(e)}
       onDragLeave={(e) => props.onDragLeave(e)}
-      class={`flex cursor-pointer flex-col items-center justify-center rounded-sm border-2 border-dashed px-6 py-10 text-center transition-colors ${
+      class={`flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed px-6 py-10 text-center transition-colors ${
         props.isDragging
           ? 'border-ink-900 bg-steel-50'
           : 'border-steel-300 hover:bg-steel-50 bg-white'
       }`}
     >
-      <div class="bg-steel-100 text-steel-600 flex h-12 w-12 items-center justify-center rounded-sm">
+      <div class="bg-steel-100 text-steel-600 flex h-12 w-12 items-center justify-center rounded-md">
         <Icon
           path={arrowUpTray}
           class="h-6 w-6"
@@ -424,7 +424,7 @@ function ImportRowItem(props: { row: ImportRow }) {
   }
   return (
     <li
-      class={`flex items-start gap-3 rounded-sm border px-3 py-2 text-sm ${tone()}`}
+      class={`flex items-start gap-3 rounded-md border px-3 py-2 text-sm ${tone()}`}
     >
       <StatusGlyph status={props.row.status} />
       <div class="min-w-0 flex-1">
@@ -455,10 +455,10 @@ function StatusGlyph(props: { status: RowStatus }) {
         />
       </Show>
       <Show when={props.status === 'importing'}>
-        <span class="border-steel-400 inline-block h-3 w-3 animate-spin rounded-sm border-2 border-t-transparent" />
+        <span class="border-steel-400 inline-block h-3 w-3 animate-spin rounded-md border-2 border-t-transparent" />
       </Show>
       <Show when={props.status === 'pending'}>
-        <span class="bg-steel-300 inline-block h-2 w-2 rounded-sm" />
+        <span class="bg-steel-300 inline-block h-2 w-2 rounded-md" />
       </Show>
     </div>
   )
