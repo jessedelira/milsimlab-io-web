@@ -37,7 +37,7 @@ export function ShareGuidePage() {
     <div class="bg-steel-50 text-ink-900 min-h-screen">
       <header class="border-ink-800 bg-ink-950 text-steel-100 border-b">
         <div class="mx-auto flex max-w-3xl items-center gap-2.5 px-6 py-4">
-          <span class="border-brass-500 text-brass-400 flex h-7 w-7 items-center justify-center border">
+          <span class="text-brass-400 flex h-7 w-7 items-center justify-center">
             <Icon
               path={serverStack}
               class="h-4 w-4"

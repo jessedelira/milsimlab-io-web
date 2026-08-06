@@ -140,7 +140,7 @@ export function OperationGuidePage() {
                       type="button"
                       onClick={() => navigate('/home')}
                       title="Back to home"
-                      class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none border"
+                      class="text-steel-700 hover:bg-steel-100 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none"
                     >
                       <Icon
                         path={arrowLeft}

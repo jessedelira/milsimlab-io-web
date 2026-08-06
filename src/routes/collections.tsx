@@ -117,7 +117,7 @@ export function CollectionsPage() {
                 {(inv) => (
                   <li class="border-steel-200 flex flex-col gap-3 rounded-sm border bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex items-start gap-3">
-                      <div class="border-steel-200 bg-steel-50 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border text-olive-600">
+                      <div class="bg-steel-50 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-olive-600">
                         <Icon
                           path={envelope}
                           class="h-5 w-5"
@@ -298,7 +298,7 @@ export function CollectionsPage() {
 function EmptyState(props: { canCreate: boolean }) {
   return (
     <div class="border-steel-300 rounded-sm border border-dashed bg-white p-12 text-center">
-      <div class="border-steel-200 bg-steel-50 text-steel-400 mx-auto flex h-12 w-12 items-center justify-center rounded-sm border">
+      <div class="bg-steel-50 text-steel-400 mx-auto flex h-12 w-12 items-center justify-center rounded-sm">
         <Icon
           path={userGroup}
           class="h-6 w-6"

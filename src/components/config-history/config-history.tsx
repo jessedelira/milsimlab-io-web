@@ -76,7 +76,7 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
                   <For each={revisions()}>
                     {(rev) => (
                       <li class="relative">
-                        <span class="border-steel-300 absolute top-1 -left-[27px] flex h-4 w-4 items-center justify-center rounded-none border bg-white">
+                        <span class="absolute top-1 -left-[27px] flex h-4 w-4 items-center justify-center rounded-none bg-white">
                           <Icon
                             path={clock}
                             class="text-steel-500 h-3 w-3"
