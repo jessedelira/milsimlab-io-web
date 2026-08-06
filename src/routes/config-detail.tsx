@@ -499,7 +499,7 @@ export function ConfigEditor(props: {
             <button
               type="button"
               onClick={() => props.onBack()}
-              class="border-steel-300 text-steel-600 hover:bg-steel-100 hover:text-ink-900 inline-flex h-9 w-9 items-center justify-center rounded-none border bg-white"
+              class="text-steel-600 hover:bg-steel-100 hover:text-ink-900 inline-flex h-9 w-9 items-center justify-center rounded-none bg-white"
               aria-label="Back to configs"
             >
               <Icon
@@ -593,7 +593,7 @@ export function ConfigEditor(props: {
                 onClick={() => setShowHistory(true)}
                 title="Revision history"
                 aria-label="Revision history"
-                class="border-steel-300 text-steel-600 hover:bg-steel-100 hover:text-ink-900 hidden h-8 w-8 items-center justify-center rounded-none border bg-white sm:inline-flex"
+                class="text-steel-600 hover:bg-steel-100 hover:text-ink-900 hidden h-8 w-8 items-center justify-center rounded-none bg-white sm:inline-flex"
               >
                 <Icon
                   path={clock}

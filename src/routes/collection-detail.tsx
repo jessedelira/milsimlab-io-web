@@ -460,7 +460,7 @@ function CollectionConfigRow(props: {
     >
       {/* Config name + scenario path */}
       <div class="col-span-12 flex items-center gap-3 sm:col-span-5 lg:col-span-4">
-        <div class="border-steel-200 bg-steel-50 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border text-olive-600">
+        <div class="bg-steel-50 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-olive-600">
           <Icon
             path={serverStack}
             class="h-5 w-5"
@@ -576,7 +576,7 @@ function DeleteCollectionConfigButton(props: {
       disabled={busy()}
       title="Delete config"
       aria-label={`Delete ${props.config.name}`}
-      class="border-steel-300 text-steel-600 hover:bg-steel-100 inline-flex h-8 w-8 items-center justify-center rounded-none border bg-white transition-colors hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+      class="text-steel-600 hover:bg-steel-100 inline-flex h-8 w-8 items-center justify-center rounded-none bg-white transition-colors hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Icon
         path={trash}
@@ -617,10 +617,10 @@ function CopyJsonButton(props: { config: CollectionConfig }) {
       disabled={busy()}
       title={copied() ? 'Copied!' : 'Copy serverconfig.json'}
       aria-label={`Copy ${props.config.name} as JSON`}
-      class={`inline-flex h-8 w-8 items-center justify-center rounded-none border transition-colors disabled:cursor-not-allowed ${
+      class={`inline-flex h-8 w-8 items-center justify-center rounded-none transition-colors disabled:cursor-not-allowed ${
         copied()
-          ? 'border-olive-600 bg-olive-100 text-olive-700'
-          : 'border-steel-300 text-steel-600 hover:bg-steel-100 hover:text-ink-900 bg-white'
+          ? 'bg-olive-100 text-olive-700'
+          : 'text-steel-600 hover:bg-steel-100 hover:text-ink-900 bg-white'
       }`}
     >
       <Icon
@@ -664,10 +664,10 @@ function CopyToPersonalButton(props: { config: CollectionConfig }) {
           : 'Copy to my personal library'
       }
       aria-label={`Copy ${props.config.name} to your personal library`}
-      class={`inline-flex h-8 w-8 items-center justify-center rounded-none border transition-colors disabled:cursor-not-allowed ${
+      class={`inline-flex h-8 w-8 items-center justify-center rounded-none transition-colors disabled:cursor-not-allowed ${
         copied()
-          ? 'border-olive-600 bg-olive-100 text-olive-700'
-          : 'border-steel-300 text-steel-600 hover:bg-steel-100 hover:text-ink-900 bg-white'
+          ? 'bg-olive-100 text-olive-700'
+          : 'text-steel-600 hover:bg-steel-100 hover:text-ink-900 bg-white'
       }`}
     >
       <Icon

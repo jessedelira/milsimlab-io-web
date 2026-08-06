@@ -433,7 +433,7 @@ function ListRow(props: { config: SavedConfig; onDeleted: () => void }) {
     >
       {/* Config name + scenario path */}
       <div class="col-span-12 flex items-center gap-3 sm:col-span-5 lg:col-span-4">
-        <div class="border-steel-200 bg-steel-100 text-steel-600 flex h-9 w-9 shrink-0 items-center justify-center border">
+        <div class="bg-steel-100 text-steel-600 flex h-9 w-9 shrink-0 items-center justify-center">
           <Icon
             path={serverStack}
             class="h-5 w-5"
@@ -537,7 +537,7 @@ function DeleteConfigButton(props: {
       disabled={busy()}
       title="Delete config"
       aria-label={`Delete ${props.config.name}`}
-      class="border-steel-300 text-steel-600 inline-flex h-8 w-8 items-center justify-center border bg-white transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+      class="text-steel-600 inline-flex h-8 w-8 items-center justify-center bg-white transition-colors hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Icon
         path={trash}
@@ -578,10 +578,10 @@ function CopyConfigButton(props: { config: SavedConfig }) {
       disabled={busy()}
       title={copied() ? 'Copied!' : 'Copy serverconfig.json'}
       aria-label={`Copy ${props.config.name} as JSON`}
-      class={`inline-flex h-8 w-8 items-center justify-center border transition-colors disabled:cursor-not-allowed ${
+      class={`inline-flex h-8 w-8 items-center justify-center transition-colors disabled:cursor-not-allowed ${
         copied()
-          ? 'border-olive-300 bg-olive-100 text-olive-700'
-          : 'border-steel-300 text-steel-600 hover:bg-steel-100 hover:text-ink-900 bg-white'
+          ? 'bg-olive-100 text-olive-700'
+          : 'text-steel-600 hover:bg-steel-100 hover:text-ink-900 bg-white'
       }`}
     >
       <Icon
@@ -619,7 +619,7 @@ function DuplicateConfigButton(props: { config: SavedConfig }) {
       disabled={busy()}
       title="Duplicate as new config"
       aria-label={`Duplicate ${props.config.name} as a new config`}
-      class="border-steel-300 text-steel-600 hover:bg-steel-100 hover:text-ink-900 inline-flex h-8 w-8 items-center justify-center border bg-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+      class="text-steel-600 hover:bg-steel-100 hover:text-ink-900 inline-flex h-8 w-8 items-center justify-center bg-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Show
         when={!busy()}
@@ -742,7 +742,7 @@ function StatusBadge(props: { status: ConfigStatus }) {
 function NoMatchesState(props: { onClear: () => void }) {
   return (
     <div class="border-steel-300 mt-12 border border-dashed bg-white p-12 text-center">
-      <div class="border-steel-200 bg-steel-100 text-steel-500 mx-auto flex h-12 w-12 items-center justify-center border">
+      <div class="bg-steel-100 text-steel-500 mx-auto flex h-12 w-12 items-center justify-center">
         <Icon
           path={magnifyingGlass}
           class="h-6 w-6"
@@ -787,7 +787,7 @@ function EmptyState(props: { canCreate: boolean }) {
   const navigate = useNavigate()
   return (
     <div class="border-steel-300 mt-12 border border-dashed bg-white p-12 text-center">
-      <div class="border-steel-200 bg-steel-100 text-steel-500 mx-auto flex h-12 w-12 items-center justify-center border">
+      <div class="bg-steel-100 text-steel-500 mx-auto flex h-12 w-12 items-center justify-center">
         <Icon
           path={documentDuplicate}
           class="h-6 w-6"

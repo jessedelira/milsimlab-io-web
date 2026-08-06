@@ -46,7 +46,7 @@ export function CheckoutDonePage() {
       <div class="max-w-md text-center">
         <Switch>
           <Match when={status() === 'success'}>
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-none border border-olive-600 bg-olive-100 text-olive-700">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-none bg-olive-100 text-olive-700">
               <Icon
                 path={check}
                 class="h-7 w-7"
@@ -70,7 +70,7 @@ export function CheckoutDonePage() {
             </button>
           </Match>
           <Match when={status() === 'cancel'}>
-            <div class="border-steel-300 bg-steel-100 text-steel-500 mx-auto flex h-14 w-14 items-center justify-center rounded-none border">
+            <div class="bg-steel-100 text-steel-500 mx-auto flex h-14 w-14 items-center justify-center rounded-none">
               <Icon
                 path={xMark}
                 class="h-7 w-7"

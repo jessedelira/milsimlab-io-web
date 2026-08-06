@@ -50,7 +50,7 @@ export function LandingPage() {
             href="/"
             class="flex items-center gap-2.5"
           >
-            <span class="border-brass-500 text-brass-400 flex h-7 w-7 items-center justify-center border">
+            <span class="text-brass-400 flex h-7 w-7 items-center justify-center">
               <Icon
                 path={serverStack}
                 class="h-4 w-4"
@@ -387,7 +387,7 @@ function FeatureCard(props: FeatureCardProps) {
   return (
     <div class="bg-white p-7">
       <div class="flex items-center justify-between">
-        <span class="border-steel-300 text-ink-800 flex h-10 w-10 items-center justify-center border">
+        <span class="text-ink-800 flex h-10 w-10 items-center justify-center">
           <Icon
             path={props.icon}
             class="h-5 w-5"
@@ -409,7 +409,7 @@ function ConfigStackMockup() {
       {/* Card header */}
       <div class="border-ink-800 flex items-center justify-between border-b px-6 py-4">
         <div class="flex items-center gap-3">
-          <span class="flex h-9 w-9 items-center justify-center border border-olive-600 text-olive-400">
+          <span class="flex h-9 w-9 items-center justify-center text-olive-400">
             <Icon
               path={serverStack}
               class="h-5 w-5"
