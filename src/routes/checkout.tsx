@@ -1,4 +1,5 @@
 import { useNavigate, useSearchParams } from '@solidjs/router'
+import { isAxiosError } from 'axios'
 import { createSignal, onMount, Show } from 'solid-js'
 
 import {
@@ -23,6 +24,11 @@ export function CheckoutPage() {
           : await createCheckoutSession()
       window.location.href = url
     } catch (err) {
+      // Not signed in — send them to login; checkout needs an account.
+      if (isAxiosError(err) && err.response?.status === 401) {
+        navigate('/login')
+        return
+      }
       setError(err instanceof Error ? err.message : 'Could not start checkout.')
     }
   }

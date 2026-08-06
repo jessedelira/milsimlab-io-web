@@ -213,7 +213,7 @@ export function LandingPage() {
             </p>
           </div>
 
-          <div class="border-steel-200 bg-steel-200 mx-auto mt-12 max-w-md overflow-hidden border">
+          <div class="border-steel-200 bg-steel-200 mx-auto mt-12 grid max-w-4xl gap-px overflow-hidden border lg:grid-cols-2">
             <PricingCard
               tier="Pro"
               price="$20"
@@ -243,6 +243,25 @@ export function LandingPage() {
                   included: true,
                 },
                 { text: 'Email support', included: true },
+              ]}
+            />
+            <PricingCard
+              tier="Supporter"
+              price="$10"
+              cadence="/year · optional"
+              tagline="Back the project, get a direct line."
+              badge="ADD-ON"
+              description="For people who want MilSimLab to stick around. It doesn't change what the app can do — Pro already unlocks everything."
+              ctaLabel="Become a Supporter"
+              ctaHref="/checkout?plan=supporter"
+              features={[
+                { text: 'Priority support from the developer', included: true },
+                {
+                  text: 'Direct feature requests — your ideas top the list',
+                  included: true,
+                },
+                { text: 'Keeps the servers running', included: true },
+                { text: 'Cancel anytime, no questions', included: true },
               ]}
             />
           </div>

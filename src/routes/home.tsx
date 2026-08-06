@@ -42,6 +42,7 @@ import {
   accessState,
   hasFullAccess,
   hasPro,
+  isSupporter,
   trialDaysRemaining,
 } from '../utils/access'
 
@@ -157,6 +158,20 @@ export function Home() {
                 >
                   {access() === 'trial' ? 'Get Pro' : 'Get Pro, $20 once'}
                 </button>
+              </Show>
+              <Show when={hasPro(user()) && !isSupporter(user())}>
+                <button
+                  type="button"
+                  onClick={() => navigate('/checkout?plan=supporter')}
+                  class="tac-label text-olive-600 transition-colors hover:text-olive-700"
+                >
+                  Support the project, $10/yr
+                </button>
+              </Show>
+              <Show when={isSupporter(user())}>
+                <span class="tac-label border border-olive-600 px-2 py-1 text-olive-700">
+                  Supporter
+                </span>
               </Show>
             </div>
             <h1 class="font-display text-ink-900 mt-2 text-4xl font-black tracking-tight uppercase">
