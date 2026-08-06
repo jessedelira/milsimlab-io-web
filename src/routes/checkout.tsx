@@ -1,10 +1,14 @@
-import { useNavigate } from '@solidjs/router'
+import { useNavigate, useSearchParams } from '@solidjs/router'
 import { createSignal, onMount, Show } from 'solid-js'
 
-import { createCheckoutSession } from '../api/services/billing.service'
+import {
+  createCheckoutSession,
+  createSupporterCheckoutSession,
+} from '../api/services/billing.service'
 
 export function CheckoutPage() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
   const [error, setError] = createSignal<string | undefined>()
 
   onMount(() => {
@@ -13,7 +17,10 @@ export function CheckoutPage() {
 
   async function start() {
     try {
-      const url = await createCheckoutSession()
+      const url =
+        params.plan === 'supporter'
+          ? await createSupporterCheckoutSession()
+          : await createCheckoutSession()
       window.location.href = url
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not start checkout.')

@@ -249,10 +249,13 @@ export function LandingPage() {
 
           <p class="text-steel-600 mt-8 border-l-2 border-olive-500 pl-4 text-sm leading-relaxed">
             <span class="text-ink-900 font-semibold">
-              No credit card to start, no subscription ever.
+              No credit card to start, no subscription needed.
             </span>{' '}
             When the trial ends, a one-time $20 unlocks Pro forever — or stay
-            read-only. Your configs are always yours to view and download.
+            read-only. Your configs are always yours to view and download. Want
+            to back the project? An optional Supporter add-on ($10/year) gets
+            you priority support and a direct line for feature requests — it
+            never gates features.
           </p>
         </div>
       </section>

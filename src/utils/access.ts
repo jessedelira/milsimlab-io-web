@@ -32,6 +32,16 @@ export function trialDaysRemaining(user: User | undefined): number {
   return Math.ceil(ms / 86_400_000)
 }
 
+/**
+ * True while the optional Supporter subscription's paid period is running.
+ * Supporter does not gate app features — it buys priority support and
+ * direct feature requests.
+ */
+export function isSupporter(user: User | undefined): boolean {
+  if (!user?.supporterUntil) return false
+  return new Date(user.supporterUntil).getTime() > Date.now()
+}
+
 export type AccessState = 'pro' | 'trial' | 'readonly'
 
 export function accessState(user: User | undefined): AccessState {

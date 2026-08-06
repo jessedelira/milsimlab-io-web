@@ -4,6 +4,10 @@ import { check, exclamationTriangle } from 'solid-heroicons/outline'
 import { createSignal, Show } from 'solid-js'
 
 import {
+  createPortalSession,
+  createSupporterCheckoutSession,
+} from '../api/services/billing.service'
+import {
   changePassword,
   changeUsername,
   confirmEmailChange,
@@ -11,7 +15,12 @@ import {
   requestEmailChange,
 } from '../api/services/profile.service'
 import { useAuth } from '../contexts/auth-context'
-import { accessState, hasPro, trialDaysRemaining } from '../utils/access'
+import {
+  accessState,
+  hasPro,
+  isSupporter,
+  trialDaysRemaining,
+} from '../utils/access'
 
 /**
  * Account settings. Lives at /profile. Surfaces:
@@ -51,6 +60,7 @@ export function ProfilePage() {
             }
           />
           <ProAccessCard />
+          <SupporterCard />
           <DangerZoneCard />
         </div>
       </main>
@@ -604,6 +614,81 @@ function ProAccessCard() {
           </A>
         </Show>
       </div>
+    </section>
+  )
+}
+
+/* ===========================================================
+ * Supporter subscription
+ * =========================================================== */
+
+function SupporterCard() {
+  const { user } = useAuth()
+  const [busy, setBusy] = createSignal(false)
+  const [error, setError] = createSignal<string | undefined>()
+
+  const renewsOn = () => {
+    const raw = user()?.supporterUntil
+    return raw ? new Date(raw).toLocaleDateString() : null
+  }
+
+  async function go(start: () => Promise<string>) {
+    if (busy()) return
+    setBusy(true)
+    setError(undefined)
+    try {
+      window.location.href = await start()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong.')
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section class="border-steel-200 rounded-sm border bg-white p-6">
+      <h2 class="tac-label text-steel-500">Supporter</h2>
+      <p class="text-steel-500 mt-1 text-xs">
+        Optional $10/year subscription. Keeps the servers humming and gets you
+        priority support plus a direct line for feature requests — your ideas go
+        to the top of the list. Doesn't change what the app can do.
+      </p>
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <Show
+          when={!isSupporter(user())}
+          fallback={
+            <>
+              <span class="tac-label inline-flex items-center rounded-none border border-olive-600 px-3 py-1.5 text-olive-700">
+                Supporter
+              </span>
+              <Show when={renewsOn()}>
+                <span class="text-steel-500 text-xs">
+                  Renews {renewsOn()} · thank you!
+                </span>
+              </Show>
+              <button
+                type="button"
+                disabled={busy()}
+                onClick={() => void go(createPortalSession)}
+                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
+              >
+                Manage subscription
+              </button>
+            </>
+          }
+        >
+          <button
+            type="button"
+            disabled={busy()}
+            onClick={() => void go(createSupporterCheckoutSession)}
+            class="rounded-none border border-olive-600 bg-white px-5 py-2.5 text-sm font-semibold text-olive-700 hover:bg-olive-100 disabled:opacity-50"
+          >
+            Become a Supporter, $10/year
+          </button>
+        </Show>
+      </div>
+      <Show when={error()}>
+        <p class="mt-3 text-sm text-red-700">{error()}</p>
+      </Show>
     </section>
   )
 }

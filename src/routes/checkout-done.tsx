@@ -5,13 +5,14 @@ import { createSignal, Match, onMount, Switch } from 'solid-js'
 
 import { verifySession } from '../api/services/auth.service'
 import { useAuth } from '../contexts/auth-context'
-import { hasPro } from '../utils/access'
+import { hasPro, isSupporter } from '../utils/access'
 
 export function CheckoutDonePage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { setUser } = useAuth()
   const status = () => (params.status === 'cancel' ? 'cancel' : 'success')
+  const plan = () => (params.plan === 'supporter' ? 'supporter' : 'pro')
   const [refreshing, setRefreshing] = createSignal(true)
 
   // On success, poll the session once or twice, the Stripe webhook usually
@@ -27,9 +28,11 @@ export function CheckoutDonePage() {
       let data = await verifySession()
       if (data.authenticated) setUser(data.user)
 
-      // If the Pro grant hasn't landed yet, give the webhook a moment and
+      // If the grant hasn't landed yet, give the webhook a moment and
       // try again.
-      if (data.authenticated && !hasPro(data.user)) {
+      const landed = () =>
+        plan() === 'supporter' ? isSupporter(data.user) : hasPro(data.user)
+      if (data.authenticated && !landed()) {
         await new Promise((r) => setTimeout(r, 1500))
         data = await verifySession()
         if (data.authenticated) setUser(data.user)
@@ -58,7 +61,9 @@ export function CheckoutDonePage() {
             <p class="text-steel-600 mt-2 text-sm">
               {refreshing()
                 ? 'Activating your access…'
-                : 'Pro unlocked, forever. One payment, nothing recurring.'}
+                : plan() === 'supporter'
+                  ? 'You are a Supporter — thank you! Priority support and direct feature requests, renewed yearly. Cancel anytime from your profile.'
+                  : 'Pro unlocked, forever. One payment, nothing recurring.'}
             </p>
             <button
               type="button"
