@@ -39,7 +39,7 @@ export function NavigationBar() {
           <button
             onClick={handleSignOut}
             type="button"
-            class="tac-label border-steel-300 text-steel-700 hover:bg-steel-100 hover:text-ink-900 border px-3 py-2 transition-colors"
+            class="tac-label rounded-md border border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800 px-3 py-2 transition-colors"
           >
             Sign out
           </button>

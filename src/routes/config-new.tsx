@@ -80,7 +80,7 @@ export function ConfigNew() {
   return (
     <>
       <Show when={saveError()}>
-        <div class="sticky top-16 z-30 mx-auto mt-2 max-w-2xl rounded-none border border-red-200 bg-red-50 px-5 py-3 text-sm text-red-700 shadow-sm">
+        <div class="sticky top-16 z-30 mx-auto mt-2 max-w-2xl rounded-sm border border-red-200 bg-red-50 px-5 py-3 text-sm text-red-700 shadow-sm">
           <div class="flex items-start justify-between gap-3">
             <div>
               <p class="font-semibold text-red-900">Couldn't save:</p>
@@ -89,7 +89,7 @@ export function ConfigNew() {
             <button
               type="button"
               onClick={() => navigate('/checkout?tier=pro')}
-              class="bg-ink-900 hover:bg-ink-800 rounded-none px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white"
+              class="bg-ink-900 hover:bg-ink-800 rounded-sm px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white"
             >
               Upgrade to Pro
             </button>

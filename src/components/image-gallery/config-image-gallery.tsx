@@ -112,7 +112,7 @@ export function ConfigImageGallery(props: {
           }}
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
-          class={`flex cursor-pointer flex-col items-center justify-center rounded-none border-2 border-dashed px-6 py-10 text-center transition-colors ${
+          class={`flex cursor-pointer flex-col items-center justify-center rounded-sm border-2 border-dashed px-6 py-10 text-center transition-colors ${
             dragOver()
               ? 'border-ink-900 bg-steel-50'
               : 'border-steel-300 hover:border-steel-400 bg-white'
@@ -149,7 +149,7 @@ export function ConfigImageGallery(props: {
         fallback={
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             <For each={[0, 1, 2, 3]}>
-              {() => <div class="bg-steel-100 aspect-video rounded-none" />}
+              {() => <div class="bg-steel-100 aspect-video rounded-sm" />}
             </For>
           </div>
         }
@@ -157,7 +157,7 @@ export function ConfigImageGallery(props: {
         <Show
           when={(assets() ?? []).length > 0}
           fallback={
-            <div class="border-steel-200 bg-steel-50 text-steel-500 rounded-none border border-dashed px-6 py-12 text-center text-sm">
+            <div class="border-steel-200 bg-steel-50 text-steel-500 rounded-sm border border-dashed px-6 py-12 text-center text-sm">
               <Icon
                 path={photo}
                 class="text-steel-400 mx-auto h-6 w-6"
@@ -175,7 +175,7 @@ export function ConfigImageGallery(props: {
           <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             <For each={assets() ?? []}>
               {(asset) => (
-                <li class="group border-steel-200 bg-steel-50 relative overflow-hidden rounded-none border">
+                <li class="group border-steel-200 bg-steel-50 relative overflow-hidden rounded-sm border">
                   <button
                     type="button"
                     onClick={() => setLightbox(asset)}
@@ -207,7 +207,7 @@ export function ConfigImageGallery(props: {
                         onClick={() => void handleDelete(asset)}
                         title="Remove image"
                         aria-label="Remove image"
-                        class="text-steel-400 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-none hover:bg-red-50 hover:text-red-700"
+                        class="text-steel-400 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm hover:bg-red-50 hover:text-red-700"
                       >
                         <Icon
                           path={xMark}
@@ -235,7 +235,7 @@ export function ConfigImageGallery(props: {
               onClick={() => setLightbox(undefined)}
               title="Close"
               aria-label="Close"
-              class="absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-none bg-white/10 text-white hover:bg-white/20"
+              class="absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-sm bg-white/10 text-white hover:bg-white/20"
             >
               <Icon
                 path={xMark}
@@ -246,7 +246,7 @@ export function ConfigImageGallery(props: {
               src={modAccessor().viewUrl}
               alt={modAccessor().filename}
               onClick={(e) => e.stopPropagation()}
-              class="max-h-[90vh] max-w-[90vw] rounded-none object-contain shadow-2xl"
+              class="max-h-[90vh] max-w-[90vw] rounded-sm object-contain shadow-2xl"
             />
           </div>
         )}

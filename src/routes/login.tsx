@@ -59,7 +59,7 @@ export function LoginPage() {
           <nav class="flex items-center gap-1">
             <A
               href="/register"
-              class="tac-label rounded-none bg-olive-600 px-4 py-2.5 text-white hover:bg-olive-500"
+              class="tac-label rounded-sm bg-olive-600 px-4 py-2.5 text-white hover:bg-olive-500"
             >
               Create account
             </A>
@@ -84,7 +84,7 @@ export function LoginPage() {
             handleCloseErrorMessage={handleCloseErrorMessage}
           />
 
-          <div class="border-steel-200 space-y-3 rounded-none border bg-white p-6">
+          <div class="border-steel-200 space-y-3 rounded-sm border bg-white p-6">
             <label
               class="tac-label text-steel-500 block"
               for="username"
@@ -96,7 +96,7 @@ export function LoginPage() {
               placeholder="yourcallsign"
               id="username"
               onInput={(e) => setLoginForm('username', e.currentTarget.value)}
-              class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-none border bg-white px-4 py-3 focus:outline-none"
+              class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-sm border bg-white px-4 py-3 focus:outline-none"
               required
             />
 
@@ -115,7 +115,7 @@ export function LoginPage() {
           </div>
 
           <button
-            class="bg-ink-900 hover:bg-ink-800 w-full rounded-none px-6 py-3 text-base font-bold tracking-tight text-white uppercase"
+            class="bg-ink-900 hover:bg-ink-800 w-full rounded-sm px-6 py-3 text-base font-bold tracking-tight text-white uppercase"
             type="submit"
           >
             Sign in

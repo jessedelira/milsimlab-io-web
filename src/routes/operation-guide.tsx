@@ -140,7 +140,7 @@ export function OperationGuidePage() {
                       type="button"
                       onClick={() => navigate('/home')}
                       title="Back to home"
-                      class="text-steel-700 hover:bg-steel-100 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none"
+                      class="text-steel-700 hover:bg-steel-100 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-sm"
                     >
                       <Icon
                         path={arrowLeft}
@@ -166,14 +166,14 @@ export function OperationGuidePage() {
 
                   <div class="flex items-center gap-2">
                     {/* Tab toggle, same one rendered on /configs/:id */}
-                    <div class="border-steel-300 hidden items-center gap-1 rounded-none border bg-white p-0.5 sm:flex">
+                    <div class="border-steel-300 hidden items-center gap-1 rounded-sm border bg-white p-0.5 sm:flex">
                       <A
                         href={`/configs/${cfg.id}`}
-                        class="text-steel-700 hover:bg-steel-100 rounded-none px-3 py-1 text-xs font-medium"
+                        class="text-steel-700 hover:bg-steel-100 rounded-sm px-3 py-1 text-xs font-medium"
                       >
                         Config
                       </A>
-                      <span class="bg-ink-900 rounded-none px-3 py-1 text-xs font-medium text-white">
+                      <span class="bg-ink-900 rounded-sm px-3 py-1 text-xs font-medium text-white">
                         Operation guide
                       </span>
                     </div>
@@ -190,7 +190,7 @@ export function OperationGuidePage() {
                     <Show when={saveError()}>
                       <span
                         title={saveError()}
-                        class="inline-flex items-center rounded-none border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700"
+                        class="inline-flex items-center rounded-sm border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700"
                       >
                         {saveError()}
                       </span>
@@ -200,7 +200,7 @@ export function OperationGuidePage() {
                       type="button"
                       onClick={() => void handleSave()}
                       disabled={!canEdit() || !dirty() || saving()}
-                      class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 rounded-none px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed"
+                      class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 rounded-sm px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed"
                     >
                       {saving() ? 'Saving…' : 'Save'}
                     </button>
@@ -228,7 +228,7 @@ export function OperationGuidePage() {
                           type="button"
                           onClick={() => void handleEnableShare()}
                           disabled={shareBusy()}
-                          class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 shrink-0 rounded-none px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed"
+                          class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 shrink-0 rounded-sm px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed"
                         >
                           {shareBusy() ? 'Creating…' : 'Create share link'}
                         </button>
@@ -242,12 +242,12 @@ export function OperationGuidePage() {
                           readonly
                           value={shareUrl()}
                           onClick={(e) => e.currentTarget.select()}
-                          class="border-steel-300 bg-steel-50 text-ink-800 min-w-0 flex-1 rounded-none border px-3 py-2 font-mono text-xs"
+                          class="border-steel-300 bg-steel-50 text-ink-800 min-w-0 flex-1 rounded-sm border px-3 py-2 font-mono text-xs"
                         />
                         <button
                           type="button"
                           onClick={() => void copyShareUrl()}
-                          class="border-steel-300 text-steel-700 hover:bg-steel-100 shrink-0 rounded-none border bg-white px-4 py-2 text-sm font-medium"
+                          class="border-steel-300 text-steel-700 hover:bg-steel-100 shrink-0 rounded-sm border bg-white px-4 py-2 text-sm font-medium"
                         >
                           {copied() ? 'Copied' : 'Copy'}
                         </button>
@@ -255,7 +255,7 @@ export function OperationGuidePage() {
                           type="button"
                           onClick={() => void handleDisableShare()}
                           disabled={shareBusy()}
-                          class="border-steel-300 text-steel-700 hover:bg-steel-100 shrink-0 rounded-none border bg-white px-4 py-2 text-sm font-medium hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                          class="border-steel-300 text-steel-700 hover:bg-steel-100 shrink-0 rounded-sm border bg-white px-4 py-2 text-sm font-medium hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           Disable link
                         </button>
@@ -304,8 +304,8 @@ export function OperationGuidePage() {
 
 function UpgradeOverlay() {
   return (
-    <div class="border-steel-300 bg-steel-50 rounded-none border border-dashed p-12 text-center">
-      <div class="bg-ink-900 mx-auto flex h-12 w-12 items-center justify-center rounded-none text-olive-300">
+    <div class="border-steel-300 bg-steel-50 rounded-sm border border-dashed p-12 text-center">
+      <div class="bg-ink-900 mx-auto flex h-12 w-12 items-center justify-center rounded-sm text-olive-300">
         <Icon
           path={lockClosed}
           class="h-6 w-6"
@@ -323,7 +323,7 @@ function UpgradeOverlay() {
       </p>
       <A
         href="/checkout?tier=pro"
-        class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-medium text-white"
+        class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-sm px-5 py-2.5 text-sm font-medium text-white"
       >
         Upgrade to Pro
       </A>

@@ -100,7 +100,7 @@ export function CampaignGuideEditor(props: {
     >
       <div class="space-y-3">
         <div class="flex items-center justify-between">
-          <div class="border-steel-300 bg-steel-50 inline-flex rounded-none border p-0.5">
+          <div class="border-steel-300 bg-steel-50 inline-flex rounded-sm border p-0.5">
             <TabButton
               active={tab() === 'write'}
               onClick={() => setTab('write')}
@@ -120,7 +120,7 @@ export function CampaignGuideEditor(props: {
                     type="button"
                     title={action.title}
                     onClick={() => applyAction(action)}
-                    class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-2 py-1 text-xs font-medium"
+                    class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-sm border bg-white px-2 py-1 text-xs font-medium"
                   >
                     {action.label}
                   </button>
@@ -137,13 +137,13 @@ export function CampaignGuideEditor(props: {
             onInput={(e) => props.onChange(e.currentTarget.value)}
             placeholder="## Briefing&#10;&#10;What players should know before they spawn…"
             rows={14}
-            class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full resize-y rounded-none border bg-white px-4 py-3 font-mono text-sm focus:outline-none"
+            class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full resize-y rounded-sm border bg-white px-4 py-3 font-mono text-sm focus:outline-none"
           />
         </Show>
 
         <Show when={tab() === 'preview'}>
           <div
-            class="prose-guide border-steel-300 text-ink-800 min-h-[14rem] rounded-none border bg-white px-5 py-4 text-sm leading-relaxed"
+            class="prose-guide border-steel-300 text-ink-800 min-h-[14rem] rounded-sm border bg-white px-5 py-4 text-sm leading-relaxed"
             // Safe: marked output + DOMPurify whitelist.
             innerHTML={renderedHtml()}
           />
@@ -167,7 +167,7 @@ function TabButton(props: {
     <button
       type="button"
       onClick={() => props.onClick()}
-      class={`rounded-none px-3 py-1.5 text-xs font-medium transition-colors ${
+      class={`rounded-sm px-3 py-1.5 text-xs font-medium transition-colors ${
         props.active
           ? 'text-ink-900 bg-white shadow-sm'
           : 'text-steel-500 hover:text-steel-700'
@@ -180,8 +180,8 @@ function TabButton(props: {
 
 function UpgradeOverlay() {
   return (
-    <div class="border-steel-300 bg-steel-50 rounded-none border border-dashed p-8 text-center">
-      <div class="bg-ink-900 mx-auto flex h-12 w-12 items-center justify-center rounded-none text-olive-300">
+    <div class="border-steel-300 bg-steel-50 rounded-sm border border-dashed p-8 text-center">
+      <div class="bg-ink-900 mx-auto flex h-12 w-12 items-center justify-center rounded-sm text-olive-300">
         <Icon
           path={lockClosed}
           class="h-6 w-6"
@@ -199,7 +199,7 @@ function UpgradeOverlay() {
       </p>
       <A
         href="/checkout?tier=pro"
-        class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-medium text-white"
+        class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-sm px-5 py-2.5 text-sm font-medium text-white"
       >
         Upgrade to Pro
       </A>

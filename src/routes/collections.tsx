@@ -98,7 +98,7 @@ export function CollectionsPage() {
                 ? 'Create a new collection'
                 : 'Upgrade to Pro to create collections'
             }
-            class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 inline-flex items-center justify-center gap-2 rounded-none px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
+            class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 inline-flex items-center justify-center gap-2 rounded-sm px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
           >
             <Icon
               path={plus}
@@ -139,7 +139,7 @@ export function CollectionsPage() {
                       <button
                         type="button"
                         onClick={() => void handleDecline(inv.collectionId)}
-                        class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-3 py-1.5 text-xs font-semibold"
+                        class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-sm border bg-white px-3 py-1.5 text-xs font-semibold"
                       >
                         Decline
                       </button>
@@ -147,7 +147,7 @@ export function CollectionsPage() {
                         type="button"
                         onClick={() => void handleAccept(inv.collectionId)}
                         title="Accept invitation"
-                        class="disabled:bg-steel-300 inline-flex items-center gap-1.5 rounded-none bg-olive-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-olive-700 disabled:cursor-not-allowed"
+                        class="disabled:bg-steel-300 inline-flex items-center gap-1.5 rounded-sm bg-olive-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-olive-700 disabled:cursor-not-allowed"
                       >
                         <Icon
                           path={check}
@@ -198,14 +198,14 @@ export function CollectionsPage() {
                   setCreating(false)
                   setCreatingError(undefined)
                 }}
-                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-4 py-2 text-sm font-semibold"
+                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-sm border bg-white px-4 py-2 text-sm font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting() || newName().trim() === ''}
-                class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                class="bg-ink-900 hover:bg-ink-800 rounded-sm px-5 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting() ? 'Creating…' : 'Create'}
               </button>
@@ -260,7 +260,7 @@ export function CollectionsPage() {
                                 {c.name}
                               </h3>
                               <Show when={c.role === 'owner'}>
-                                <span class="tac-label rounded-none border border-olive-600 px-2 py-0.5 text-olive-600">
+                                <span class="tac-label rounded-sm border border-olive-600 px-2 py-0.5 text-olive-600">
                                   Owner
                                 </span>
                               </Show>
@@ -316,7 +316,7 @@ function EmptyState(props: { canCreate: boolean }) {
         fallback={
           <A
             href="/checkout?tier=pro"
-            class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-semibold text-white"
+            class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-sm px-5 py-2.5 text-sm font-semibold text-white"
           >
             Upgrade to Pro
           </A>

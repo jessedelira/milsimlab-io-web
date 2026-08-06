@@ -75,7 +75,7 @@ export function LandingPage() {
             </A>
             <A
               href="/register"
-              class="tac-label rounded-none bg-olive-600 px-4 py-2.5 text-white hover:bg-olive-500"
+              class="tac-label rounded-sm bg-olive-600 px-4 py-2.5 text-white hover:bg-olive-500"
             >
               Get started
             </A>
@@ -290,7 +290,7 @@ export function LandingPage() {
           <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <A
               href="/register"
-              class="tac-label inline-flex items-center justify-center gap-2 rounded-none bg-olive-600 px-7 py-4 text-white hover:bg-olive-500"
+              class="tac-label inline-flex items-center justify-center gap-2 rounded-sm bg-olive-600 px-7 py-4 text-white hover:bg-olive-500"
             >
               Start your free trial
               <Icon
@@ -559,7 +559,7 @@ function PricingCard(props: {
 
       <A
         href={props.ctaHref}
-        class={`tac-label mt-7 inline-flex w-full items-center justify-center rounded-none px-5 py-3.5 ${
+        class={`tac-label mt-7 inline-flex w-full items-center justify-center rounded-sm px-5 py-3.5 ${
           props.highlighted
             ? 'bg-olive-600 text-white hover:bg-olive-500'
             : 'bg-ink-900 hover:bg-ink-800 text-white'

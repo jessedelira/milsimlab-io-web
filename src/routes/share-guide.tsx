@@ -88,7 +88,7 @@ export function ShareGuidePage() {
                   <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                     <For each={g().images}>
                       {(img) => (
-                        <li class="group border-steel-200 bg-steel-50 relative overflow-hidden rounded-none border">
+                        <li class="group border-steel-200 bg-steel-50 relative overflow-hidden rounded-sm border">
                           <button
                             type="button"
                             onClick={() => setLightbox(img)}
@@ -131,7 +131,7 @@ export function ShareGuidePage() {
               onClick={() => setLightbox(undefined)}
               title="Close"
               aria-label="Close"
-              class="absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-none bg-white/10 text-white hover:bg-white/20"
+              class="absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-sm bg-white/10 text-white hover:bg-white/20"
             >
               <Icon
                 path={xMark}
@@ -142,7 +142,7 @@ export function ShareGuidePage() {
               src={img().viewUrl}
               alt={img().filename}
               onClick={(e) => e.stopPropagation()}
-              class="max-h-[90vh] max-w-[90vw] rounded-none object-contain shadow-2xl"
+              class="max-h-[90vh] max-w-[90vw] rounded-sm object-contain shadow-2xl"
             />
           </div>
         )}

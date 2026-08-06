@@ -46,7 +46,7 @@ export function CheckoutDonePage() {
       <div class="max-w-md text-center">
         <Switch>
           <Match when={status() === 'success'}>
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-none bg-olive-100 text-olive-700">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-sm bg-olive-100 text-olive-700">
               <Icon
                 path={check}
                 class="h-7 w-7"
@@ -64,13 +64,13 @@ export function CheckoutDonePage() {
               type="button"
               onClick={() => navigate('/home')}
               disabled={refreshing()}
-              class="bg-ink-900 hover:bg-ink-800 mt-6 rounded-none px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase disabled:opacity-50"
+              class="bg-ink-900 hover:bg-ink-800 mt-6 rounded-sm px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase disabled:opacity-50"
             >
               Go to your configs
             </button>
           </Match>
           <Match when={status() === 'cancel'}>
-            <div class="bg-steel-100 text-steel-500 mx-auto flex h-14 w-14 items-center justify-center rounded-none">
+            <div class="bg-steel-100 text-steel-500 mx-auto flex h-14 w-14 items-center justify-center rounded-sm">
               <Icon
                 path={xMark}
                 class="h-7 w-7"
@@ -85,13 +85,13 @@ export function CheckoutDonePage() {
             <div class="mt-6 flex justify-center gap-3">
               <A
                 href="/"
-                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-5 py-2.5 text-sm font-bold tracking-tight uppercase"
+                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-sm border bg-white px-5 py-2.5 text-sm font-bold tracking-tight uppercase"
               >
                 Back to pricing
               </A>
               <A
                 href="/home"
-                class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase"
+                class="bg-ink-900 hover:bg-ink-800 rounded-sm px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase"
               >
                 Continue on Free
               </A>

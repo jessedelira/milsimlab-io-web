@@ -9,7 +9,7 @@ interface InformationLandingCardProps {
 
 export function InformationLandingCard(props: InformationLandingCardProps) {
   return (
-    <div class="border-steel-200 rounded-none border bg-white p-8">
+    <div class="border-steel-200 rounded-sm border bg-white p-8">
       <div class={props.iconBackgroundStyle}>{props.Icon}</div>
       <h3 class="text-ink-900 text-2xl font-bold tracking-tight">
         {props.cardTitle}

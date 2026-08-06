@@ -222,7 +222,7 @@ function WorkshopLookupForm(props: {
   const showProBadgeOnInput = () => !props.canSearch && intent() === 'search'
 
   return (
-    <div class="border-steel-200 rounded-none border bg-white p-4">
+    <div class="border-steel-200 rounded-sm border bg-white p-4">
       <div class="flex items-start gap-2">
         <div class="relative flex-1">
           <Icon
@@ -248,7 +248,7 @@ function WorkshopLookupForm(props: {
                 ? 'Search a mod by name, or paste an ID / workshop URL'
                 : 'Paste a mod ID or workshop URL'
             }
-            class={`border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-none border bg-white py-2 pl-9 text-sm focus:outline-none ${
+            class={`border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-sm border bg-white py-2 pl-9 text-sm focus:outline-none ${
               showProBadgeOnInput() ? 'pr-14' : 'pr-3'
             }`}
           />
@@ -276,7 +276,7 @@ function WorkshopLookupForm(props: {
               onClick={() => void submit()}
               disabled={submitDisabled()}
               title={submitTitle()}
-              class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 rounded-none px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed"
+              class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 rounded-sm px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed"
             >
               {submitLabel()}
             </button>
@@ -285,7 +285,7 @@ function WorkshopLookupForm(props: {
           <A
             href="/checkout?tier=pro"
             title="Searching by name is a Pro feature. Click to upgrade."
-            class="bg-steel-400 hover:bg-steel-500 inline-flex items-center gap-1.5 rounded-none px-4 py-2 text-sm font-medium text-white"
+            class="bg-steel-400 hover:bg-steel-500 inline-flex items-center gap-1.5 rounded-sm px-4 py-2 text-sm font-medium text-white"
           >
             <Icon
               path={lockClosed}
@@ -301,13 +301,13 @@ function WorkshopLookupForm(props: {
       </Show>
 
       <Show when={quotaError()}>
-        <div class="mt-3 flex items-start justify-between gap-3 rounded-none border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <div class="mt-3 flex items-start justify-between gap-3 rounded-sm border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
           <p>
             You've used all 5 of today's free lookups. Upgrade for unlimited.
           </p>
           <A
             href="/checkout?tier=pro"
-            class="bg-ink-900 hover:bg-ink-800 shrink-0 rounded-none px-3 py-1 text-xs font-medium text-white"
+            class="bg-ink-900 hover:bg-ink-800 shrink-0 rounded-sm px-3 py-1 text-xs font-medium text-white"
           >
             Upgrade
           </A>
@@ -322,7 +322,7 @@ function WorkshopLookupForm(props: {
       </Show>
 
       <Show when={loading()}>
-        <div class="border-steel-200 bg-steel-100 mt-4 h-32 rounded-none border" />
+        <div class="border-steel-200 bg-steel-100 mt-4 h-32 rounded-sm border" />
       </Show>
 
       {/* Search results list */}
@@ -342,7 +342,7 @@ function WorkshopLookupForm(props: {
                 setInput('')
                 setError(undefined)
               }}
-              class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex items-center gap-1 rounded-none border bg-white px-2.5 py-1 text-xs font-medium"
+              class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex items-center gap-1 rounded-sm border bg-white px-2.5 py-1 text-xs font-medium"
             >
               <Icon
                 path={xMark}
@@ -351,7 +351,7 @@ function WorkshopLookupForm(props: {
               Clear
             </button>
           </div>
-          <ul class="divide-steel-200 border-steel-200 divide-y overflow-hidden rounded-none border">
+          <ul class="divide-steel-200 border-steel-200 divide-y overflow-hidden rounded-sm border">
             <For each={searchResults()}>
               {(hit) => {
                 const already = () => props.isModInConfig(hit.id)
@@ -373,7 +373,7 @@ function WorkshopLookupForm(props: {
                       <Show
                         when={hit.thumbnailUrl}
                         fallback={
-                          <div class="bg-ink-900 flex h-10 w-16 shrink-0 items-center justify-center rounded-none text-olive-300">
+                          <div class="bg-ink-900 flex h-10 w-16 shrink-0 items-center justify-center rounded-sm text-olive-300">
                             <Icon
                               path={cpuChip}
                               class="h-4 w-4"
@@ -384,7 +384,7 @@ function WorkshopLookupForm(props: {
                         <img
                           src={hit.thumbnailUrl ?? ''}
                           alt={hit.name}
-                          class="h-10 w-16 shrink-0 rounded-none object-cover"
+                          class="h-10 w-16 shrink-0 rounded-sm object-cover"
                         />
                       </Show>
                       <div class="min-w-0 flex-1">
@@ -450,7 +450,7 @@ function WorkshopLookupForm(props: {
           !error()
         }
       >
-        <p class="border-steel-200 bg-steel-50 text-steel-500 mt-4 rounded-none border border-dashed px-4 py-6 text-center text-sm">
+        <p class="border-steel-200 bg-steel-50 text-steel-500 mt-4 rounded-sm border border-dashed px-4 py-6 text-center text-sm">
           No mods found. Try a different name, or paste the mod's 16-character
           workshop ID directly.
         </p>
@@ -467,7 +467,7 @@ function WorkshopLookupForm(props: {
             // still BELOW the outer page header (z-20) and any popovers
             // (z-30). The expanded scenarios list below would otherwise get
             // covered by the bar.
-            <div class="border-steel-200 relative z-[15] mt-4 overflow-hidden rounded-none border bg-white">
+            <div class="border-steel-200 relative z-[15] mt-4 overflow-hidden rounded-sm border bg-white">
               <Show when={searchResults().length > 0}>
                 <button
                   type="button"
@@ -485,7 +485,7 @@ function WorkshopLookupForm(props: {
                 <Show
                   when={mod.thumbnailUrl}
                   fallback={
-                    <div class="bg-ink-900 flex h-20 w-32 shrink-0 items-center justify-center rounded-none text-olive-300">
+                    <div class="bg-ink-900 flex h-20 w-32 shrink-0 items-center justify-center rounded-sm text-olive-300">
                       <Icon
                         path={cpuChip}
                         class="h-8 w-8"
@@ -496,7 +496,7 @@ function WorkshopLookupForm(props: {
                   <img
                     src={mod.thumbnailUrl ?? ''}
                     alt={mod.name}
-                    class="h-20 w-32 shrink-0 rounded-none object-cover"
+                    class="h-20 w-32 shrink-0 rounded-sm object-cover"
                   />
                 </Show>
                 <div class="min-w-0 flex-1">
@@ -566,7 +566,7 @@ function WorkshopLookupForm(props: {
                   type="button"
                   onClick={handleAdd}
                   disabled={already()}
-                  class={`inline-flex items-center gap-1.5 rounded-none px-3 py-1.5 text-xs font-medium transition-colors ${
+                  class={`inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-medium transition-colors ${
                     already()
                       ? 'bg-steel-200 text-steel-500 cursor-not-allowed'
                       : 'bg-ink-900 hover:bg-ink-800 text-white'
@@ -596,7 +596,7 @@ function WorkshopLookupForm(props: {
                         <button
                           type="button"
                           onClick={() => props.onUseScenario(scenario, mod)}
-                          class="border-steel-300 text-steel-700 hover:bg-steel-100 shrink-0 rounded-none border bg-white px-3 py-1.5 text-xs font-medium"
+                          class="border-steel-300 text-steel-700 hover:bg-steel-100 shrink-0 rounded-sm border bg-white px-3 py-1.5 text-xs font-medium"
                         >
                           Use this scenario
                         </button>
@@ -615,8 +615,8 @@ function WorkshopLookupForm(props: {
 
 function UpgradeOverlay() {
   return (
-    <div class="border-steel-300 bg-steel-50 rounded-none border border-dashed p-8 text-center">
-      <div class="bg-ink-900 mx-auto flex h-12 w-12 items-center justify-center rounded-none text-olive-300">
+    <div class="border-steel-300 bg-steel-50 rounded-sm border border-dashed p-8 text-center">
+      <div class="bg-ink-900 mx-auto flex h-12 w-12 items-center justify-center rounded-sm text-olive-300">
         <Icon
           path={lockClosed}
           class="h-6 w-6"
@@ -634,7 +634,7 @@ function UpgradeOverlay() {
       </p>
       <A
         href="/checkout?tier=pro"
-        class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-medium text-white"
+        class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-sm px-5 py-2.5 text-sm font-medium text-white"
       >
         Upgrade to Pro
       </A>

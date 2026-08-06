@@ -101,12 +101,12 @@ function AccountSummaryCard() {
             <Show
               when={verified()}
               fallback={
-                <span class="tac-label border-steel-300 text-steel-500 rounded-none border px-2 py-0.5">
+                <span class="tac-label border-steel-300 text-steel-500 rounded-sm border px-2 py-0.5">
                   Unverified
                 </span>
               }
             >
-              <span class="tac-label rounded-none border border-olive-600 px-2 py-0.5 text-olive-600">
+              <span class="tac-label rounded-sm border border-olive-600 px-2 py-0.5 text-olive-600">
                 Verified
               </span>
             </Show>
@@ -117,7 +117,7 @@ function AccountSummaryCard() {
           value={planLabel()}
           trailing={
             <Show when={access() === 'subscribed'}>
-              <span class="tac-label rounded-none border border-olive-600 px-2 py-0.5 text-olive-600">
+              <span class="tac-label rounded-sm border border-olive-600 px-2 py-0.5 text-olive-600">
                 Pro
               </span>
             </Show>
@@ -223,7 +223,7 @@ function ChangeEmailCard(props: {
           </p>
         </div>
         <Show when={savedNotice()}>
-          <span class="tac-label inline-flex items-center gap-1 rounded-none border border-olive-600 px-2 py-1 text-olive-600">
+          <span class="tac-label inline-flex items-center gap-1 rounded-sm border border-olive-600 px-2 py-1 text-olive-600">
             <Icon
               path={check}
               class="h-3.5 w-3.5"
@@ -260,7 +260,7 @@ function ChangeEmailCard(props: {
             <button
               type="submit"
               disabled={submitting() || !newEmail().includes('@')}
-              class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 rounded-none px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
+              class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 rounded-sm px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
             >
               {submitting() ? 'Sending…' : 'Send code'}
             </button>
@@ -306,14 +306,14 @@ function ChangeEmailCard(props: {
               <button
                 type="button"
                 onClick={cancelPending}
-                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-4 py-2.5 text-sm font-semibold"
+                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-sm border bg-white px-4 py-2.5 text-sm font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting() || code().length !== 6}
-                class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 rounded-none px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
+                class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 rounded-sm px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
               >
                 {submitting() ? 'Confirming…' : 'Confirm'}
               </button>
@@ -379,7 +379,7 @@ function ChangePasswordCard() {
           </p>
         </div>
         <Show when={savedNotice()}>
-          <span class="tac-label inline-flex items-center gap-1 rounded-none border border-olive-600 px-2 py-1 text-olive-600">
+          <span class="tac-label inline-flex items-center gap-1 rounded-sm border border-olive-600 px-2 py-1 text-olive-600">
             <Icon
               path={check}
               class="h-3.5 w-3.5"
@@ -460,7 +460,7 @@ function ChangePasswordCard() {
               !newPassword() ||
               !confirmNewPassword()
             }
-            class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 rounded-none px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
+            class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 rounded-sm px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
           >
             {submitting() ? 'Updating…' : 'Update password'}
           </button>
@@ -517,7 +517,7 @@ function ChangeUsernameCard(props: {
           </p>
         </div>
         <Show when={savedNotice()}>
-          <span class="tac-label inline-flex items-center gap-1 rounded-none border border-olive-600 px-2 py-1 text-olive-600">
+          <span class="tac-label inline-flex items-center gap-1 rounded-sm border border-olive-600 px-2 py-1 text-olive-600">
             <Icon
               path={check}
               class="h-3.5 w-3.5"
@@ -552,7 +552,7 @@ function ChangeUsernameCard(props: {
         <button
           type="submit"
           disabled={submitting() || !dirty() || username().trim().length < 4}
-          class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 rounded-none px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
+          class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-300 rounded-sm px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed"
         >
           {submitting() ? 'Saving…' : 'Save'}
         </button>
@@ -602,7 +602,7 @@ function SubscriptionCard() {
         Update billing details, switch plans, or cancel anytime.
       </p>
       <div class="mt-5 flex flex-wrap items-center gap-3">
-        <span class="tac-label border-steel-300 text-steel-600 inline-flex items-center rounded-none border px-3 py-1.5">
+        <span class="tac-label border-steel-300 text-steel-600 inline-flex items-center rounded-sm border px-3 py-1.5">
           Current plan: {planLabel()}
         </span>
         <Show
@@ -610,7 +610,7 @@ function SubscriptionCard() {
           fallback={
             <A
               href="/checkout?tier=pro"
-              class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2.5 text-sm font-semibold text-white"
+              class="bg-ink-900 hover:bg-ink-800 rounded-sm px-5 py-2.5 text-sm font-semibold text-white"
             >
               {access() === 'trial'
                 ? 'Subscribe to Pro'
@@ -622,7 +622,7 @@ function SubscriptionCard() {
             type="button"
             onClick={() => void openPortal()}
             disabled={opening()}
-            class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-sm border bg-white px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             {opening() ? 'Opening…' : 'Manage subscription'}
           </button>
@@ -706,7 +706,7 @@ function DangerZoneCard() {
               reset()
               setOpen(true)
             }}
-            class="rounded-none border border-red-300 bg-white px-5 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50"
+            class="rounded-sm border border-red-300 bg-white px-5 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50"
           >
             Delete account…
           </button>
@@ -754,7 +754,7 @@ function DangerZoneCard() {
                   checked={acknowledged()}
                   onChange={(e) => setAcknowledged(e.currentTarget.checked)}
                   disabled={submitting()}
-                  class="border-steel-300 mt-0.5 h-4 w-4 rounded-none"
+                  class="border-steel-300 mt-0.5 h-4 w-4 rounded-sm"
                 />
                 <span>
                   {hasActiveSub()
@@ -793,7 +793,7 @@ function DangerZoneCard() {
                   }
                 }}
                 disabled={submitting()}
-                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-sm border bg-white px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -803,7 +803,7 @@ function DangerZoneCard() {
                 disabled={
                   !acknowledged() || password().length === 0 || submitting()
                 }
-                class="rounded-none bg-red-700 px-5 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:bg-red-300"
+                class="rounded-sm bg-red-700 px-5 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:bg-red-300"
               >
                 {submitting()
                   ? 'Deleting…'

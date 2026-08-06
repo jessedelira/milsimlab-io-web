@@ -376,7 +376,7 @@ function SearchInput(props: { value: string; onInput: Setter<string> }) {
         placeholder="Search by name..."
         value={props.value}
         onInput={(e) => props.onInput(e.currentTarget.value)}
-        class="border-steel-300 text-ink-900 placeholder-steel-400 w-full rounded-none border bg-white py-2 pr-8 pl-9 text-sm focus:border-olive-600 focus:outline-none"
+        class="border-steel-300 text-ink-900 placeholder-steel-400 w-full rounded-sm border bg-white py-2 pr-8 pl-9 text-sm focus:border-olive-600 focus:outline-none"
       />
       <Show when={props.value !== ''}>
         <button
@@ -624,7 +624,7 @@ function DuplicateConfigButton(props: { config: SavedConfig }) {
       <Show
         when={!busy()}
         fallback={
-          <span class="border-steel-500 inline-block h-3.5 w-3.5 animate-spin rounded-none border-2 border-t-transparent" />
+          <span class="border-steel-500 inline-block h-3.5 w-3.5 animate-spin rounded-sm border-2 border-t-transparent" />
         }
       >
         <Icon
@@ -638,7 +638,7 @@ function DuplicateConfigButton(props: { config: SavedConfig }) {
 
 function PlatformBadge(props: { crossPlatform: boolean }) {
   return (
-    <span class="tac-label border-steel-300 text-steel-600 inline-flex items-center gap-1 border px-2 py-0.5">
+    <span class="tac-label text-steel-600 inline-flex items-center gap-1 px-2 py-0.5">
       <Icon
         path={globeAlt}
         class="text-steel-400 h-3 w-3"
@@ -724,13 +724,13 @@ function ReadOnlyBanner(props: { onSubscribe: () => void }) {
 
 function StatusBadge(props: { status: ConfigStatus }) {
   const styles: Record<ConfigStatus, string> = {
-    live: 'border-olive-600 text-olive-700',
-    draft: 'border-steel-300 text-steel-600',
-    archived: 'border-steel-200 text-steel-400',
+    live: 'text-olive-700',
+    draft: 'text-steel-600',
+    archived: 'text-steel-400',
   }
   return (
     <span
-      class={`tac-label inline-flex items-center border px-2 py-0.5 whitespace-nowrap ${styles[props.status]}`}
+      class={`tac-label inline-flex items-center px-2 py-0.5 whitespace-nowrap ${styles[props.status]}`}
     >
       {props.status === 'live' && 'Live'}
       {props.status === 'draft' && 'Draft'}
