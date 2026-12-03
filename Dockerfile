@@ -9,6 +9,8 @@
 # ---------- build ----------
 FROM node:24-alpine AS build
 
+RUN apk upgrade --no-cache
+
 WORKDIR /app
 
 # npm ci wants a lockfile; the * keeps the COPY tolerant if one is missing.
@@ -26,7 +28,9 @@ ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # ---------- serve ----------
-FROM caddy:2-alpine AS serve
+FROM caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 AS serve
+
+RUN apk upgrade --no-cache
 
 COPY --from=build /app/dist /usr/share/caddy
 COPY Caddyfile /etc/caddy/Caddyfile
