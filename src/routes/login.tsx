@@ -1,6 +1,5 @@
-import { A, useNavigate, useSearchParams } from '@solidjs/router'
-import { createSignal } from 'solid-js'
-import { createStore } from 'solid-js/store'
+import { useNavigate, useSearchParams } from '@solidjs/router'
+import { createStore, createSignal } from 'solid-js'
 
 import { login } from '../api/services/auth.service'
 import { ErrorLabel } from '../components/error-label/error-label'
@@ -50,19 +49,19 @@ export function LoginPage() {
       {/* Top nav */}
       <header class="border-ink-800 bg-ink-950 text-steel-100 border-b">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <A
+          <a
             href="/"
             class="text-base font-black tracking-tight text-white uppercase"
           >
             MilSim Lab
-          </A>
+          </a>
           <nav class="flex items-center gap-1">
-            <A
+            <a
               href="/register"
               class="tac-label rounded-none bg-olive-600 px-4 py-2.5 text-white hover:bg-olive-500"
             >
               Create account
-            </A>
+            </a>
           </nav>
         </div>
       </header>
@@ -95,7 +94,12 @@ export function LoginPage() {
               type="text"
               placeholder="yourcallsign"
               id="username"
-              onInput={(e) => setLoginForm('username', e.currentTarget.value)}
+              onInput={(e) => {
+                const username = e.currentTarget.value
+                setLoginForm((draft) => {
+                  draft.username = username
+                })
+              }}
               class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-none border bg-white px-4 py-3 focus:outline-none"
               required
             />
@@ -109,7 +113,11 @@ export function LoginPage() {
             <PeekPasswordInput
               id="password"
               placeholder="••••••••"
-              setPassword={setLoginForm}
+              setPassword={(password) =>
+                setLoginForm((draft) => {
+                  draft.password = password
+                })
+              }
               isRequired
             />
           </div>
@@ -123,7 +131,7 @@ export function LoginPage() {
 
           <p class="text-steel-500 text-center text-sm">
             Don't have an account?{' '}
-            <A
+            <a
               href={
                 typeof params.next === 'string'
                   ? `/register?next=${encodeURIComponent(params.next)}`
@@ -132,7 +140,7 @@ export function LoginPage() {
               class="font-medium text-olive-600 hover:underline"
             >
               Create one
-            </A>
+            </a>
           </p>
         </form>
       </main>
@@ -145,12 +153,12 @@ export function LoginPage() {
             <span class="text-steel-400">·</span>
             <span>Not affiliated with Bohemia Interactive.</span>
           </div>
-          <A
+          <a
             href="/"
             class="hover:text-ink-900"
           >
             Back to home
-          </A>
+          </a>
         </div>
       </footer>
     </div>

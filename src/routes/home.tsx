@@ -1,6 +1,18 @@
-import { A, useNavigate } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
+import { useNavigate } from '@solidjs/router'
+import { createMemo, createSignal, For, Show, type Setter } from 'solid-js'
+
+import { createPortalSession } from '../api/services/billing.service'
+import { listInvitations } from '../api/services/collections.service'
 import {
+  deleteConfig,
+  duplicateConfig,
+  getConfig,
+  listConfigs,
+} from '../api/services/configs.service'
+import { VerifyEmailBanner } from '../components/banner/verify-email-banner'
+import { CopyFromServerModal } from '../components/copy-from-server/copy-from-server'
+import {
+  Icon,
   arrowPath,
   arrowUpTray,
   check,
@@ -15,26 +27,7 @@ import {
   trash,
   userGroup,
   xMark,
-} from 'solid-heroicons/outline'
-import {
-  createMemo,
-  createResource,
-  createSignal,
-  For,
-  Show,
-  type Setter,
-} from 'solid-js'
-
-import { createPortalSession } from '../api/services/billing.service'
-import { listInvitations } from '../api/services/collections.service'
-import {
-  deleteConfig,
-  duplicateConfig,
-  getConfig,
-  listConfigs,
-} from '../api/services/configs.service'
-import { VerifyEmailBanner } from '../components/banner/verify-email-banner'
-import { CopyFromServerModal } from '../components/copy-from-server/copy-from-server'
+} from '../components/icons'
 import { ImportConfigsModal } from '../components/import-configs/import-configs'
 import { useAuth } from '../contexts/auth-context'
 import type { ConfigStatus, SavedConfigSummary } from '../data/configs'
@@ -45,6 +38,7 @@ import {
   hasFullAccess,
   trialDaysRemaining,
 } from '../utils/access'
+import { createRequest } from '../utils/create-request'
 
 type StatusFilter = 'all' | ConfigStatus
 type SavedConfig = SavedConfigSummary
@@ -54,7 +48,8 @@ export function Home() {
   const navigate = useNavigate()
   const [statusFilter, setStatusFilter] = createSignal<StatusFilter>('all')
   const [searchQuery, setSearchQuery] = createSignal('')
-  const [configsResource, { refetch }] = createResource(listConfigs)
+  const configsResource = createRequest(() => undefined, listConfigs)
+  const refetch = () => void configsResource.reload().catch(() => {})
   const configs = () => configsResource() ?? []
   const [showImport, setShowImport] = createSignal(false)
   const [showCopyFromServer, setShowCopyFromServer] = createSignal(false)
@@ -62,14 +57,17 @@ export function Home() {
   // Load pending collection invitations in parallel with configs. We never
   // block the page on this, if it errors or is still loading, we just hide
   // the banner.
-  const [invitationsResource] = createResource(async () => {
-    try {
-      return await listInvitations()
-    } catch (err) {
-      console.error('[home] listInvitations failed', err)
-      return []
-    }
-  })
+  const invitationsResource = createRequest(
+    () => undefined,
+    async () => {
+      try {
+        return await listInvitations()
+      } catch (err) {
+        console.error('[home] listInvitations failed', err)
+        return []
+      }
+    },
+  )
   const invitationCount = () => invitationsResource()?.length ?? 0
 
   const statusCounts = createMemo(() => {
@@ -185,12 +183,12 @@ export function Home() {
             </h1>
             <p class="text-steel-600 mt-2 text-base">
               Every server config you've built, in one place.{' '}
-              <A
+              <a
                 href="/collections"
                 class="font-medium text-olive-600 hover:text-olive-700 hover:underline"
               >
                 Collections →
-              </A>
+              </a>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -276,11 +274,11 @@ export function Home() {
         </div>
 
         <Show
-          when={!configsResource.loading}
+          when={!configsResource.loading()}
           fallback={<LoadingState />}
         >
           <Show
-            when={!configsResource.error}
+            when={!configsResource.error()}
             fallback={<ErrorState onRetry={() => void refetch()} />}
           >
             <Show
@@ -654,7 +652,7 @@ function PendingInvitationsBanner(props: { count: number }) {
       ? 'You have 1 pending collection invitation'
       : `You have ${props.count} pending collection invitations`
   return (
-    <A
+    <a
       href="/collections"
       class="border-steel-200 text-ink-900 hover:bg-steel-50 mb-8 flex items-center gap-3 border border-l-2 border-l-olive-600 bg-white px-5 py-4 text-sm transition-colors"
     >
@@ -668,7 +666,7 @@ function PendingInvitationsBanner(props: { count: number }) {
         <p class="font-semibold">{label()}</p>
         <span class="tac-label text-olive-600">Review →</span>
       </div>
-    </A>
+    </a>
   )
 }
 
@@ -766,21 +764,20 @@ function NoMatchesState(props: { onClear: () => void }) {
 }
 
 function PlanPill(props: { access: AccessState }) {
-  if (props.access === 'subscribed') {
-    return (
-      <span class="tac-label inline-flex items-center border border-olive-600 px-2 py-0.5 text-olive-700">
-        Pro
-      </span>
-    )
-  }
-  if (props.access === 'trial') {
-    return (
-      <span class="tac-label border-steel-400 text-steel-600 inline-flex items-center border px-2 py-0.5">
-        Trial
-      </span>
-    )
-  }
-  return null
+  return (
+    <>
+      <Show when={props.access === 'subscribed'}>
+        <span class="tac-label inline-flex items-center border border-olive-600 px-2 py-0.5 text-olive-700">
+          Pro
+        </span>
+      </Show>
+      <Show when={props.access === 'trial'}>
+        <span class="tac-label border-steel-400 text-steel-600 inline-flex items-center border px-2 py-0.5">
+          Trial
+        </span>
+      </Show>
+    </>
+  )
 }
 
 function EmptyState(props: { canCreate: boolean }) {

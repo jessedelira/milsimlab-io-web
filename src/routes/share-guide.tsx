@@ -1,20 +1,12 @@
 import { useParams } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
-import { serverStack, xMark } from 'solid-heroicons/outline'
-import {
-  createResource,
-  createSignal,
-  For,
-  Match,
-  onCleanup,
-  Show,
-  Switch,
-} from 'solid-js'
+import { createSignal, For, Match, onSettled, Show, Switch } from 'solid-js'
 
 import {
   getPublicGuide,
   type PublicGuideImage,
 } from '../api/services/share.service'
+import { Icon, serverStack, xMark } from '../components/icons'
+import { createRequest } from '../utils/create-request'
 import { renderGuideHtml } from '../utils/render-guide'
 
 /**
@@ -23,15 +15,17 @@ import { renderGuideHtml } from '../utils/render-guide'
  */
 export function ShareGuidePage() {
   const params = useParams<{ token: string }>()
-  const [guide] = createResource(() => params.token, getPublicGuide)
+  const guide = createRequest(() => params.token, getPublicGuide)
 
   const [lightbox, setLightbox] = createSignal<PublicGuideImage | undefined>()
 
   function onKeyDown(e: KeyboardEvent) {
     if (e.key === 'Escape') setLightbox(undefined)
   }
-  document.addEventListener('keydown', onKeyDown)
-  onCleanup(() => document.removeEventListener('keydown', onKeyDown))
+  onSettled(() => {
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  })
 
   return (
     <div class="bg-steel-50 text-ink-900 min-h-screen">
@@ -52,11 +46,11 @@ export function ShareGuidePage() {
 
       <main class="mx-auto max-w-3xl px-6 py-12">
         <Switch>
-          <Match when={guide.loading}>
+          <Match when={guide.loading()}>
             <p class="text-steel-500 font-mono text-sm">Loading guide…</p>
           </Match>
 
-          <Match when={guide.error}>
+          <Match when={guide.error()}>
             <div class="border-steel-200 border bg-white p-10 text-center">
               <h1 class="font-display text-ink-900 text-xl font-bold tracking-tight uppercase">
                 Guide not available

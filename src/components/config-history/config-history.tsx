@@ -1,8 +1,8 @@
-import { Icon } from 'solid-heroicons'
-import { clock, xMark } from 'solid-heroicons/outline'
-import { createResource, For, Show } from 'solid-js'
+import { For, Show } from 'solid-js'
 
 import { listRevisions, relativeTime } from '../../api/services/configs.service'
+import { createRequest } from '../../utils/create-request'
+import { Icon, clock, xMark } from '../icons'
 
 interface ConfigHistoryModalProps {
   configId: string
@@ -16,7 +16,7 @@ interface ConfigHistoryModalProps {
  * removed, scenario change, …); no-op saves don't appear.
  */
 export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
-  const [revisions] = createResource(() => listRevisions(props.configId))
+  const revisions = createRequest(() => props.configId, listRevisions)
 
   return (
     <div class="fixed inset-0 z-50 flex items-center justify-center px-4">
@@ -52,11 +52,11 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
         {/* Body */}
         <div class="flex-1 overflow-y-auto px-6 py-5">
           <Show
-            when={!revisions.loading}
+            when={!revisions.loading()}
             fallback={<p class="text-steel-500 text-sm">Loading history…</p>}
           >
             <Show
-              when={!revisions.error}
+              when={!revisions.error()}
               fallback={
                 <p class="text-sm text-red-700">
                   Couldn't load the history. Close this and try again.

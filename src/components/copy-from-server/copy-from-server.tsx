@@ -1,11 +1,4 @@
 import { useNavigate } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
-import {
-  check,
-  exclamationTriangle,
-  magnifyingGlass,
-  xMark,
-} from 'solid-heroicons/outline'
 import { createSignal, For, Show } from 'solid-js'
 
 import {
@@ -14,6 +7,13 @@ import {
   lookupServer,
   searchServers,
 } from '../../api/services/servers.service'
+import {
+  Icon,
+  check,
+  exclamationTriangle,
+  magnifyingGlass,
+  xMark,
+} from '../icons'
 
 interface CopyFromServerModalProps {
   onClose: () => void

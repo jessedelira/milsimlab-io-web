@@ -1,16 +1,13 @@
-import { Icon } from 'solid-heroicons'
-import { eyeSlash, eye } from 'solid-heroicons/outline'
 import { createSignal } from 'solid-js'
-import { SetStoreFunction } from 'solid-js/store'
 
-import { LoginForm } from '../../routes/login'
+import { Icon, eyeSlash, eye } from '../icons'
 
 interface PasswordInputProps {
   id?: string
   placeholder?: string
   isRequired?: boolean
   minLength?: number
-  setPassword: SetStoreFunction<LoginForm>
+  setPassword: (value: string) => void
 }
 
 export function PeekPasswordInput(props: PasswordInputProps) {
@@ -22,9 +19,9 @@ export function PeekPasswordInput(props: PasswordInputProps) {
         id={props.id}
         placeholder={props.placeholder}
         required={props.isRequired}
-        minLength={props.minLength}
+        minlength={props.minLength}
         onInput={(e) => {
-          props.setPassword('password', e.target.value)
+          props.setPassword(e.currentTarget.value)
         }}
         class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-none border bg-white px-4 py-3 focus:outline-none"
         type={isShow() ? 'text' : 'password'}

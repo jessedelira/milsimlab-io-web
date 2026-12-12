@@ -1,4 +1,4 @@
-import { Route, Router } from '@solidjs/router'
+import { createRouter } from '@solidjs/router'
 
 import { Protected } from './components/auth-guards/protected'
 import { PublicOnly } from './components/auth-guards/public-only'
@@ -20,94 +20,49 @@ import { RegisterUserPage } from './routes/register-user'
 import { ShareGuidePage } from './routes/share-guide'
 import { VerifyEmailPage } from './routes/verify-email'
 
+const Router = createRouter({
+  routes: [
+    // Public share links intentionally have no layout or auth guard.
+    { path: '/g/:token', component: ShareGuidePage },
+    {
+      path: '/',
+      component: Layout,
+      children: [
+        {
+          path: '/',
+          component: PublicOnly,
+          children: [
+            { path: '/', component: LandingPage },
+            { path: '/register', component: RegisterUserPage },
+            { path: '/login', component: LoginPage },
+          ],
+        },
+        {
+          path: '/',
+          component: Protected,
+          children: [
+            { path: '/home', component: Home },
+            { path: '/verify-email', component: VerifyEmailPage },
+            { path: '/checkout', component: CheckoutPage },
+            { path: '/checkout/done', component: CheckoutDonePage },
+            { path: '/configs/new', component: ConfigNew },
+            { path: '/configs/:id', component: ConfigDetail },
+            { path: '/configs/:id/guide', component: OperationGuidePage },
+            { path: '/collections', component: CollectionsPage },
+            { path: '/collections/:id', component: CollectionDetailPage },
+            { path: '/profile', component: ProfilePage },
+          ],
+        },
+        { path: '*', component: NotFound },
+      ],
+    },
+  ],
+})
+
 export function App() {
   return (
     <AuthProvider>
-      <Router>
-        {/* Public, standalone read-only guide share page — no Layout, no
-            auth guard, so anyone with the link can view it. */}
-        <Route
-          path="/g/:token"
-          component={ShareGuidePage}
-        />
-
-        <Route
-          path={'/'}
-          component={Layout}
-        >
-          {/* Public routes - all nested under PublicOnly guard */}
-          <Route
-            path="/"
-            component={PublicOnly}
-          >
-            <Route
-              path="/"
-              component={LandingPage}
-            />
-            <Route
-              path="/register"
-              component={RegisterUserPage}
-            />
-            <Route
-              path="/login"
-              component={LoginPage}
-            />
-          </Route>
-
-          {/* Protected routes - all nested under Protected guard */}
-          <Route
-            path="/"
-            component={Protected}
-          >
-            <Route
-              path="/home"
-              component={Home}
-            />
-            <Route
-              path="/verify-email"
-              component={VerifyEmailPage}
-            />
-            <Route
-              path="/checkout"
-              component={CheckoutPage}
-            />
-            <Route
-              path="/checkout/done"
-              component={CheckoutDonePage}
-            />
-            <Route
-              path="/configs/new"
-              component={ConfigNew}
-            />
-            <Route
-              path="/configs/:id"
-              component={ConfigDetail}
-            />
-            <Route
-              path="/configs/:id/guide"
-              component={OperationGuidePage}
-            />
-            <Route
-              path="/collections"
-              component={CollectionsPage}
-            />
-            <Route
-              path="/collections/:id"
-              component={CollectionDetailPage}
-            />
-            <Route
-              path="/profile"
-              component={ProfilePage}
-            />
-          </Route>
-
-          {/* Not Found */}
-          <Route
-            path="*"
-            component={NotFound}
-          />
-        </Route>
-      </Router>
+      <Router />
     </AuthProvider>
   )
 }

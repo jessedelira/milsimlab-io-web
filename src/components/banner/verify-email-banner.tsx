@@ -1,9 +1,7 @@
-import { A } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
-import { envelope } from 'solid-heroicons/outline'
 import { createSignal, Show } from 'solid-js'
 
 import { resendVerification } from '../../api/services/auth.service'
+import { Icon, envelope } from '../icons'
 
 export function VerifyEmailBanner(props: { email: string }) {
   const [resending, setResending] = createSignal(false)
@@ -56,12 +54,12 @@ export function VerifyEmailBanner(props: { email: string }) {
         >
           {resending() ? 'Sending…' : 'Resend code'}
         </button>
-        <A
+        <a
           href="/verify-email"
           class="bg-ink-900 hover:bg-ink-800 px-3 py-1.5 text-xs font-medium text-white transition-colors"
         >
           Enter code
-        </A>
+        </a>
       </div>
     </div>
   )

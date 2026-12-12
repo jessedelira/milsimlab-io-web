@@ -1,11 +1,4 @@
 import { useNavigate } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
-import {
-  arrowUpTray,
-  check,
-  exclamationTriangle,
-  xMark,
-} from 'solid-heroicons/outline'
 import { createSignal, For, Show } from 'solid-js'
 
 import { createConfig } from '../../api/services/configs.service'
@@ -13,6 +6,7 @@ import {
   normalizeServerConfig,
   type ServerConfigData,
 } from '../../data/configs'
+import { Icon, arrowUpTray, check, exclamationTriangle, xMark } from '../icons'
 
 const MAX_FILE_BYTES = 1024 * 1024 // 1 MB
 

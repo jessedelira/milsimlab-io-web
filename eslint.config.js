@@ -1,6 +1,6 @@
 import js from '@eslint/js'
 import * as tsParser from '@typescript-eslint/parser'
-import solid from 'eslint-plugin-solid/configs/typescript'
+import solid from 'eslint-plugin-solid/configs/v2'
 import { defineConfig } from 'eslint/config'
 import globals from 'globals'
 
