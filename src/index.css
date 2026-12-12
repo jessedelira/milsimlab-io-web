@@ -1,48 +1,37 @@
 @import 'tailwindcss';
 
-/* ===========================================================
- * MilSim Lab — tactical design system
- *
- * Brand typeface: Archivo (Army-style bold grotesque) used across weights —
- * black/extrabold for headlines, regular for body. IBM Plex Mono for
- * technical labels, stats, and coordinate-style accents.
- *
- * Palette: ink (near-black surfaces/text) + steel (cool gray neutrals) +
- * olive (the single accent). No emerald, no gradient text, no colored pills.
- * =========================================================== */
-
 @theme {
   --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
 
   /* Ink — near-black command surfaces & primary text */
-  --color-ink-950: #0b0d0e;
-  --color-ink-900: #14171a;
-  --color-ink-800: #1d2125;
-  --color-ink-700: #272c31;
+  --color-ink-950: #0c1716;
+  --color-ink-900: #142321;
+  --color-ink-800: #203430;
+  --color-ink-700: #314641;
 
   /* Steel — cool neutral scale (borders, muted text, light surfaces) */
-  --color-steel-50: #f5f6f7;
-  --color-steel-100: #e9ebed;
-  --color-steel-200: #d4d8db;
-  --color-steel-300: #b3babf;
-  --color-steel-400: #8a9298;
-  --color-steel-500: #656d73;
+  --color-steel-50: #f3f6f5;
+  --color-steel-100: #e7eeeb;
+  --color-steel-200: #d5dfdb;
+  --color-steel-300: #a6b6b1;
+  --color-steel-400: #94a4a0;
+  --color-steel-500: #596c67;
   --color-steel-600: #4c545a;
   --color-steel-700: #393f44;
   --color-steel-800: #272c30;
   --color-steel-900: #181c1f;
 
-  /* Olive — the single accent (muted military green) */
-  --color-olive-100: #eef0e3;
-  --color-olive-200: #d9deb9;
-  --color-olive-300: #bcc486;
-  --color-olive-400: #9aa459;
-  --color-olive-500: #7c8741;
-  --color-olive-600: #626c33;
-  --color-olive-700: #4b5328;
-  --color-olive-800: #383d20;
+  /* Light olive on ink, deep olive on paper. */
+  --color-olive-100: #ebf6dc;
+  --color-olive-200: #d4edb5;
+  --color-olive-300: #cff7a2;
+  --color-olive-400: #b5e879;
+  --color-olive-500: #77aa42;
+  --color-olive-600: #487323;
+  --color-olive-700: #365b1b;
+  --color-olive-800: #274619;
 
   /* Brass — sparing warm signal (brand mark, key emphasis), nodding to the
      Army gold reference. Use rarely. */
@@ -72,7 +61,209 @@
 @utility tac-label {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  line-height: 1;
-  letter-spacing: 0.12em;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.terrain {
+  background-image:
+    linear-gradient(90deg, var(--color-ink-950) 5%, transparent),
+    url('/terrain.svg'),
+    radial-gradient(ellipse at 78% 50%, #354e31, transparent 65%);
+  background-size:
+    cover,
+    auto 115%,
+    cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  background-blend-mode: normal, soft-light, normal;
+}
+
+@layer base {
+  button:enabled,
+  select:enabled {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid #689e38;
+    outline-offset: 3px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  input,
+  textarea,
+  select {
+    accent-color: var(--color-olive-600);
+  }
+}
+
+:is(input, textarea, select).border {
+  border-radius: 0.5rem;
+  transition:
+    box-shadow 0.15s,
+    border-color 0.15s;
+  &:focus {
+    border-color: var(--color-olive-600);
+    box-shadow: 0 0 0 3px #77aa4238;
+  }
+  &::placeholder {
+    color: var(--color-steel-500);
+  }
+}
+
+:is(a, button):is(
+  .border,
+  .bg-ink-900,
+  .bg-olive-600,
+  .bg-white,
+  .rounded-none
+) {
+  border-radius: 0.5rem;
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+:is(a, button).bg-olive-600:hover:not(:disabled) {
+  background-color: var(--color-olive-700);
+}
+:is(a, button).bg-ink-900:hover:not(:disabled) {
+  background-color: var(--color-ink-700);
+}
+
+.panel,
+:where(div, section, form, li, ul, a).bg-white.border {
+  border-radius: 0.875rem;
+  box-shadow:
+    0 2px 4px #10231d05,
+    0 8px 24px #10231d06;
+}
+.panel {
+  background: white;
+  border: 1px solid var(--color-steel-200);
+}
+.workspace {
+  background: linear-gradient(#e6eee8, transparent 18rem);
+  overflow-wrap: anywhere;
+  & h1 {
+    font-size: clamp(1.85rem, 4vw, 2.45rem);
+    letter-spacing: -0.04em;
+    text-transform: none;
+  }
+  & h2.tac-label {
+    font: 700 1.05rem/1.4 var(--font-sans);
+    text-transform: none;
+    letter-spacing: -0.015em;
+  }
+  & h2.text-steel-500 {
+    color: var(--color-ink-800);
+  }
+  & a.border.bg-white:hover {
+    border-color: var(--color-olive-600);
+    box-shadow: 0 4px 16px #34562112;
+  }
+}
+.account-page {
+  background:
+    linear-gradient(180deg, var(--color-ink-950) 13rem, transparent 13rem),
+    var(--color-steel-50);
+  & main {
+    overflow-wrap: anywhere;
+  }
+  & form > div.border-steel-200.bg-white {
+    border: none;
+    padding: 0;
+    box-shadow: none;
+  }
+  & label {
+    color: var(--color-steel-700);
+  }
+}
+
+.prose-guide {
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  & > * + * {
+    margin-top: 1em;
+  }
+  & :is(h1, h2, h3, h4, h5, h6) {
+    margin-block: 1.5em 0.45em;
+    font-weight: 750;
+    line-height: 1.25;
+  }
+  & h1 {
+    font-size: 1.65em;
+  }
+  & h2 {
+    font-size: 1.4em;
+  }
+  & h3 {
+    font-size: 1.18em;
+  }
+  & > :first-child {
+    margin-top: 0;
+  }
+  & ul,
+  & ol {
+    padding-inline-start: 1.5em;
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & a {
+    color: var(--color-olive-700);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  & blockquote {
+    padding-left: 1em;
+    border-left: 3px solid var(--color-olive-500);
+  }
+  & pre,
+  & table {
+    display: block;
+    overflow-x: auto;
+  }
+  & code,
+  & th {
+    background: var(--color-steel-100);
+  }
+  & pre {
+    padding: 1em;
+    border-radius: 0.5rem;
+    background: var(--color-ink-900);
+    color: white;
+  }
+  & pre code {
+    background: transparent;
+  }
+  & th,
+  & td {
+    border: 1px solid var(--color-steel-200);
+    padding: 0.45em 0.8em;
+  }
+}
+.nav-item {
+  flex: 1;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-steel-200);
+  &:hover {
+    background: #ffffff13;
+  }
+  &[aria-current] {
+    color: var(--color-olive-300);
+    background: #b5e87920;
+  }
 }

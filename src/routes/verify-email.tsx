@@ -75,24 +75,13 @@ export function VerifyEmailPage() {
   })
 
   return (
-    <div class="bg-steel-50 text-ink-900 min-h-screen">
-      <header class="border-ink-800 bg-ink-950 text-steel-100 border-b">
-        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <a
-            href="/home"
-            class="text-base font-black tracking-tight text-white uppercase"
-          >
-            MilSimLab
-          </a>
-        </div>
-      </header>
-
-      <main class="mx-auto flex max-w-md flex-col px-6 pt-12 pb-24">
+    <div class="account-page text-ink-900 flex min-h-screen flex-col px-4">
+      <main class="panel mx-auto mt-6 mb-12 w-full max-w-md p-5 sm:p-8">
         <div class="text-center">
           <div class="tac-label border-steel-300 text-steel-600 mb-6 inline-flex items-center border bg-white px-3 py-1.5">
             Verify your email
           </div>
-          <h1 class="text-ink-900 text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">
+          <h1 class="text-ink-900 text-3xl font-extrabold tracking-tight sm:text-4xl">
             Check your inbox.
           </h1>
           <p class="text-steel-600 mt-3 text-base">
@@ -103,7 +92,7 @@ export function VerifyEmailPage() {
         </div>
 
         <form
-          class="mt-10 space-y-4"
+          class="mt-7 space-y-4"
           onSubmit={handleSubmit}
         >
           <div class="border-steel-200 rounded-none border bg-white p-6">
@@ -140,7 +129,7 @@ export function VerifyEmailPage() {
           </div>
 
           <button
-            class="bg-ink-900 hover:bg-ink-800 w-full rounded-none px-6 py-3 text-base font-bold tracking-tight text-white uppercase disabled:cursor-not-allowed disabled:opacity-50"
+            class="bg-ink-900 hover:bg-ink-800 w-full rounded-none px-6 py-3 text-base font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
             type="submit"
             disabled={submitting() || code().length !== 6}
           >

@@ -499,8 +499,8 @@ export function ConfigEditor(props: {
   return (
     <div class="bg-steel-50 min-h-screen">
       {/* Header bar */}
-      <header class="border-steel-200 sticky top-0 z-20 border-b bg-white">
-        <div class="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-6 py-4">
+      <header class="border-steel-200 relative top-0 z-20 border-b bg-white shadow-sm lg:sticky">
+        <div class="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <div class="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -513,7 +513,7 @@ export function ConfigEditor(props: {
                 class="h-4 w-4"
               />
             </button>
-            <div class="text-steel-500 hidden items-center gap-2 text-sm sm:flex">
+            <div class="text-steel-500 flex min-w-0 items-center gap-2 text-sm">
               <a
                 href="/home"
                 class="hover:text-ink-900"
@@ -531,7 +531,7 @@ export function ConfigEditor(props: {
             </div>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <Show when={saveError()}>
               <span
                 title={saveError()}
@@ -581,8 +581,8 @@ export function ConfigEditor(props: {
               {/* Same tab strip rendered on /configs/:id/guide so the
                   transition between the two pages is a body swap, not a
                   visual reset. */}
-              <div class="border-steel-300 hidden items-center gap-1 rounded-none border bg-white p-0.5 sm:flex">
-                <span class="bg-ink-900 rounded-none px-3 py-1 text-xs font-medium text-white">
+              <div class="border-steel-200 bg-steel-50 flex items-center gap-1 rounded-xl border p-1">
+                <span class="bg-ink-900 rounded-lg px-3 py-1 text-xs font-medium text-white">
                   Config
                 </span>
                 <a
@@ -599,7 +599,7 @@ export function ConfigEditor(props: {
                 onClick={() => setShowHistory(true)}
                 title="Revision history"
                 aria-label="Revision history"
-                class="text-steel-600 hover:bg-steel-100 hover:text-ink-900 hidden h-8 w-8 items-center justify-center rounded-none bg-white sm:inline-flex"
+                class="text-steel-600 hover:bg-steel-100 hover:text-ink-900 inline-flex size-9 items-center justify-center rounded-none bg-white"
               >
                 <Icon
                   path={clock}
@@ -673,7 +673,7 @@ export function ConfigEditor(props: {
           activeSection,
         }}
       >
-        <div class="mx-auto grid max-w-[1400px] gap-6 px-6 py-8 lg:grid-cols-[170px_1fr_540px]">
+        <div class="mx-auto grid max-w-[1400px] grid-cols-1 gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[185px_minmax(0,1fr)] xl:grid-cols-[185px_minmax(0,1fr)_32%]">
           <TableOfContents
             active={activeSection()}
             onJump={jumpTo}
@@ -769,7 +769,7 @@ function TableOfContents(props: {
 
   return (
     <nav class="lg:sticky lg:top-24 lg:self-start">
-      <p class="tac-label text-steel-400 mb-3 hidden lg:block">On this page</p>
+      <p class="tac-label text-steel-500 mb-3 hidden lg:block">On this page</p>
       <ul class="flex gap-1 overflow-x-auto lg:flex-col lg:gap-0.5">
         <For each={NAV_ITEMS}>
           {(item, index) => {
@@ -784,7 +784,7 @@ function TableOfContents(props: {
                   onClick={() => props.onJump(item.id)}
                   class={`flex w-full items-center gap-2.5 rounded-none border-l-2 px-3 py-2 text-left text-sm whitespace-nowrap transition-colors ${
                     isActive()
-                      ? 'bg-steel-100 text-ink-900 border-l-olive-600'
+                      ? 'border-l-olive-600 bg-olive-100 text-olive-700'
                       : 'text-steel-500 hover:bg-steel-100 hover:text-ink-900 border-l-transparent'
                   }`}
                 >
@@ -2042,11 +2042,11 @@ function JsonPane(props: {
   )
 
   return (
-    <aside class="lg:sticky lg:top-24 lg:self-start">
-      <div class="border-steel-800 bg-ink-950 overflow-hidden rounded-none border shadow-sm">
-        <header class="border-steel-800 bg-ink-900 flex items-center justify-between border-b px-4 py-2.5">
+    <aside class="min-w-0 lg:col-start-2 xl:sticky xl:top-24 xl:col-start-3 xl:self-start">
+      <div class="border-steel-800 bg-ink-950 overflow-hidden rounded-xl border shadow-sm">
+        <header class="border-steel-800 bg-ink-900 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5">
           <div class="text-steel-400 flex items-center gap-2 text-xs">
-            <span class="text-steel-500 font-mono">serverconfig.json</span>
+            <span class="text-steel-300 font-mono">serverconfig.json</span>
             <span class="tac-label inline-flex items-center gap-1 border border-olive-700 px-2 py-0.5 text-olive-400">
               Live preview
             </span>
@@ -2189,7 +2189,7 @@ function FormSection(props: {
         overflow-hidden so popovers anchored inside the section body can
         escape the section's box.
       */}
-      <header class="border-steel-200 sticky top-[64px] z-10 border-b bg-white/95 px-6 pt-5 pb-4 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+      <header class="border-steel-200 sticky top-0 z-10 rounded-t-xl border-b bg-white/95 px-4 py-4 backdrop-blur supports-[backdrop-filter]:bg-white/80 sm:px-6 lg:top-[64px]">
         <h2 class="text-ink-900 text-lg font-extrabold tracking-tight uppercase">
           {props.title}
         </h2>
@@ -2197,7 +2197,7 @@ function FormSection(props: {
           <p class="text-steel-500 mt-1 text-sm">{props.description}</p>
         </Show>
       </header>
-      <div class="space-y-5 p-6">{props.children}</div>
+      <div class="space-y-5 p-4 sm:p-6">{props.children}</div>
     </section>
   )
 }
@@ -2216,12 +2216,12 @@ function FormField(props: {
 
   return (
     <div
-      class="grid gap-4 sm:grid-cols-3"
+      class="grid gap-2 sm:grid-cols-3 sm:gap-4"
       onFocusIn={() => ctx?.setFocused(props.docKey)}
       onInput={() => ctx?.setFocused(props.docKey)}
     >
       <div class="sm:col-span-1">
-        <div class="flex items-center gap-1.5">
+        <div class="relative flex items-center gap-1.5">
           <label class="text-ink-900 block text-sm font-medium">
             {props.label}
             <Show when={props.required}>
@@ -2249,7 +2249,7 @@ function FormField(props: {
       </div>
       <div
         class={
-          'sm:col-span-2 ' +
+          'min-w-0 sm:col-span-2 ' +
           (error()
             ? '[&_input]:border-red-400 [&_input]:focus:border-red-500 [&_select]:border-red-400 [&_textarea]:border-red-400'
             : '')
@@ -2269,7 +2269,7 @@ function FormField(props: {
 
 function InfoTooltip(props: { label: string; docKey: string; text: string }) {
   return (
-    <span class="group relative inline-flex">
+    <span class="group inline-flex">
       <button
         type="button"
         aria-label={`What is ${props.label}?`}
@@ -2282,9 +2282,11 @@ function InfoTooltip(props: { label: string; docKey: string; text: string }) {
       </button>
       <span
         role="tooltip"
-        class="bg-ink-900 text-steel-100 pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-64 -translate-x-1/2 rounded-none px-3 py-2 text-xs leading-relaxed opacity-0 shadow-lg transition-opacity duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+        class="bg-ink-900 text-steel-100 pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-64 max-w-[calc(100vw-5rem)] rounded-lg px-3 py-2 text-xs leading-relaxed opacity-0 shadow-lg transition-opacity duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
       >
-        <span class="tac-label block text-olive-400">{props.docKey}</span>
+        <span class="tac-label block wrap-anywhere text-olive-400">
+          {props.docKey}
+        </span>
         <span class="mt-1 block">{props.text}</span>
         <a
           href={REFORGER_DOCS_URL}
@@ -2294,7 +2296,7 @@ function InfoTooltip(props: { label: string; docKey: string; text: string }) {
         >
           Bohemia wiki ↗
         </a>
-        <span class="bg-ink-900 absolute top-full left-1/2 -mt-px h-2 w-2 -translate-x-1/2 rotate-45" />
+        <span class="bg-ink-900 absolute top-full left-5 -mt-px h-2 w-2 -translate-x-1/2 rotate-45" />
       </span>
     </span>
   )

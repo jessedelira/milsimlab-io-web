@@ -29,11 +29,11 @@ export function ProfilePage() {
   const { user, setUser } = useAuth()
 
   return (
-    <div class="bg-steel-50 min-h-screen">
-      <main class="mx-auto max-w-3xl px-6 py-12">
+    <div class="workspace min-h-screen">
+      <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <div>
           <p class="tac-label text-steel-500">Account settings</p>
-          <h1 class="text-ink-900 mt-2 text-4xl font-extrabold tracking-tight uppercase">
+          <h1 class="text-ink-900 mt-2 text-4xl font-extrabold tracking-tight">
             Your profile
           </h1>
           <p class="text-steel-600 mt-2 text-base">
@@ -41,7 +41,7 @@ export function ProfilePage() {
           </p>
         </div>
 
-        <div class="mt-10 space-y-6">
+        <div class="mt-8 space-y-4">
           <AccountSummaryCard />
           <ChangeEmailCard onChanged={(u) => setUser(u)} />
           <ChangePasswordCard />
@@ -81,7 +81,7 @@ function AccountSummaryCard() {
   const verified = () => Boolean(user()?.emailVerifiedAt)
 
   return (
-    <section class="border-steel-200 rounded-sm border bg-white p-6">
+    <section class="border-steel-200 rounded-sm border bg-white p-5 sm:p-7">
       <h2 class="tac-label text-steel-500">Account</h2>
       <p class="text-steel-500 mt-1 text-xs">
         Read-only snapshot of who you are on MilSim Lab.
@@ -211,7 +211,7 @@ function ChangeEmailCard(props: {
   }
 
   return (
-    <section class="border-steel-200 rounded-sm border bg-white p-6">
+    <section class="border-steel-200 rounded-sm border bg-white p-5 sm:p-7">
       <div class="flex items-start justify-between gap-4">
         <div>
           <h2 class="tac-label text-steel-500">Change email</h2>
@@ -368,7 +368,7 @@ function ChangePasswordCard() {
   }
 
   return (
-    <section class="border-steel-200 rounded-sm border bg-white p-6">
+    <section class="border-steel-200 rounded-sm border bg-white p-5 sm:p-7">
       <div class="flex items-start justify-between gap-4">
         <div>
           <h2 class="tac-label text-steel-500">Change password</h2>
@@ -508,7 +508,7 @@ function ChangeUsernameCard(props: {
   }
 
   return (
-    <section class="border-steel-200 rounded-sm border bg-white p-6">
+    <section class="border-steel-200 rounded-sm border bg-white p-5 sm:p-7">
       <div class="flex items-start justify-between gap-4">
         <div>
           <h2 class="tac-label text-steel-500">Change username</h2>
@@ -596,7 +596,7 @@ function SubscriptionCard() {
   }
 
   return (
-    <section class="border-steel-200 rounded-sm border bg-white p-6">
+    <section class="border-steel-200 rounded-sm border bg-white p-5 sm:p-7">
       <h2 class="tac-label text-steel-500">Subscription</h2>
       <p class="text-steel-500 mt-1 text-xs">
         Update billing details, switch plans, or cancel anytime.

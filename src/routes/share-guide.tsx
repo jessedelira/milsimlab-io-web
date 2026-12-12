@@ -30,8 +30,8 @@ export function ShareGuidePage() {
   return (
     <div class="bg-steel-50 text-ink-900 min-h-screen">
       <header class="border-ink-800 bg-ink-950 text-steel-100 border-b">
-        <div class="mx-auto flex max-w-3xl items-center gap-2.5 px-6 py-4">
-          <span class="text-brass-400 flex h-7 w-7 items-center justify-center">
+        <div class="mx-auto flex max-w-3xl items-center gap-2.5 px-4 py-4 sm:px-6">
+          <span class="text-ink-950 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-olive-400">
             <Icon
               path={serverStack}
               class="h-4 w-4"
@@ -44,7 +44,7 @@ export function ShareGuidePage() {
         </div>
       </header>
 
-      <main class="mx-auto max-w-3xl px-6 py-12">
+      <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <Switch>
           <Match when={guide.loading()}>
             <p class="text-steel-500 font-mono text-sm">Loading guide…</p>
@@ -66,12 +66,12 @@ export function ShareGuidePage() {
             {(g) => (
               <>
                 <p class="tac-label text-steel-500">Briefing</p>
-                <h1 class="font-display text-ink-900 mt-2 text-4xl font-black tracking-tight uppercase">
+                <h1 class="font-display text-ink-900 mt-2 text-4xl font-black tracking-tight">
                   {g().name}
                 </h1>
 
                 <div
-                  class="prose-guide border-steel-200 text-ink-800 mt-8 border bg-white px-6 py-6 text-sm leading-relaxed"
+                  class="prose-guide border-steel-200 text-ink-800 mt-6 border bg-white p-5 text-base leading-relaxed sm:p-9"
                   innerHTML={renderGuideHtml(g().campaignGuide)}
                 />
 
@@ -82,7 +82,7 @@ export function ShareGuidePage() {
                   <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                     <For each={g().images}>
                       {(img) => (
-                        <li class="group border-steel-200 bg-steel-50 relative overflow-hidden rounded-none border">
+                        <li class="group border-steel-200 bg-steel-50 relative overflow-hidden rounded-lg border">
                           <button
                             type="button"
                             onClick={() => setLightbox(img)}

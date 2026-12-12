@@ -135,8 +135,8 @@ export function OperationGuidePage() {
             <>
               {/* Header, visually identical to the /configs/:id header so
                   switching tabs feels like a body swap, not a page change. */}
-              <header class="border-steel-200 sticky top-0 z-20 border-b bg-white">
-                <div class="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-6 py-4">
+              <header class="border-steel-200 relative top-0 z-20 border-b bg-white shadow-sm lg:sticky">
+                <div class="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
                   <div class="flex min-w-0 items-center gap-3">
                     <button
                       type="button"
@@ -166,16 +166,16 @@ export function OperationGuidePage() {
                     </div>
                   </div>
 
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     {/* Tab toggle, same one rendered on /configs/:id */}
-                    <div class="border-steel-300 hidden items-center gap-1 rounded-none border bg-white p-0.5 sm:flex">
+                    <div class="border-steel-200 bg-steel-50 flex items-center gap-1 rounded-xl border p-1">
                       <a
                         href={`/configs/${cfg.id}`}
                         class="text-steel-700 hover:bg-steel-100 rounded-none px-3 py-1 text-xs font-medium"
                       >
                         Config
                       </a>
-                      <span class="bg-ink-900 rounded-none px-3 py-1 text-xs font-medium text-white">
+                      <span class="bg-ink-900 rounded-lg px-3 py-1 text-xs font-medium text-white">
                         Operation guide
                       </span>
                     </div>
@@ -213,7 +213,7 @@ export function OperationGuidePage() {
               {/* Body, narrower than the header on purpose: editor + JSON
                   pane needs the 1400px on /configs/:id, but the guide is
                   long-form text so it reads better at a column width. */}
-              <main class="mx-auto max-w-5xl space-y-12 px-6 py-8">
+              <main class="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6">
                 <Show when={canShare()}>
                   <section class="border-steel-200 border bg-white p-5">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -270,7 +270,7 @@ export function OperationGuidePage() {
                   when={canEdit()}
                   fallback={<UpgradeOverlay />}
                 >
-                  <section class="space-y-3">
+                  <section class="panel space-y-3 p-5">
                     <div class="flex items-baseline justify-between gap-3">
                       <h2 class="text-ink-900 text-base font-bold tracking-tight uppercase">
                         Briefing

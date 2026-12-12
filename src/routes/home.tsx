@@ -126,8 +126,8 @@ export function Home() {
   }
 
   return (
-    <div class="bg-steel-50 min-h-screen">
-      <main class="mx-auto max-w-7xl px-6 py-12">
+    <div class="workspace min-h-screen">
+      <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
         <Show when={user() && !isVerified()}>
           <div class="mb-8">
             <VerifyEmailBanner email={user()?.email ?? ''} />
@@ -152,7 +152,7 @@ export function Home() {
         {/* Page header */}
         <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div class="flex items-center gap-2.5">
+            <div class="flex flex-wrap items-center gap-2.5">
               <p class="tac-label text-steel-500">
                 Welcome back, {user()?.username}
               </p>
@@ -178,7 +178,7 @@ export function Home() {
                 </button>
               </Show>
             </div>
-            <h1 class="font-display text-ink-900 mt-2 text-4xl font-black tracking-tight uppercase">
+            <h1 class="font-display text-ink-900 mt-2 text-4xl font-black tracking-tight">
               Your configs
             </h1>
             <p class="text-steel-600 mt-2 text-base">
@@ -243,7 +243,7 @@ export function Home() {
         </div>
 
         {/* Toolbar */}
-        <div class="border-steel-200 mt-10 space-y-3 border-b pb-4">
+        <div class="panel mt-8 space-y-3 p-4 sm:p-5">
           <div class="tac-label text-steel-500">
             <Show
               when={hasActiveFilters()}
@@ -395,16 +395,16 @@ function SearchInput(props: { value: string; onInput: Setter<string> }) {
 
 function ListView(props: { configs: SavedConfig[]; onDeleted: () => void }) {
   return (
-    <div class="border-steel-200 mt-6 overflow-hidden border">
+    <div class="panel mt-4 overflow-hidden">
       {/* Column header */}
       <div class="tac-label border-steel-200 bg-steel-100 text-steel-500 hidden border-b px-6 py-3 sm:grid sm:grid-cols-12 sm:gap-4">
-        <div class="sm:col-span-5 lg:col-span-4">Config</div>
+        <div class="sm:col-span-4 lg:col-span-3">Config</div>
         <div class="sm:col-span-2">Players</div>
         <div class="sm:col-span-1">Mods</div>
         <div class="hidden lg:col-span-2 lg:block">Platform</div>
         <div class="hidden lg:col-span-1 lg:block">Edited</div>
         <div class="sm:col-span-2 lg:col-span-1">Status</div>
-        <div class="text-right sm:col-span-2 lg:col-span-1">Actions</div>
+        <div class="text-right sm:col-span-3 lg:col-span-2">Actions</div>
       </div>
 
       {/* Rows */}
@@ -426,21 +426,25 @@ function ListRow(props: { config: SavedConfig; onDeleted: () => void }) {
   const navigate = useNavigate()
   return (
     <li
-      class="hover:bg-steel-50 grid cursor-pointer grid-cols-12 items-center gap-4 px-6 py-4 transition-colors"
+      class="grid cursor-pointer grid-cols-12 items-center gap-2 px-4 py-4 transition-colors hover:bg-olive-100/50 sm:gap-4 sm:px-6"
       onClick={() => navigate(`/configs/${props.config.id}`)}
     >
       {/* Config name + scenario path */}
-      <div class="col-span-12 flex items-center gap-3 sm:col-span-5 lg:col-span-4">
-        <div class="bg-steel-100 text-steel-600 flex h-9 w-9 shrink-0 items-center justify-center">
+      <div class="col-span-12 flex items-center gap-3 sm:col-span-4 lg:col-span-3">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-olive-100 text-olive-700">
           <Icon
             path={serverStack}
             class="h-5 w-5"
           />
         </div>
         <div class="min-w-0">
-          <div class="text-ink-900 truncate text-sm font-semibold">
+          <a
+            href={`/configs/${props.config.id}`}
+            onClick={(e) => e.stopPropagation()}
+            class="text-ink-900 block truncate text-sm font-semibold hover:underline"
+          >
             {props.config.name}
-          </div>
+          </a>
           <div class="text-steel-500 truncate font-mono text-xs">
             {props.config.scenario} ·{' '}
             <span class="text-steel-400">{props.config.scenarioPath}</span>
@@ -490,7 +494,7 @@ function ListRow(props: { config: SavedConfig; onDeleted: () => void }) {
       </div>
 
       {/* Actions */}
-      <div class="col-span-6 flex justify-end gap-1.5 sm:col-span-2 lg:col-span-1">
+      <div class="col-span-6 flex justify-end gap-1.5 sm:col-span-3 lg:col-span-2">
         <DuplicateConfigButton config={props.config} />
         <CopyConfigButton config={props.config} />
         <DeleteConfigButton
@@ -656,7 +660,7 @@ function PendingInvitationsBanner(props: { count: number }) {
       href="/collections"
       class="border-steel-200 text-ink-900 hover:bg-steel-50 mb-8 flex items-center gap-3 border border-l-2 border-l-olive-600 bg-white px-5 py-4 text-sm transition-colors"
     >
-      <div class="bg-steel-100 text-steel-600 flex h-9 w-9 shrink-0 items-center justify-center">
+      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-olive-100 text-olive-700">
         <Icon
           path={envelope}
           class="h-5 w-5"
@@ -746,7 +750,7 @@ function NoMatchesState(props: { onClear: () => void }) {
           class="h-6 w-6"
         />
       </div>
-      <h2 class="font-display text-ink-900 mt-5 text-lg font-bold tracking-tight uppercase">
+      <h2 class="font-display text-ink-900 mt-5 text-lg font-bold tracking-tight">
         No configs match
       </h2>
       <p class="text-steel-600 mx-auto mt-2 max-w-sm text-sm">
@@ -790,7 +794,7 @@ function EmptyState(props: { canCreate: boolean }) {
           class="h-6 w-6"
         />
       </div>
-      <h2 class="font-display text-ink-900 mt-5 text-lg font-bold tracking-tight uppercase">
+      <h2 class="font-display text-ink-900 mt-5 text-lg font-bold tracking-tight">
         No configs yet
       </h2>
       <p class="text-steel-600 mx-auto mt-2 max-w-sm text-sm">
@@ -842,7 +846,7 @@ function ErrorState(props: { onRetry: () => void }) {
   return (
     <div class="border-steel-200 mt-12 border border-l-2 border-l-red-600 bg-white p-8 text-center">
       <p class="tac-label text-red-700">Connection error</p>
-      <h2 class="font-display text-ink-900 mt-2 text-lg font-bold tracking-tight uppercase">
+      <h2 class="font-display text-ink-900 mt-2 text-lg font-bold tracking-tight">
         Couldn't load your configs
       </h2>
       <p class="text-steel-600 mx-auto mt-2 max-w-sm text-sm">
