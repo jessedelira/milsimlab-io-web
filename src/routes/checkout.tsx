@@ -6,6 +6,21 @@ import {
   type PaidTier,
 } from '../api/services/billing.service'
 
+const ALLOWED_HOSTS: string[] = [] // ACTION REQUIRED: Add your allowed hosts before merging
+
+function isSafeExternalUrl(url: string, allowedHosts: string[]): boolean {
+  if (!url) return false
+  try {
+    const parsed = new URL(String(url).replace(/[\t\n\r]/g, ''))
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false
+    return allowedHosts.some(
+      (h) => parsed.hostname === h || parsed.hostname.endsWith('.' + h),
+    )
+  } catch {
+    return false
+  }
+}
+
 export function CheckoutPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
@@ -24,6 +39,10 @@ export function CheckoutPage() {
   async function start(tier: PaidTier) {
     try {
       const url = await createCheckoutSession(tier)
+      if (!isSafeExternalUrl(url, ALLOWED_HOSTS)) {
+        setError('Could not start checkout.')
+        return
+      }
       window.location.href = url
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not start checkout.')
