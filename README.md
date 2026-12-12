@@ -1,6 +1,8 @@
 # MilSim Lab Web
 
-Browser front-end for MilSim Lab. Built with Vite + SolidJS, designed for desktop and laptop use.
+Browser front-end for MilSim Lab. Built with Vite 8 and SolidJS 2, designed for desktop and laptop use.
+
+Use Node.js 22.12 or newer and run `npm ci` to install dependencies.
 
 ## Available Scripts
 

@@ -1,5 +1,3 @@
-import { A } from '@solidjs/router'
-
 export function NotFound() {
   return (
     <div class="bg-steel-50 flex min-h-screen items-center justify-center px-6">
@@ -11,12 +9,12 @@ export function NotFound() {
         <p class="text-steel-600 mt-3 text-sm">
           This page doesn&apos;t exist. Check the address, or head back home.
         </p>
-        <A
+        <a
           href="/home"
           class="bg-ink-900 hover:bg-ink-800 mt-8 inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-white transition-colors"
         >
           Back to home
-        </A>
+        </a>
       </div>
     </div>
   )

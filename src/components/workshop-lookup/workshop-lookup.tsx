@@ -1,15 +1,3 @@
-import { A } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
-import {
-  arrowLeft,
-  check,
-  cpuChip,
-  lockClosed,
-  magnifyingGlass,
-  plus,
-  userGroup,
-  xMark,
-} from 'solid-heroicons/outline'
 import { createSignal, For, Show } from 'solid-js'
 
 import {
@@ -20,6 +8,17 @@ import {
   type WorkshopScenario,
   type WorkshopSearchHit,
 } from '../../api/services/workshop.service'
+import {
+  Icon,
+  arrowLeft,
+  check,
+  cpuChip,
+  lockClosed,
+  magnifyingGlass,
+  plus,
+  userGroup,
+  xMark,
+} from '../icons'
 
 /**
  * Free users can paste mod IDs / URLs to look up exact mods (rate-limited
@@ -256,13 +255,13 @@ function WorkshopLookupForm(props: {
               free-text (i.e. their input would route to /search). Anchors to
               checkout so the click is one tap away. */}
           <Show when={showProBadgeOnInput()}>
-            <A
+            <a
               href="/checkout?tier=pro"
               title="Searching by name is a Pro feature. Click to upgrade."
               class="tac-label absolute top-1/2 right-2 inline-flex -translate-y-1/2 items-center gap-1 border border-olive-600 bg-white px-2 py-1 text-olive-700 hover:bg-olive-100"
             >
               Pro
-            </A>
+            </a>
           </Show>
         </div>
         {/* When search is locked AND the user is typing free text, render
@@ -282,7 +281,7 @@ function WorkshopLookupForm(props: {
             </button>
           }
         >
-          <A
+          <a
             href="/checkout?tier=pro"
             title="Searching by name is a Pro feature. Click to upgrade."
             class="bg-steel-400 hover:bg-steel-500 inline-flex items-center gap-1.5 rounded-none px-4 py-2 text-sm font-medium text-white"
@@ -292,7 +291,7 @@ function WorkshopLookupForm(props: {
               class="h-3.5 w-3.5"
             />
             Search
-          </A>
+          </a>
         </Show>
       </div>
 
@@ -305,12 +304,12 @@ function WorkshopLookupForm(props: {
           <p>
             You've used all 5 of today's free lookups. Upgrade for unlimited.
           </p>
-          <A
+          <a
             href="/checkout?tier=pro"
             class="bg-ink-900 hover:bg-ink-800 shrink-0 rounded-none px-3 py-1 text-xs font-medium text-white"
           >
             Upgrade
-          </A>
+          </a>
         </div>
       </Show>
 
@@ -632,12 +631,12 @@ function UpgradeOverlay() {
         Auto-fill name, version, and scenarios from the workshop. No more
         copy-pasting from 20 browser tabs.
       </p>
-      <A
+      <a
         href="/checkout?tier=pro"
         class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-medium text-white"
       >
         Upgrade to Pro
-      </A>
+      </a>
     </div>
   )
 }

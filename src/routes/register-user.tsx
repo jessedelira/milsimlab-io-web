@@ -1,6 +1,5 @@
-import { A, useNavigate, useSearchParams } from '@solidjs/router'
-import { createSignal, Show } from 'solid-js'
-import { createStore } from 'solid-js/store'
+import { useNavigate, useSearchParams } from '@solidjs/router'
+import { createStore, createSignal, Show } from 'solid-js'
 
 import { login, registerUser } from '../api/services/auth.service'
 import { AccountCreatedModal } from '../components/modal/account-created-modal'
@@ -58,19 +57,19 @@ export function RegisterUserPage() {
         {/* Top nav */}
         <header class="border-ink-800 bg-ink-950 text-steel-100 border-b">
           <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-            <A
+            <a
               href="/"
               class="text-base font-black tracking-tight text-white uppercase"
             >
               MilSim Lab
-            </A>
+            </a>
             <nav class="flex items-center gap-1">
-              <A
+              <a
                 href="/login"
                 class="tac-label text-steel-300 rounded-none px-4 py-2 hover:text-white"
               >
                 Sign in
-              </A>
+              </a>
             </nav>
           </div>
         </header>
@@ -100,10 +99,10 @@ export function RegisterUserPage() {
               <input
                 type="text"
                 onInput={(e) => {
-                  setRegisterUserForm((prev) => ({
-                    ...prev,
-                    username: e.target.value,
-                  }))
+                  const username = e.currentTarget.value
+                  setRegisterUserForm((draft) => {
+                    draft.username = username
+                  })
                 }}
                 placeholder="yourcallsign"
                 id="username"
@@ -120,10 +119,10 @@ export function RegisterUserPage() {
               <input
                 type="email"
                 onInput={(e) => {
-                  setRegisterUserForm((prev) => ({
-                    ...prev,
-                    email: e.target.value,
-                  }))
+                  const email = e.currentTarget.value
+                  setRegisterUserForm((draft) => {
+                    draft.email = email
+                  })
                 }}
                 placeholder="you@example.com"
                 id="email"
@@ -146,7 +145,11 @@ export function RegisterUserPage() {
                 placeholder="••••••••"
                 minLength={8}
                 isRequired={true}
-                setPassword={setRegisterUserForm}
+                setPassword={(password) =>
+                  setRegisterUserForm((draft) => {
+                    draft.password = password
+                  })
+                }
               />
             </div>
 
@@ -159,7 +162,7 @@ export function RegisterUserPage() {
 
             <p class="text-steel-500 text-center text-sm">
               Already have an account?{' '}
-              <A
+              <a
                 href={
                   typeof params.next === 'string'
                     ? `/login?next=${encodeURIComponent(params.next)}`
@@ -168,7 +171,7 @@ export function RegisterUserPage() {
                 class="font-medium text-olive-600 hover:underline"
               >
                 Sign in
-              </A>
+              </a>
             </p>
           </form>
         </main>
@@ -181,12 +184,12 @@ export function RegisterUserPage() {
               <span class="text-steel-400">·</span>
               <span>Not affiliated with Bohemia Interactive.</span>
             </div>
-            <A
+            <a
               href="/"
               class="hover:text-ink-900"
             >
               Back to home
-            </A>
+            </a>
           </div>
         </footer>
       </div>

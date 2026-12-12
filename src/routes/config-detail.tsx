@@ -1,10 +1,33 @@
-import { A, useBeforeLeave, useNavigate, useParams } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
+import { useBeforeLeave, useNavigate, useParams } from '@solidjs/router'
 import {
+  createContext,
+  createEffect,
+  createMemo,
+  createSignal,
+  createStore,
+  For,
+  onCleanup,
+  onSettled,
+  untrack,
+  Show,
+  useContext,
+  type Accessor,
+  type Element,
+  type Setter,
+  type StoreSetter,
+} from 'solid-js'
+
+import {
+  getConfig as fetchConfig,
+  updateConfig,
+} from '../api/services/configs.service'
+import { ConfigHistoryModal } from '../components/config-history/config-history'
+import {
+  Icon,
   adjustmentsHorizontal,
   arrowLeft,
   arrowTopRightOnSquare,
-  bars_3,
+  bars3,
   check,
   chevronRight,
   clipboard,
@@ -21,29 +44,8 @@ import {
   puzzlePiece,
   serverStack,
   xMark,
-} from 'solid-heroicons/outline'
-import {
-  createContext,
-  createEffect,
-  createMemo,
-  createResource,
-  createSignal,
-  For,
-  onCleanup,
-  onMount,
-  Show,
-  useContext,
-  type Accessor,
-  type JSX,
-  type Setter,
-} from 'solid-js'
-import { createStore, type SetStoreFunction } from 'solid-js/store'
-
-import {
-  getConfig as fetchConfig,
-  updateConfig,
-} from '../api/services/configs.service'
-import { ConfigHistoryModal } from '../components/config-history/config-history'
+  type IconData,
+} from '../components/icons'
 import { ScenarioPicker } from '../components/scenario-picker/scenario-picker'
 import { WorkshopLookup } from '../components/workshop-lookup/workshop-lookup'
 import { useAuth } from '../contexts/auth-context'
@@ -56,13 +58,14 @@ import {
 } from '../data/configs'
 import { FIELD_DOCS, REFORGER_DOCS_URL } from '../data/field-docs'
 import { hasFullAccess } from '../utils/access'
+import { createRequest } from '../utils/create-request'
 
 type Section = 'general' | 'network' | 'rcon' | 'game' | 'mods' | 'operating'
 
 interface NavItem {
   id: Section
   label: string
-  icon: { path: JSX.Element; outline: boolean; mini: boolean }
+  icon: IconData
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -215,7 +218,7 @@ function validate(
 export function ConfigDetail() {
   const params = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const [resource] = createResource(
+  const resource = createRequest(
     () => params.id,
     async (id) => {
       try {
@@ -228,15 +231,15 @@ export function ConfigDetail() {
 
   return (
     <Show
-      when={!resource.loading}
+      when={!resource.loading()}
       fallback={<DetailLoading />}
     >
       <Show
         when={resource()}
+        keyed
         fallback={<NotFoundCard onBack={() => navigate('/home')} />}
       >
-        {(c) => {
-          const loaded = c()
+        {(loaded) => {
           const initial: SavedConfigDetail = {
             id: loaded.id,
             name: loaded.name,
@@ -286,6 +289,19 @@ function DetailLoading() {
   )
 }
 
+// The platform list follows crossplay both on load/reset and when edited.
+function supportedPlatforms(crossPlatform: boolean) {
+  return crossPlatform
+    ? ['PLATFORM_PC', 'PLATFORM_XBL', 'PLATFORM_PSN']
+    : ['PLATFORM_PC']
+}
+
+function editableServerConfig(config: ServerConfigData) {
+  const copy = structuredClone(config)
+  copy.game.supportedPlatforms = supportedPlatforms(copy.game.crossPlatform)
+  return copy
+}
+
 export function ConfigEditor(props: {
   initial: SavedConfigDetail
   onBack: () => void
@@ -299,34 +315,35 @@ export function ConfigEditor(props: {
   saveLabel?: string
 }) {
   const { user } = useAuth()
+  const initial = untrack(() => props.initial)
   const [meta, setMeta] = createStore<MetaState>({
-    name: props.initial.name,
-    description: props.initial.description,
-    status: props.initial.status,
+    name: initial.name,
+    description: initial.description,
+    status: initial.status,
   })
   const [serverConfig, setServerConfig] = createStore<ServerConfigData>(
-    structuredClone(props.initial.config),
+    editableServerConfig(initial.config),
   )
   const [campaignGuide, setCampaignGuide] = createSignal(
-    props.initial.campaignGuide ?? '',
+    initial.campaignGuide ?? '',
   )
   const [knownScenarios, setKnownScenarios] = createSignal<KnownScenario[]>(
-    props.initial.knownScenarios ?? [],
+    initial.knownScenarios ?? [],
   )
   const [dirty, setDirty] = createSignal(false)
   const [saving, setSaving] = createSignal(false)
 
   // Losing edits silently is worse than an extra prompt: warn on tab
   // close/refresh while dirty…
-  createEffect(() => {
-    if (!dirty()) return
+  createEffect(dirty, (isDirty) => {
+    if (!isDirty) return
     const warn = (e: BeforeUnloadEvent) => {
       e.preventDefault()
       // Chrome requires returnValue to be set for the prompt to appear.
       e.returnValue = ''
     }
     window.addEventListener('beforeunload', warn)
-    onCleanup(() => window.removeEventListener('beforeunload', warn))
+    return () => window.removeEventListener('beforeunload', warn)
   })
 
   // …and confirm in-app navigation away (back button, breadcrumb, guide
@@ -416,15 +433,15 @@ export function ConfigEditor(props: {
     // guard prompt again if onDiscard navigates away.
     setDirty(false)
     if (props.onDiscard) {
-      props.onDiscard()
+      onSettled(() => props.onDiscard?.())
       return
     }
-    setMeta({
+    setMeta(() => ({
       name: props.initial.name,
       description: props.initial.description,
       status: props.initial.status,
-    })
-    setServerConfig(structuredClone(props.initial.config))
+    }))
+    setServerConfig(() => editableServerConfig(props.initial.config))
     setCampaignGuide(props.initial.campaignGuide ?? '')
     setDirty(false)
   }
@@ -447,19 +464,8 @@ export function ConfigEditor(props: {
     }
   }
 
-  // Per the wiki: supportedPlatforms is derived from crossPlatform.
-  //   crossPlatform=true  → all platforms
-  //   crossPlatform=false → PC only
-  // Keeping them in sync here so the form can't get into an invalid state.
-  createEffect(() => {
-    const platforms = serverConfig.game.crossPlatform
-      ? ['PLATFORM_PC', 'PLATFORM_XBL', 'PLATFORM_PSN']
-      : ['PLATFORM_PC']
-    setServerConfig('game', 'supportedPlatforms', platforms)
-  })
-
   // Scroll-spy: highlight the TOC entry whose section is most in view.
-  onMount(() => {
+  onSettled(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         // Pick the entry with the largest intersectionRatio that's intersecting.
@@ -482,7 +488,7 @@ export function ConfigEditor(props: {
       const el = document.getElementById(`section-${item.id}`)
       if (el) observer.observe(el)
     }
-    onCleanup(() => observer.disconnect())
+    return () => observer.disconnect()
   })
 
   function jumpTo(id: Section) {
@@ -508,12 +514,12 @@ export function ConfigEditor(props: {
               />
             </button>
             <div class="text-steel-500 hidden items-center gap-2 text-sm sm:flex">
-              <A
+              <a
                 href="/home"
                 class="hover:text-ink-900"
               >
                 Configs
-              </A>
+              </a>
               <Icon
                 path={chevronRight}
                 class="h-3.5 w-3.5"
@@ -579,12 +585,12 @@ export function ConfigEditor(props: {
                 <span class="bg-ink-900 rounded-none px-3 py-1 text-xs font-medium text-white">
                   Config
                 </span>
-                <A
+                <a
                   href={`/configs/${props.initial.id}/guide`}
                   class="text-steel-700 hover:bg-steel-100 rounded-none px-3 py-1 text-xs font-medium"
                 >
                   Operation guide
-                </A>
+                </a>
               </div>
             </Show>
             <Show when={props.mode !== 'create'}>
@@ -658,7 +664,7 @@ export function ConfigEditor(props: {
       </Show>
 
       {/* Main layout: TOC | long form | JSON pane */}
-      <FieldContext.Provider
+      <FieldContext
         value={{
           errors,
           setFocused: setFocusedPath,
@@ -721,7 +727,7 @@ export function ConfigEditor(props: {
             hiddenPasswordPaths={hiddenPasswordPaths}
           />
         </div>
-      </FieldContext.Provider>
+      </FieldContext>
     </div>
   )
 }
@@ -836,11 +842,13 @@ function TableOfContents(props: {
  * =========================================================== */
 function GeneralSection(props: {
   meta: MetaState
-  setMeta: SetStoreFunction<MetaState>
+  setMeta: StoreSetter<MetaState>
   setDirty: Setter<boolean>
 }) {
   function update<K extends keyof MetaState>(key: K, value: MetaState[K]) {
-    props.setMeta(key, value)
+    props.setMeta((draft) => {
+      draft[key] = value
+    })
     props.setDirty(true)
   }
 
@@ -905,14 +913,16 @@ function GeneralSection(props: {
 
 function NetworkSection(props: {
   config: ServerConfigData
-  setConfig: SetStoreFunction<ServerConfigData>
+  setConfig: StoreSetter<ServerConfigData>
   onDirty: () => void
 }) {
   function update<K extends keyof ServerConfigData>(
     key: K,
     value: ServerConfigData[K],
   ) {
-    props.setConfig(key, value)
+    props.setConfig((draft) => {
+      draft[key] = value
+    })
     props.onDirty()
   }
 
@@ -920,7 +930,9 @@ function NetworkSection(props: {
     key: K,
     value: ServerConfigData['a2s'][K],
   ) {
-    props.setConfig('a2s', key, value)
+    props.setConfig((draft) => {
+      draft.a2s[key] = value
+    })
     props.onDirty()
   }
 
@@ -1012,14 +1024,16 @@ function NetworkSection(props: {
 
 function RconSection(props: {
   config: ServerConfigData
-  setConfig: SetStoreFunction<ServerConfigData>
+  setConfig: StoreSetter<ServerConfigData>
   onDirty: () => void
 }) {
   function updateRcon<K extends keyof ServerConfigData['rcon']>(
     key: K,
     value: ServerConfigData['rcon'][K],
   ) {
-    props.setConfig('rcon', key, value)
+    props.setConfig((draft) => {
+      draft.rcon[key] = value
+    })
     props.onDirty()
   }
 
@@ -1118,7 +1132,7 @@ function RconSection(props: {
 
 function GameSection(props: {
   config: ServerConfigData
-  setConfig: SetStoreFunction<ServerConfigData>
+  setConfig: StoreSetter<ServerConfigData>
   onDirty: () => void
   knownScenarios: KnownScenario[]
 }) {
@@ -1126,7 +1140,16 @@ function GameSection(props: {
     key: K,
     value: ServerConfigData['game'][K],
   ) {
-    props.setConfig('game', key, value)
+    props.setConfig((draft) => {
+      if (key === 'crossPlatform' && draft.game.crossPlatform !== value) {
+        draft.game.supportedPlatforms.splice(
+          0,
+          draft.game.supportedPlatforms.length,
+          ...supportedPlatforms(Boolean(value)),
+        )
+      }
+      draft.game[key] = value
+    })
     props.onDirty()
   }
 
@@ -1134,7 +1157,9 @@ function GameSection(props: {
     key: K,
     value: ServerConfigData['game']['gameProperties'][K],
   ) {
-    props.setConfig('game', 'gameProperties', key, value)
+    props.setConfig((draft) => {
+      draft.game.gameProperties[key] = value
+    })
     props.onDirty()
   }
 
@@ -1370,7 +1395,7 @@ function GameSection(props: {
 
 function ModsSection(props: {
   config: ServerConfigData
-  setConfig: SetStoreFunction<ServerConfigData>
+  setConfig: StoreSetter<ServerConfigData>
   onDirty: () => void
   canUseWorkshop: boolean
   onDiscoverScenarios: (
@@ -1486,23 +1511,26 @@ function ModsSection(props: {
     const [moved] = next.splice(from, 1)
     if (!moved) return
     next.splice(to, 0, moved)
-    props.setConfig('game', 'mods', next)
+    props.setConfig((draft) => {
+      draft.game.mods = next
+    })
     props.onDirty()
   }
 
   function addMod(mod: { id: string; name: string; latestVersion: string }) {
     if (isModInConfig(mod.id)) return
     // Intentionally omit `version` so Reforger auto-pins to latest.
-    props.setConfig('game', 'mods', [
-      ...mods(),
-      { modId: mod.id, name: mod.name },
-    ])
+    props.setConfig((draft) => {
+      draft.game.mods.push({ modId: mod.id, name: mod.name })
+    })
     props.onDirty()
   }
 
   function removeMod(index: number) {
     const next = mods().filter((_, i) => i !== index)
-    props.setConfig('game', 'mods', next)
+    props.setConfig((draft) => {
+      draft.game.mods = next
+    })
     props.onDirty()
   }
 
@@ -1511,20 +1539,12 @@ function ModsSection(props: {
     key: 'modId' | 'name' | 'version',
     value: string,
   ) {
-    if (key === 'version') {
-      // Empty string → undefined so JSON.stringify drops the key. Reforger
-      // treats a missing version field as "use latest"; an empty string
-      // would NOT trigger that (per the wiki).
-      props.setConfig(
-        'game',
-        'mods',
-        index,
-        'version',
-        value === '' ? undefined : value,
-      )
-    } else {
-      props.setConfig('game', 'mods', index, key, value)
-    }
+    props.setConfig((draft) => {
+      const mod = draft.game.mods[index]
+      // A missing version lets Reforger load the latest version.
+      if (key === 'version' && value === '') delete mod.version
+      else mod[key] = value
+    })
     props.onDirty()
   }
 
@@ -1532,14 +1552,10 @@ function ModsSection(props: {
     mods().filter((m) => m.version !== undefined && m.version !== '').length
 
   function clearAllVersionPins() {
-    // Unset per-row (not a rebuilt array) so <For> keeps the same row
-    // proxies and the table doesn't re-render. undefined deletes the key,
-    // which is what makes Reforger load the latest version.
-    for (let i = 0; i < mods().length; i++) {
-      if (mods()[i]?.version !== undefined) {
-        props.setConfig('game', 'mods', i, 'version', undefined)
-      }
-    }
+    props.setConfig((draft) => {
+      // Keep the same row proxies so <For> preserves the table's DOM.
+      for (const mod of draft.game.mods) delete mod.version
+    })
     props.onDirty()
   }
 
@@ -1547,7 +1563,9 @@ function ModsSection(props: {
     // A fresh row is blank, so it would never survive an active filter —
     // clear it so the user can see what they just added.
     setModFilter('')
-    props.setConfig('game', 'mods', [...mods(), { modId: '', name: '' }])
+    props.setConfig((draft) => {
+      draft.game.mods.push({ modId: '', name: '' })
+    })
     props.onDirty()
   }
 
@@ -1556,7 +1574,9 @@ function ModsSection(props: {
     mod: { id: string; name: string; latestVersion: string },
   ) {
     if (!isModInConfig(mod.id)) addMod(mod)
-    props.setConfig('game', 'scenarioId', scenario.gameId)
+    props.setConfig((draft) => {
+      draft.game.scenarioId = scenario.gameId
+    })
     props.onDirty()
     const el = document.getElementById('section-game')
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -1659,21 +1679,25 @@ function ModsSection(props: {
                 <For each={visibleMods()}>
                   {(mod) => (
                     <tr
-                      class="hover:bg-steel-50"
                       draggable={
                         canReorder() && armedRow() === originalIndex(mod)
+                          ? 'true'
+                          : 'false'
                       }
-                      classList={{
-                        'opacity-50': dragRow() === originalIndex(mod),
-                        'border-t-2 border-t-olive-600':
-                          dropRow() === originalIndex(mod) &&
-                          dragRow() !== null &&
-                          dragRow()! > originalIndex(mod),
-                        'border-b-2 border-b-olive-600':
-                          dropRow() === originalIndex(mod) &&
-                          dragRow() !== null &&
-                          dragRow()! < originalIndex(mod),
-                      }}
+                      class={[
+                        'hover:bg-steel-50',
+                        {
+                          'opacity-50': dragRow() === originalIndex(mod),
+                          'border-t-2 border-t-olive-600':
+                            dropRow() === originalIndex(mod) &&
+                            dragRow() !== null &&
+                            dragRow()! > originalIndex(mod),
+                          'border-b-2 border-b-olive-600':
+                            dropRow() === originalIndex(mod) &&
+                            dragRow() !== null &&
+                            dragRow()! < originalIndex(mod),
+                        },
+                      ]}
                       onDragStart={(e) => {
                         setDragRow(originalIndex(mod))
                         dragPointerY = e.clientY
@@ -1715,7 +1739,7 @@ function ModsSection(props: {
                           }`}
                         >
                           <Icon
-                            path={bars_3}
+                            path={bars3}
                             class="h-4 w-4"
                           />
                         </span>
@@ -1866,14 +1890,16 @@ function ModsSection(props: {
 
 function OperatingSection(props: {
   config: ServerConfigData
-  setConfig: SetStoreFunction<ServerConfigData>
+  setConfig: StoreSetter<ServerConfigData>
   onDirty: () => void
 }) {
   function updateOp<K extends keyof ServerConfigData['operating']>(
     key: K,
     value: ServerConfigData['operating'][K],
   ) {
-    props.setConfig('operating', key, value)
+    props.setConfig((draft) => {
+      draft.operating[key] = value
+    })
     props.onDirty()
   }
   const op = () => props.config.operating
@@ -1992,24 +2018,28 @@ function JsonPane(props: {
   }
 
   // Smooth-scroll to and briefly highlight the line for the focused field.
-  createEffect(() => {
-    const path = props.focusedPath()
-    if (!preEl) return
-    // Clear any previous highlight
-    for (const el of preEl.querySelectorAll('.jline-active')) {
-      el.classList.remove('jline-active', 'bg-olive-500/25')
-    }
-    if (!path) return
-    const line = pathLineMap().get(path)
-    if (line === undefined) return
-    const target = preEl.querySelector<HTMLElement>(`[data-jline="${line}"]`)
-    if (!target) return
-    target.classList.add('jline-active', 'bg-olive-500/25')
-    // Scroll within the pre, not the page.
-    const offsetTop = target.offsetTop - preEl.offsetTop
-    const center = offsetTop - preEl.clientHeight / 2 + target.clientHeight / 2
-    preEl.scrollTo({ top: Math.max(0, center), behavior: 'smooth' })
-  })
+  createEffect(
+    () => {
+      const path = props.focusedPath()
+      return { line: path ? pathLineMap().get(path) : undefined }
+    },
+    ({ line }) => {
+      if (!preEl) return
+      // Clear any previous highlight
+      for (const el of preEl.querySelectorAll('.jline-active')) {
+        el.classList.remove('jline-active', 'bg-olive-500/25')
+      }
+      if (line === undefined) return
+      const target = preEl.querySelector<HTMLElement>(`[data-jline="${line}"]`)
+      if (!target) return
+      target.classList.add('jline-active', 'bg-olive-500/25')
+      // Scroll within the pre, not the page.
+      const offsetTop = target.offsetTop - preEl.offsetTop
+      const center =
+        offsetTop - preEl.clientHeight / 2 + target.clientHeight / 2
+      preEl.scrollTo({ top: Math.max(0, center), behavior: 'smooth' })
+    },
+  )
 
   return (
     <aside class="lg:sticky lg:top-24 lg:self-start">
@@ -2141,7 +2171,7 @@ function FormSection(props: {
   id: string
   title: string
   description?: string
-  children: JSX.Element
+  children: Element
 }) {
   const ctx = useFieldContext()
   const isActive = () => ctx?.activeSection() === (props.id as Section)
@@ -2177,7 +2207,7 @@ function FormField(props: {
   hint?: string
   docKey?: string
   required?: boolean
-  children: JSX.Element
+  children: Element
 }) {
   const ctx = useFieldContext()
   const docText = () => (props.docKey ? FIELD_DOCS[props.docKey] : undefined)
@@ -2321,7 +2351,7 @@ function TextInput(props: {
           onClick={() => ctx!.togglePeek(props.peekPath!)}
           title={hidden() ? 'Show password' : 'Hide password'}
           aria-label={hidden() ? 'Show password' : 'Hide password'}
-          aria-pressed={!hidden()}
+          aria-pressed={hidden() ? 'false' : 'true'}
           class="text-steel-400 hover:bg-steel-100 hover:text-steel-700 focus:text-steel-700 absolute top-1/2 right-2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-none focus:outline-none"
         >
           <Icon
@@ -2463,14 +2493,14 @@ function Divider(props: { label: string }) {
  * shorter; users can expand to see the details when they need to tune them.
  * Defaults to collapsed.
  */
-function Disclosure(props: { label: string; children: JSX.Element }) {
+function Disclosure(props: { label: string; children: Element }) {
   const [open, setOpen] = createSignal(false)
   return (
     <div class="border-steel-300 bg-steel-50 rounded-none border border-dashed">
       <button
         type="button"
         onClick={() => setOpen(!open())}
-        aria-expanded={open()}
+        aria-expanded={open() ? 'true' : 'false'}
         class="tac-label text-steel-600 hover:text-ink-900 flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left"
       >
         <span>{props.label}</span>
@@ -2572,7 +2602,7 @@ function ShareToCollectionButton(props: { configId: string }) {
   }
 
   // Close on outside click.
-  onMount(() => {
+  onSettled(() => {
     function onDoc(e: MouseEvent) {
       if (!containerEl || !open()) return
       if (e.target instanceof Node && !containerEl.contains(e.target)) {
@@ -2580,7 +2610,7 @@ function ShareToCollectionButton(props: { configId: string }) {
       }
     }
     document.addEventListener('mousedown', onDoc)
-    onCleanup(() => document.removeEventListener('mousedown', onDoc))
+    return () => document.removeEventListener('mousedown', onDoc)
   })
 
   return (
@@ -2613,12 +2643,12 @@ function ShareToCollectionButton(props: { configId: string }) {
               fallback={
                 <div class="text-steel-500 px-4 py-6 text-center text-xs">
                   You don't have any collections yet.{' '}
-                  <A
+                  <a
                     href="/collections"
                     class="text-ink-900 font-medium hover:underline"
                   >
                     Create one →
-                  </A>
+                  </a>
                 </div>
               }
             >

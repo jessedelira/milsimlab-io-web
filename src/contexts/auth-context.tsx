@@ -1,4 +1,4 @@
-import { createContext, useContext, createSignal, onMount } from 'solid-js'
+import { createContext, useContext, createSignal, onSettled } from 'solid-js'
 import type { Accessor, ParentProps, Setter } from 'solid-js'
 
 import { verifySession } from '../api/services/auth.service'
@@ -17,33 +17,29 @@ export function AuthProvider(props: ParentProps) {
   const [isUserLoading, setIsUserLoading] = createSignal(true)
 
   async function fetchSession() {
-    /**
-     * Need try catch since you will need to handle the case where the fetch is a 500 or an error,
-     * the setIsUserLoading will never be hit unless you have the finally there.
-     */
     try {
       const data = await verifySession()
       if (data.authenticated) {
         setUser(data.user)
       }
+    } catch {
+      setUser(undefined)
     } finally {
       setIsUserLoading(false)
     }
   }
 
-  onMount(() => {
+  onSettled(() => {
     void fetchSession()
   })
 
   return (
-    <AuthContext.Provider value={{ user, setUser, isUserLoading }}>
+    <AuthContext value={{ user, setUser, isUserLoading }}>
       {props.children}
-    </AuthContext.Provider>
+    </AuthContext>
   )
 }
 
 export function useAuth() {
-  const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error('useAuth must be used within <AuthProvider>')
-  return ctx
+  return useContext(AuthContext)
 }

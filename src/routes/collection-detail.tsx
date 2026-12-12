@@ -1,22 +1,5 @@
-import { A, useNavigate, useParams } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
-import {
-  arrowLeft,
-  chevronRight,
-  check,
-  clipboard,
-  documentDuplicate,
-  envelope,
-  globeAlt,
-  magnifyingGlass,
-  plus,
-  puzzlePiece,
-  serverStack,
-  trash,
-  userGroup,
-  xMark,
-} from 'solid-heroicons/outline'
-import { createResource, createSignal, For, Show } from 'solid-js'
+import { useNavigate, useParams } from '@solidjs/router'
+import { createSignal, For, Show } from 'solid-js'
 
 import type { CollectionConfig } from '../api/services/collections.service'
 import {
@@ -33,14 +16,32 @@ import {
   scenarioLabel,
   scenarioPath,
 } from '../api/services/configs.service'
+import {
+  Icon,
+  arrowLeft,
+  chevronRight,
+  check,
+  clipboard,
+  documentDuplicate,
+  envelope,
+  globeAlt,
+  magnifyingGlass,
+  plus,
+  puzzlePiece,
+  serverStack,
+  trash,
+  userGroup,
+  xMark,
+} from '../components/icons'
 import { useAuth } from '../contexts/auth-context'
 import { hasFullAccess } from '../utils/access'
+import { createRequest } from '../utils/create-request'
 
 export function CollectionDetailPage() {
   const { user } = useAuth()
   const params = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const [resource, { refetch }] = createResource(
+  const resource = createRequest(
     () => params.id,
     async (id) => {
       try {
@@ -67,7 +68,7 @@ export function CollectionDetailPage() {
       await inviteMember(params.id, inviteValue().trim())
       setInviteValue('')
       setInviteSuccess('Invitation sent, they need to accept.')
-      await refetch()
+      await resource.reload()
     } catch (err) {
       setInviteError(err instanceof Error ? err.message : 'Could not invite.')
     } finally {
@@ -80,7 +81,7 @@ export function CollectionDetailPage() {
     if (!confirm('Remove this member from the collection?')) return
     try {
       await removeMember(params.id, userId)
-      await refetch()
+      await resource.reload()
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Could not remove member.')
     }
@@ -104,7 +105,7 @@ export function CollectionDetailPage() {
   return (
     <div class="bg-steel-50 min-h-screen">
       <Show
-        when={!resource.loading}
+        when={!resource.loading()}
         fallback={
           <div class="text-steel-500 mx-auto max-w-md px-6 py-24 text-center font-mono text-sm">
             Loading collection…
@@ -113,6 +114,7 @@ export function CollectionDetailPage() {
       >
         <Show
           when={resource()}
+          keyed
           fallback={
             <div class="mx-auto max-w-md px-6 py-24 text-center">
               <h1 class="text-ink-900 text-2xl font-bold tracking-tight">
@@ -132,8 +134,7 @@ export function CollectionDetailPage() {
             </div>
           }
         >
-          {(c) => {
-            const collection = c()
+          {(collection) => {
             const isOwner = () => collection.role === 'owner'
             const isPaid = () => hasFullAccess(user())
 
@@ -141,12 +142,12 @@ export function CollectionDetailPage() {
               <main class="mx-auto max-w-5xl px-6 py-12">
                 {/* Breadcrumb */}
                 <div class="text-steel-500 flex items-center gap-2 font-mono text-xs">
-                  <A
+                  <a
                     href="/collections"
                     class="hover:text-ink-900"
                   >
                     Collections
-                  </A>
+                  </a>
                   <Icon
                     path={chevronRight}
                     class="h-3.5 w-3.5"
@@ -200,12 +201,12 @@ export function CollectionDetailPage() {
                           }
                         >
                           No configs yet. Open one of your personal configs at{' '}
-                          <A
+                          <a
                             href="/home"
                             class="font-semibold text-olive-600 hover:underline"
                           >
                             /home
-                          </A>{' '}
+                          </a>{' '}
                           and use the "Move to collection" picker to share it
                           here.
                         </Show>
@@ -215,7 +216,7 @@ export function CollectionDetailPage() {
                     <CollectionConfigsTable
                       configs={collection.configs}
                       canDelete={isOwner()}
-                      onDeleted={() => void refetch()}
+                      onDeleted={() => void resource.reload().catch(() => {})}
                     />
                   </Show>
                 </section>

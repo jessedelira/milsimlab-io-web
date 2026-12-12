@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from '@solidjs/router'
-import { createSignal, Show } from 'solid-js'
+import { createSignal, Show, untrack } from 'solid-js'
 
 import { createConfig } from '../api/services/configs.service'
 import type { LiveServerInfo } from '../api/services/servers.service'
@@ -18,7 +18,7 @@ export function ConfigNew() {
   // Set when the user arrived via "Copy from existing server" on the
   // dashboard: the live server's mods/scenario/name get baked into the
   // template before the editor mounts.
-  const copied = location.state?.copyFromServer
+  const copied = untrack(() => location.state?.copyFromServer)
 
   const config: ServerConfigData = structuredClone(NEW_CONFIG_TEMPLATE)
   if (copied) {

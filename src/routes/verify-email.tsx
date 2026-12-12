@@ -1,5 +1,5 @@
-import { A, useNavigate } from '@solidjs/router'
-import { createSignal, onCleanup, onMount, Show } from 'solid-js'
+import { useNavigate } from '@solidjs/router'
+import { createSignal, onSettled, Show } from 'solid-js'
 
 import {
   logout,
@@ -21,14 +21,11 @@ export function VerifyEmailPage() {
   const [resentNotice, setResentNotice] = createSignal(false)
 
   // Start cooldown immediately since registration just sent a code.
-  let timer: ReturnType<typeof setInterval> | undefined
-  onMount(() => {
-    timer = setInterval(() => {
+  onSettled(() => {
+    const timer = setInterval(() => {
       setCooldown((s) => (s > 0 ? s - 1 : 0))
     }, 1000)
-  })
-  onCleanup(() => {
-    if (timer) clearInterval(timer)
+    return () => clearInterval(timer)
   })
 
   async function handleSubmit(e: SubmitEvent) {
@@ -73,20 +70,20 @@ export function VerifyEmailPage() {
   }
 
   // If user is already verified somehow, send them home.
-  if (user()?.emailVerifiedAt) {
-    navigate('/home', { replace: true })
-  }
+  onSettled(() => {
+    if (user()?.emailVerifiedAt) navigate('/home', { replace: true })
+  })
 
   return (
     <div class="bg-steel-50 text-ink-900 min-h-screen">
       <header class="border-ink-800 bg-ink-950 text-steel-100 border-b">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <A
+          <a
             href="/home"
             class="text-base font-black tracking-tight text-white uppercase"
           >
             MilSimLab
-          </A>
+          </a>
         </div>
       </header>
 
