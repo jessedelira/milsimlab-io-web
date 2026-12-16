@@ -18,8 +18,8 @@
     "@iconify-icons/heroicons": "^2.0.1",
     "@solidjs/router": "^2.0.1",
     "@solidjs/web": "^2.0.5",
-    "axios": "^1.13.2",
-    "dompurify": "^3.4.5",
+    "axios": "^1.22.0",
+    "dompurify": "^3.5.0",
     "marked": "^18.0.4",
     "solid-js": "^2.0.5"
   },
