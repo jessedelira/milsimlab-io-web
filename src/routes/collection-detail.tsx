@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from '@solidjs/router'
-import { createSignal, For, Show } from 'solid-js'
+import { createMemo, createSignal, For, Loading, refresh, Show } from 'solid-js'
 
 import type { CollectionConfig } from '../api/services/collections.service'
 import {
@@ -35,13 +35,14 @@ import {
 } from '../components/icon'
 import { useAuth } from '../contexts/auth-context'
 import { hasFullAccess } from '../utils/access'
-import { createAsyncData } from '../utils/async-data'
 
 export function CollectionDetailPage() {
   const { user } = useAuth()
   const params = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const resource = createAsyncData(async () => {
+  // A failed load renders the "not found" card, so the rejection is folded
+  // into a value rather than thrown.
+  const collectionData = createMemo(async () => {
     try {
       return await getCollection(params.id)
     } catch {
@@ -65,7 +66,7 @@ export function CollectionDetailPage() {
       await inviteMember(params.id, inviteValue().trim())
       setInviteValue('')
       setInviteSuccess('Invitation sent, they need to accept.')
-      await resource.refetch()
+      await refresh(collectionData)
     } catch (err) {
       setInviteError(err instanceof Error ? err.message : 'Could not invite.')
     } finally {
@@ -78,7 +79,7 @@ export function CollectionDetailPage() {
     if (!confirm('Remove this member from the collection?')) return
     try {
       await removeMember(params.id, userId)
-      await resource.refetch()
+      await refresh(collectionData)
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Could not remove member.')
     }
@@ -101,8 +102,8 @@ export function CollectionDetailPage() {
 
   return (
     <div class="bg-steel-50 min-h-screen">
-      <Show
-        when={!resource.loading()}
+      <Loading
+        on={params.id}
         fallback={
           <div class="text-steel-500 mx-auto max-w-md px-6 py-24 text-center font-mono text-sm">
             Loading collection…
@@ -111,7 +112,7 @@ export function CollectionDetailPage() {
       >
         <Show
           keyed
-          when={resource.data()}
+          when={collectionData()}
           fallback={
             <div class="mx-auto max-w-md px-6 py-24 text-center">
               <h1 class="text-ink-900 text-2xl font-bold tracking-tight">
@@ -213,7 +214,7 @@ export function CollectionDetailPage() {
                     <CollectionConfigsTable
                       configs={collection.configs}
                       canDelete={isOwner()}
-                      onDeleted={() => void resource.refetch()}
+                      onDeleted={() => void refresh(collectionData)}
                     />
                   </Show>
                 </section>
@@ -399,7 +400,7 @@ export function CollectionDetailPage() {
             )
           }}
         </Show>
-      </Show>
+      </Loading>
     </div>
   )
 }

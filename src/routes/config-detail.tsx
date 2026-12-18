@@ -7,6 +7,7 @@ import {
   createSignal,
   createStore,
   For,
+  Loading,
   onCleanup,
   onSettled,
   Show,
@@ -61,7 +62,6 @@ import {
 } from '../data/configs'
 import { FIELD_DOCS, REFORGER_DOCS_URL } from '../data/field-docs'
 import { hasFullAccess } from '../utils/access'
-import { createAsyncData } from '../utils/async-data'
 
 type Section = 'general' | 'network' | 'rcon' | 'game' | 'mods' | 'operating'
 
@@ -228,7 +228,9 @@ function validate(
 export function ConfigDetail() {
   const params = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const resource = createAsyncData(async () => {
+  // A failed fetch shows the "not found" card, so the rejection is folded
+  // into a value rather than thrown at the reader.
+  const configData = createMemo(async () => {
     try {
       return await fetchConfig(params.id)
     } catch {
@@ -237,13 +239,13 @@ export function ConfigDetail() {
   })
 
   return (
-    <Show
-      when={!resource.loading()}
+    <Loading
+      on={params.id}
       fallback={<DetailLoading />}
     >
       <Show
         keyed
-        when={resource.data()}
+        when={configData()}
         fallback={<NotFoundCard onBack={() => navigate('/home')} />}
       >
         {(loaded) => {
@@ -284,7 +286,7 @@ export function ConfigDetail() {
           )
         }}
       </Show>
-    </Show>
+    </Loading>
   )
 }
 

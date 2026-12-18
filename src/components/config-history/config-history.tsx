@@ -1,7 +1,6 @@
-import { For, Show } from 'solid-js'
+import { createMemo, Errored, For, Loading, Show } from 'solid-js'
 
 import { listRevisions, relativeTime } from '../../api/services/configs.service'
-import { createAsyncData } from '../../utils/async-data'
 import { Icon, clock, xMark } from '../icon'
 
 interface ConfigHistoryModalProps {
@@ -16,7 +15,7 @@ interface ConfigHistoryModalProps {
  * removed, scenario change, …); no-op saves don't appear.
  */
 export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
-  const revisions = createAsyncData(() => listRevisions(props.configId))
+  const revisions = createMemo(() => listRevisions(props.configId))
 
   return (
     <div class="fixed inset-0 z-50 flex items-center justify-center px-4">
@@ -51,20 +50,18 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
 
         {/* Body */}
         <div class="flex-1 overflow-y-auto px-6 py-5">
-          <Show
-            when={!revisions.loading()}
-            fallback={<p class="text-steel-500 text-sm">Loading history…</p>}
+          <Errored
+            fallback={
+              <p class="text-sm text-red-700">
+                Couldn't load the history. Close this and try again.
+              </p>
+            }
           >
-            <Show
-              when={!revisions.error()}
-              fallback={
-                <p class="text-sm text-red-700">
-                  Couldn't load the history. Close this and try again.
-                </p>
-              }
+            <Loading
+              fallback={<p class="text-steel-500 text-sm">Loading history…</p>}
             >
               <Show
-                when={(revisions.data() ?? []).length > 0}
+                when={revisions().length > 0}
                 fallback={
                   <p class="text-steel-600 text-sm">
                     No history yet. Changes will show up here after the next
@@ -73,7 +70,7 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
                 }
               >
                 <ol class="border-steel-200 relative ml-2 space-y-5 border-l pl-5">
-                  <For each={revisions.data()}>
+                  <For each={revisions()}>
                     {(rev) => (
                       <li class="relative">
                         <span class="absolute top-1 -left-[27px] flex h-4 w-4 items-center justify-center rounded-none bg-white">
@@ -105,8 +102,8 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
                   </For>
                 </ol>
               </Show>
-            </Show>
-          </Show>
+            </Loading>
+          </Errored>
         </div>
       </div>
     </div>
