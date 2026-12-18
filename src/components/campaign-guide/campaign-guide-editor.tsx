@@ -1,9 +1,7 @@
-import { A } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
-import { lockClosed } from 'solid-heroicons/outline'
 import { createSignal, For, Show } from 'solid-js'
 
 import { renderGuideHtml } from '../../utils/render-guide'
+import { Icon, lockClosed } from '../icon'
 
 type Tab = 'write' | 'preview'
 
@@ -197,12 +195,12 @@ function UpgradeOverlay() {
         Plan briefings, rules of engagement, and after-action notes right next
         to the config. Free during your trial, subscribe to keep editing them.
       </p>
-      <A
+      <a
         href="/checkout?tier=pro"
         class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-medium text-white"
       >
         Upgrade to Pro
-      </A>
+      </a>
     </div>
   )
 }

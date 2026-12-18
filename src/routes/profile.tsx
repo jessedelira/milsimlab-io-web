@@ -1,6 +1,3 @@
-import { A } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
-import { check, exclamationTriangle } from 'solid-heroicons/outline'
 import { createSignal, Show } from 'solid-js'
 
 import { createPortalSession } from '../api/services/billing.service'
@@ -11,6 +8,7 @@ import {
   deleteAccount,
   requestEmailChange,
 } from '../api/services/profile.service'
+import { Icon, check, exclamationTriangle } from '../components/icon'
 import { useAuth } from '../contexts/auth-context'
 import {
   accessState,
@@ -421,7 +419,7 @@ function ChangePasswordCard() {
             id="new-password"
             type="password"
             autocomplete="new-password"
-            minLength={8}
+            minlength={8}
             required
             value={newPassword()}
             onInput={(e) => setNewPassword(e.currentTarget.value)}
@@ -439,7 +437,7 @@ function ChangePasswordCard() {
             id="confirm-new-password"
             type="password"
             autocomplete="new-password"
-            minLength={8}
+            minlength={8}
             required
             value={confirmNewPassword()}
             onInput={(e) => setConfirmNewPassword(e.currentTarget.value)}
@@ -478,7 +476,8 @@ function ChangeUsernameCard(props: {
   currentUsername: string
   onChanged: (u: { id: string; username: string; email: string }) => void
 }) {
-  const [username, setUsername] = createSignal(props.currentUsername)
+  // Writable derived signal: follows the prop until the user types.
+  const [username, setUsername] = createSignal(() => props.currentUsername)
   const [submitting, setSubmitting] = createSignal(false)
   const [error, setError] = createSignal<string | undefined>()
   const [savedNotice, setSavedNotice] = createSignal(false)
@@ -542,8 +541,8 @@ function ChangeUsernameCard(props: {
             id="username"
             type="text"
             required
-            minLength={4}
-            maxLength={32}
+            minlength={4}
+            maxlength={32}
             value={username()}
             onInput={(e) => setUsername(e.currentTarget.value)}
             class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 mt-2 w-full rounded-sm border bg-white px-4 py-2.5 text-sm focus:outline-none"
@@ -608,14 +607,14 @@ function SubscriptionCard() {
         <Show
           when={hasActiveSubscription(user())}
           fallback={
-            <A
+            <a
               href="/checkout?tier=pro"
               class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2.5 text-sm font-semibold text-white"
             >
               {access() === 'trial'
                 ? 'Subscribe to Pro'
                 : 'Subscribe, $4.99/mo'}
-            </A>
+            </a>
           }
         >
           <button

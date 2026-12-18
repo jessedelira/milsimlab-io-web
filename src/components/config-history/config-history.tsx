@@ -1,8 +1,8 @@
-import { Icon } from 'solid-heroicons'
-import { clock, xMark } from 'solid-heroicons/outline'
-import { createResource, For, Show } from 'solid-js'
+import { For, Show } from 'solid-js'
 
 import { listRevisions, relativeTime } from '../../api/services/configs.service'
+import { createAsyncData } from '../../utils/async-data'
+import { Icon, clock, xMark } from '../icon'
 
 interface ConfigHistoryModalProps {
   configId: string
@@ -16,7 +16,7 @@ interface ConfigHistoryModalProps {
  * removed, scenario change, …); no-op saves don't appear.
  */
 export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
-  const [revisions] = createResource(() => listRevisions(props.configId))
+  const revisions = createAsyncData(() => listRevisions(props.configId))
 
   return (
     <div class="fixed inset-0 z-50 flex items-center justify-center px-4">
@@ -52,11 +52,11 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
         {/* Body */}
         <div class="flex-1 overflow-y-auto px-6 py-5">
           <Show
-            when={!revisions.loading}
+            when={!revisions.loading()}
             fallback={<p class="text-steel-500 text-sm">Loading history…</p>}
           >
             <Show
-              when={!revisions.error}
+              when={!revisions.error()}
               fallback={
                 <p class="text-sm text-red-700">
                   Couldn't load the history. Close this and try again.
@@ -64,7 +64,7 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
               }
             >
               <Show
-                when={(revisions() ?? []).length > 0}
+                when={(revisions.data() ?? []).length > 0}
                 fallback={
                   <p class="text-steel-600 text-sm">
                     No history yet. Changes will show up here after the next
@@ -73,7 +73,7 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
                 }
               >
                 <ol class="border-steel-200 relative ml-2 space-y-5 border-l pl-5">
-                  <For each={revisions()}>
+                  <For each={revisions.data()}>
                     {(rev) => (
                       <li class="relative">
                         <span class="absolute top-1 -left-[27px] flex h-4 w-4 items-center justify-center rounded-none bg-white">

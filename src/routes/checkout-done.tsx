@@ -1,9 +1,8 @@
-import { A, useNavigate, useSearchParams } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
-import { check, xMark } from 'solid-heroicons/outline'
-import { createSignal, Match, onMount, Switch } from 'solid-js'
+import { useNavigate, useSearchParams } from '@solidjs/router'
+import { createSignal, Match, onSettled, Switch } from 'solid-js'
 
 import { verifySession } from '../api/services/auth.service'
+import { Icon, check, xMark } from '../components/icon'
 import { useAuth } from '../contexts/auth-context'
 import { hasActiveSubscription } from '../utils/access'
 
@@ -17,11 +16,15 @@ export function CheckoutDonePage() {
   // On success, poll the session once or twice, the Stripe webhook usually
   // arrives within a second, but we add a tiny grace period so the next page
   // reflects the new plan.
-  onMount(async () => {
+  onSettled(() => {
     if (status() !== 'success') {
       setRefreshing(false)
       return
     }
+    void refreshSession()
+  })
+
+  async function refreshSession() {
     try {
       // First fetch
       let data = await verifySession()
@@ -39,7 +42,7 @@ export function CheckoutDonePage() {
     } finally {
       setRefreshing(false)
     }
-  })
+  }
 
   return (
     <div class="bg-steel-50 text-ink-900 flex min-h-screen items-center justify-center px-6">
@@ -83,18 +86,18 @@ export function CheckoutDonePage() {
               No charge was made. You can pick a plan whenever you're ready.
             </p>
             <div class="mt-6 flex justify-center gap-3">
-              <A
+              <a
                 href="/"
                 class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-5 py-2.5 text-sm font-bold tracking-tight uppercase"
               >
                 Back to pricing
-              </A>
-              <A
+              </a>
+              <a
                 href="/home"
                 class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase"
               >
-                Continue on Free
-              </A>
+                Continue without subscribing
+              </a>
             </div>
           </Match>
         </Switch>

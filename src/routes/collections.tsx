@@ -1,14 +1,5 @@
-import { A, useNavigate } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
-import {
-  arrowPath,
-  check,
-  envelope,
-  plus,
-  userGroup,
-  xMark,
-} from 'solid-heroicons/outline'
-import { createResource, createSignal, For, Show } from 'solid-js'
+import { useNavigate } from '@solidjs/router'
+import { createSignal, For, Show } from 'solid-js'
 
 import {
   acceptInvitation,
@@ -17,16 +8,26 @@ import {
   listCollections,
   listInvitations,
 } from '../api/services/collections.service'
+import {
+  Icon,
+  arrowPath,
+  check,
+  envelope,
+  plus,
+  userGroup,
+  xMark,
+} from '../components/icon'
 import { useAuth } from '../contexts/auth-context'
 import { hasFullAccess } from '../utils/access'
+import { createAsyncData } from '../utils/async-data'
 
 export function CollectionsPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [collections, { refetch: refetchCollections }] =
-    createResource(listCollections)
-  const [invitations, { refetch: refetchInvites }] =
-    createResource(listInvitations)
+  const collections = createAsyncData(listCollections)
+  const invitations = createAsyncData(listInvitations)
+  const refetchCollections = collections.refetch
+  const refetchInvites = invitations.refetch
   const [creating, setCreating] = createSignal(false)
   const [newName, setNewName] = createSignal('')
   const [newDescription, setNewDescription] = createSignal('')
@@ -109,11 +110,13 @@ export function CollectionsPage() {
         </div>
 
         {/* Pending invitations */}
-        <Show when={!invitations.loading && (invitations()?.length ?? 0) > 0}>
+        <Show
+          when={!invitations.loading() && (invitations.data()?.length ?? 0) > 0}
+        >
           <section class="mt-10">
             <h2 class="tac-label text-steel-500 mb-3">Pending invitations</h2>
             <ul class="space-y-3">
-              <For each={invitations() ?? []}>
+              <For each={invitations.data() ?? []}>
                 {(inv) => (
                   <li class="border-steel-200 flex flex-col gap-3 rounded-sm border bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex items-start gap-3">
@@ -216,7 +219,7 @@ export function CollectionsPage() {
         {/* Collections list */}
         <section class="mt-10">
           <Show
-            when={!collections.loading}
+            when={!collections.loading()}
             fallback={
               <div class="space-y-2">
                 <For each={[0, 1, 2]}>
@@ -228,7 +231,7 @@ export function CollectionsPage() {
             }
           >
             <Show
-              when={!collections.error}
+              when={!collections.error()}
               fallback={
                 <div class="border-steel-200 text-steel-600 rounded-sm border bg-white p-6 text-center text-sm">
                   Couldn't load collections.{' '}
@@ -243,14 +246,14 @@ export function CollectionsPage() {
               }
             >
               <Show
-                when={(collections() ?? []).length > 0}
+                when={(collections.data() ?? []).length > 0}
                 fallback={<EmptyState canCreate={isPaid()} />}
               >
                 <ul class="space-y-3">
-                  <For each={collections() ?? []}>
+                  <For each={collections.data() ?? []}>
                     {(c) => (
                       <li>
-                        <A
+                        <a
                           href={`/collections/${c.id}`}
                           class="border-steel-200 hover:border-ink-900 flex items-center justify-between gap-4 rounded-sm border bg-white p-5"
                         >
@@ -281,7 +284,7 @@ export function CollectionsPage() {
                             </span>
                             <span>{c.configCount} configs</span>
                           </div>
-                        </A>
+                        </a>
                       </li>
                     )}
                   </For>
@@ -314,12 +317,12 @@ function EmptyState(props: { canCreate: boolean }) {
       <Show
         when={props.canCreate}
         fallback={
-          <A
+          <a
             href="/checkout?tier=pro"
             class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-semibold text-white"
           >
             Upgrade to Pro
-          </A>
+          </a>
         }
       >
         <p class="text-steel-500 mt-5 font-mono text-xs">

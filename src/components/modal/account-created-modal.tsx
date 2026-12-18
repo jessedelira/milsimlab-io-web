@@ -1,5 +1,4 @@
-import { Icon } from 'solid-heroicons'
-import { checkCircle } from 'solid-heroicons/outline'
+import { Icon, checkCircle } from '../icon'
 
 export function AccountCreatedModal() {
   return (

@@ -1,12 +1,5 @@
-import { A, useNavigate, useParams } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
-import {
-  arrowLeft,
-  check,
-  chevronRight,
-  lockClosed,
-} from 'solid-heroicons/outline'
-import { createEffect, createResource, createSignal, Show } from 'solid-js'
+import { useNavigate, useParams } from '@solidjs/router'
+import { createEffect, createSignal, Show, untrack } from 'solid-js'
 
 import { getConfig, updateConfig } from '../api/services/configs.service'
 import {
@@ -14,15 +7,23 @@ import {
   enableShareLink,
 } from '../api/services/share.service'
 import { CampaignGuideEditor } from '../components/campaign-guide/campaign-guide-editor'
+import {
+  Icon,
+  arrowLeft,
+  check,
+  chevronRight,
+  lockClosed,
+} from '../components/icon'
 import { ConfigImageGallery } from '../components/image-gallery/config-image-gallery'
 import { useAuth } from '../contexts/auth-context'
 import { hasFullAccess } from '../utils/access'
+import { createAsyncData } from '../utils/async-data'
 
 export function OperationGuidePage() {
   const params = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { user } = useAuth()
-  const [resource] = createResource(() => params.id, getConfig)
+  const resource = createAsyncData(() => getConfig(params.id))
 
   const [guide, setGuide] = createSignal('')
   const [dirty, setDirty] = createSignal(false)
@@ -31,12 +32,15 @@ export function OperationGuidePage() {
   const [savedNotice, setSavedNotice] = createSignal(false)
 
   // Seed the editor once the config has loaded.
-  createEffect(() => {
-    const loaded = resource()
-    if (loaded && !dirty()) {
-      setGuide(loaded.campaignGuide ?? '')
-    }
-  })
+  createEffect(
+    () => resource.data(),
+    (loaded) => {
+      // Intentional one-time read: only seed while the user has no edits.
+      if (loaded && !untrack(dirty)) {
+        setGuide(loaded.campaignGuide ?? '')
+      }
+    },
+  )
 
   const canEdit = () => hasFullAccess(user())
 
@@ -46,13 +50,16 @@ export function OperationGuidePage() {
   const [copied, setCopied] = createSignal(false)
 
   // Seed the share state from the loaded config (owner-only field).
-  createEffect(() => {
-    const loaded = resource()
-    if (loaded) setShareToken(loaded.shareToken)
-  })
+  createEffect(
+    () => resource.data(),
+    (loaded) => {
+      if (loaded) setShareToken(loaded.shareToken)
+    },
+  )
 
   // Only the owner with full access can manage the share link.
-  const canShare = () => Boolean(resource()?.isOwner) && hasFullAccess(user())
+  const canShare = () =>
+    Boolean(resource.data()?.isOwner) && hasFullAccess(user())
   const shareUrl = () => `${window.location.origin}/g/${shareToken()}`
 
   async function handleEnableShare() {
@@ -95,7 +102,7 @@ export function OperationGuidePage() {
   }
 
   async function handleSave() {
-    const loaded = resource()
+    const loaded = resource.data()
     if (!loaded || saving()) return
     setSaving(true)
     setSaveError(undefined)
@@ -120,15 +127,15 @@ export function OperationGuidePage() {
   return (
     <div class="bg-steel-50 min-h-screen">
       <Show
-        when={!resource.loading && resource()}
+        keyed
+        when={!resource.loading() && resource.data()}
         fallback={
           <div class="text-steel-500 mx-auto max-w-md px-6 py-24 text-center text-sm">
             Loading…
           </div>
         }
       >
-        {(c) => {
-          const cfg = c()
+        {(cfg) => {
           return (
             <>
               {/* Header, visually identical to the /configs/:id header so
@@ -148,12 +155,12 @@ export function OperationGuidePage() {
                       />
                     </button>
                     <div class="text-steel-500 flex min-w-0 items-center gap-1 text-sm">
-                      <A
+                      <a
                         href="/home"
                         class="hover:text-ink-900"
                       >
                         Configs
-                      </A>
+                      </a>
                       <Icon
                         path={chevronRight}
                         class="h-3.5 w-3.5"
@@ -167,12 +174,12 @@ export function OperationGuidePage() {
                   <div class="flex items-center gap-2">
                     {/* Tab toggle, same one rendered on /configs/:id */}
                     <div class="border-steel-300 hidden items-center gap-1 rounded-none border bg-white p-0.5 sm:flex">
-                      <A
+                      <a
                         href={`/configs/${cfg.id}`}
                         class="text-steel-700 hover:bg-steel-100 rounded-none px-3 py-1 text-xs font-medium"
                       >
                         Config
-                      </A>
+                      </a>
                       <span class="bg-ink-900 rounded-none px-3 py-1 text-xs font-medium text-white">
                         Operation guide
                       </span>
@@ -321,12 +328,12 @@ function UpgradeOverlay() {
         Write briefings, attach maps and ORBAT graphics, keep it all next to the
         config that loads them.
       </p>
-      <A
+      <a
         href="/checkout?tier=pro"
         class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-medium text-white"
       >
         Upgrade to Pro
-      </A>
+      </a>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { A, useNavigate } from '@solidjs/router'
+import { useNavigate } from '@solidjs/router'
 
 import { logout } from '../../api/services/auth.service'
 import { useAuth } from '../../contexts/auth-context'
@@ -16,7 +16,7 @@ export function NavigationBar() {
   return (
     <nav class="border-steel-200 border-b bg-white">
       <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
-        <A
+        <a
           href="/home"
           class="flex items-center gap-2.5"
         >
@@ -27,15 +27,15 @@ export function NavigationBar() {
           <span class="font-display text-ink-900 text-[15px] font-extrabold tracking-tight uppercase">
             MilSim&nbsp;Lab
           </span>
-        </A>
+        </a>
 
         <div class="flex items-center gap-1">
-          <A
+          <a
             href="/profile"
             class="tac-label text-steel-600 hover:bg-steel-100 hover:text-ink-900 px-3 py-2 transition-colors"
           >
             Profile
-          </A>
+          </a>
           <button
             onClick={handleSignOut}
             type="button"

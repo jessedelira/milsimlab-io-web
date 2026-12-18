@@ -1,5 +1,5 @@
 import { useNavigate, useSearchParams } from '@solidjs/router'
-import { createSignal, onMount, Show } from 'solid-js'
+import { createSignal, onSettled, Show } from 'solid-js'
 
 import {
   createCheckoutSession,
@@ -11,7 +11,7 @@ export function CheckoutPage() {
   const navigate = useNavigate()
   const [error, setError] = createSignal<string | undefined>()
 
-  onMount(() => {
+  onSettled(() => {
     const raw = params.tier
     const tier: PaidTier | undefined = raw === 'pro' ? raw : undefined
     if (!tier) {

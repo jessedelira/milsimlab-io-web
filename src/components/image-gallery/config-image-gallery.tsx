@@ -1,6 +1,4 @@
-import { Icon } from 'solid-heroicons'
-import { arrowUpTray, photo, xMark } from 'solid-heroicons/outline'
-import { createResource, createSignal, For, onCleanup, Show } from 'solid-js'
+import { createSignal, For, onCleanup, Show } from 'solid-js'
 
 import {
   deleteAsset,
@@ -8,6 +6,8 @@ import {
   uploadImage,
   type ConfigAsset,
 } from '../../api/services/assets.service'
+import { createAsyncData } from '../../utils/async-data'
+import { Icon, arrowUpTray, photo, xMark } from '../icon'
 
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 const MAX_BYTES = 5 * 1024 * 1024 // 5MB, server caps here too
@@ -16,7 +16,7 @@ export function ConfigImageGallery(props: {
   configId: string
   canEdit: boolean
 }) {
-  const [assets, { refetch }] = createResource(() => props.configId, listAssets)
+  const assets = createAsyncData(() => listAssets(props.configId))
   const [uploading, setUploading] = createSignal(false)
   const [uploadError, setUploadError] = createSignal<string | undefined>()
   const [lightbox, setLightbox] = createSignal<ConfigAsset | undefined>()
@@ -45,7 +45,7 @@ export function ConfigImageGallery(props: {
       for (const file of list) {
         await uploadImage(props.configId, file)
       }
-      await refetch()
+      await assets.refetch()
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : 'Upload failed.')
     } finally {
@@ -72,7 +72,7 @@ export function ConfigImageGallery(props: {
     if (!confirm(`Remove "${asset.filename}"?`)) return
     try {
       await deleteAsset(props.configId, asset.id)
-      await refetch()
+      await assets.refetch()
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Could not delete.')
     }
@@ -91,10 +91,10 @@ export function ConfigImageGallery(props: {
         <h2 class="text-ink-900 text-base font-bold tracking-tight uppercase">
           Images
         </h2>
-        <Show when={!assets.loading}>
+        <Show when={!assets.loading()}>
           <span class="text-steel-500 font-mono text-xs">
-            {(assets() ?? []).length} of unlimited · 5 MB per image · 50 MB per
-            config
+            {(assets.data() ?? []).length} of unlimited · 5 MB per image · 50 MB
+            per config
           </span>
         </Show>
       </div>
@@ -145,7 +145,7 @@ export function ConfigImageGallery(props: {
 
       {/* Gallery grid */}
       <Show
-        when={!assets.loading}
+        when={!assets.loading()}
         fallback={
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             <For each={[0, 1, 2, 3]}>
@@ -155,7 +155,7 @@ export function ConfigImageGallery(props: {
         }
       >
         <Show
-          when={(assets() ?? []).length > 0}
+          when={(assets.data() ?? []).length > 0}
           fallback={
             <div class="border-steel-200 bg-steel-50 text-steel-500 rounded-none border border-dashed px-6 py-12 text-center text-sm">
               <Icon
@@ -173,7 +173,7 @@ export function ConfigImageGallery(props: {
           }
         >
           <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            <For each={assets() ?? []}>
+            <For each={assets.data() ?? []}>
               {(asset) => (
                 <li class="group border-steel-200 bg-steel-50 relative overflow-hidden rounded-none border">
                   <button

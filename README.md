@@ -2,6 +2,13 @@
 
 Browser front-end for MilSim Lab. Built with Vite + SolidJS, designed for desktop and laptop use.
 
+## Stack
+
+- SolidJS 2 (`solid-js` + `@solidjs/web`) with Solid Router 2
+- Vite 8 with `@solidjs/vite-plugin` and Tailwind CSS 4
+- Icons are vendored in `src/components/icon` (Heroicons outline), because
+  `solid-heroicons` is built against Solid 1.
+
 ## Available Scripts
 
 In the project directory, you can run:
