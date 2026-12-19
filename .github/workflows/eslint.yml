@@ -1,12 +1,12 @@
-# Run checks on PRs to 'main' branch
+# Run checks on PRs to 'main' and 'aikido-demo' branches
 
 name: ESLint
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, aikido-demo]
   push:
-    branches: [main]
+    branches: [main, aikido-demo]
 
 permissions:
   contents: read
