@@ -9,8 +9,8 @@ import {
   puzzlePiece,
   serverStack,
   xMark,
-  type IconData,
-} from '../components/icons'
+  type IconDefinition,
+} from '../components/icon'
 
 const FAQ_ITEMS: Array<{ question: string; answer: string }> = [
   {
@@ -379,7 +379,7 @@ function FAQItem(props: { index: number; question: string; answer: string }) {
 
 interface FeatureCardProps {
   index: string
-  icon: IconData
+  icon: IconDefinition
   title: string
   body: string
 }

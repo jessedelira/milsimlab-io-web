@@ -1,4 +1,4 @@
-import { createSignal, Show, untrack } from 'solid-js'
+import { createSignal, Show } from 'solid-js'
 
 import { createPortalSession } from '../api/services/billing.service'
 import {
@@ -8,7 +8,7 @@ import {
   deleteAccount,
   requestEmailChange,
 } from '../api/services/profile.service'
-import { Icon, check, exclamationTriangle } from '../components/icons'
+import { Icon, check, exclamationTriangle } from '../components/icon'
 import { useAuth } from '../contexts/auth-context'
 import {
   accessState,
@@ -476,9 +476,8 @@ function ChangeUsernameCard(props: {
   currentUsername: string
   onChanged: (u: { id: string; username: string; email: string }) => void
 }) {
-  const [username, setUsername] = createSignal(
-    untrack(() => props.currentUsername),
-  )
+  // Writable derived signal: follows the prop until the user types.
+  const [username, setUsername] = createSignal(() => props.currentUsername)
   const [submitting, setSubmitting] = createSignal(false)
   const [error, setError] = createSignal<string | undefined>()
   const [savedNotice, setSavedNotice] = createSignal(false)

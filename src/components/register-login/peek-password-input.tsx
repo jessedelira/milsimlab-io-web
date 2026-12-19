@@ -1,6 +1,6 @@
 import { createSignal } from 'solid-js'
 
-import { Icon, eyeSlash, eye } from '../icons'
+import { Icon, eyeSlash, eye } from '../icon'
 
 interface PasswordInputProps {
   id?: string

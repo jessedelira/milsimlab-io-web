@@ -1,5 +1,6 @@
 import { useNavigate, useSearchParams } from '@solidjs/router'
-import { createStore, createSignal } from 'solid-js'
+import { createSignal } from 'solid-js'
+import { createStore } from 'solid-js'
 
 import { login } from '../api/services/auth.service'
 import { ErrorLabel } from '../components/error-label/error-label'
@@ -95,9 +96,9 @@ export function LoginPage() {
               placeholder="yourcallsign"
               id="username"
               onInput={(e) => {
-                const username = e.currentTarget.value
+                const value = e.currentTarget.value
                 setLoginForm((draft) => {
-                  draft.username = username
+                  draft.username = value
                 })
               }}
               class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-none border bg-white px-4 py-3 focus:outline-none"
@@ -113,9 +114,9 @@ export function LoginPage() {
             <PeekPasswordInput
               id="password"
               placeholder="••••••••"
-              setPassword={(password) =>
+              setPassword={(value) =>
                 setLoginForm((draft) => {
-                  draft.password = password
+                  draft.password = value
                 })
               }
               isRequired

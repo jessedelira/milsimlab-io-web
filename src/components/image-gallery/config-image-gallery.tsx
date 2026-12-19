@@ -1,4 +1,12 @@
-import { createSignal, For, onSettled, Show } from 'solid-js'
+import {
+  createMemo,
+  createSignal,
+  For,
+  Loading,
+  onCleanup,
+  refresh,
+  Show,
+} from 'solid-js'
 
 import {
   deleteAsset,
@@ -6,8 +14,7 @@ import {
   uploadImage,
   type ConfigAsset,
 } from '../../api/services/assets.service'
-import { createRequest } from '../../utils/create-request'
-import { Icon, arrowUpTray, photo, xMark } from '../icons'
+import { Icon, arrowUpTray, photo, xMark } from '../icon'
 
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 const MAX_BYTES = 5 * 1024 * 1024 // 5MB, server caps here too
@@ -16,7 +23,15 @@ export function ConfigImageGallery(props: {
   configId: string
   canEdit: boolean
 }) {
-  const assets = createRequest(() => props.configId, listAssets)
+  // A failed gallery load shows the empty state rather than an error page, as
+  // before, so the rejection is folded into a value.
+  const assets = createMemo(async () => {
+    try {
+      return await listAssets(props.configId)
+    } catch {
+      return []
+    }
+  })
   const [uploading, setUploading] = createSignal(false)
   const [uploadError, setUploadError] = createSignal<string | undefined>()
   const [lightbox, setLightbox] = createSignal<ConfigAsset | undefined>()
@@ -45,7 +60,7 @@ export function ConfigImageGallery(props: {
       for (const file of list) {
         await uploadImage(props.configId, file)
       }
-      await assets.reload()
+      await refresh(assets)
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : 'Upload failed.')
     } finally {
@@ -72,7 +87,7 @@ export function ConfigImageGallery(props: {
     if (!confirm(`Remove "${asset.filename}"?`)) return
     try {
       await deleteAsset(props.configId, asset.id)
-      await assets.reload()
+      await refresh(assets)
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Could not delete.')
     }
@@ -82,10 +97,8 @@ export function ConfigImageGallery(props: {
   function onKeyDown(e: KeyboardEvent) {
     if (e.key === 'Escape') setLightbox(undefined)
   }
-  onSettled(() => {
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  })
+  document.addEventListener('keydown', onKeyDown)
+  onCleanup(() => document.removeEventListener('keydown', onKeyDown))
 
   return (
     <section class="space-y-4">
@@ -93,12 +106,11 @@ export function ConfigImageGallery(props: {
         <h2 class="text-ink-900 text-base font-bold tracking-tight uppercase">
           Images
         </h2>
-        <Show when={!assets.loading()}>
+        <Loading fallback={null}>
           <span class="text-steel-500 font-mono text-xs">
-            {(assets() ?? []).length} of unlimited · 5 MB per image · 50 MB per
-            config
+            {assets().length} of unlimited · 5 MB per image · 50 MB per config
           </span>
-        </Show>
+        </Loading>
       </div>
 
       {/* Upload zone, only rendered when the user can write */}
@@ -146,8 +158,7 @@ export function ConfigImageGallery(props: {
       </Show>
 
       {/* Gallery grid */}
-      <Show
-        when={!assets.loading()}
+      <Loading
         fallback={
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             <For each={[0, 1, 2, 3]}>
@@ -157,7 +168,7 @@ export function ConfigImageGallery(props: {
         }
       >
         <Show
-          when={(assets() ?? []).length > 0}
+          when={assets().length > 0}
           fallback={
             <div class="border-steel-200 bg-steel-50 text-steel-500 rounded-none border border-dashed px-6 py-12 text-center text-sm">
               <Icon
@@ -175,7 +186,7 @@ export function ConfigImageGallery(props: {
           }
         >
           <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            <For each={assets() ?? []}>
+            <For each={assets()}>
               {(asset) => (
                 <li class="group border-steel-200 bg-steel-50 relative overflow-hidden rounded-none border">
                   <button
@@ -223,7 +234,7 @@ export function ConfigImageGallery(props: {
             </For>
           </ul>
         </Show>
-      </Show>
+      </Loading>
 
       {/* Lightbox */}
       <Show when={lightbox()}>

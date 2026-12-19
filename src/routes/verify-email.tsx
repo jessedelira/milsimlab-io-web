@@ -1,5 +1,11 @@
 import { useNavigate } from '@solidjs/router'
-import { createSignal, onSettled, Show } from 'solid-js'
+import {
+  createEffect,
+  createSignal,
+  onCleanup,
+  onSettled,
+  Show,
+} from 'solid-js'
 
 import {
   logout,
@@ -21,11 +27,14 @@ export function VerifyEmailPage() {
   const [resentNotice, setResentNotice] = createSignal(false)
 
   // Start cooldown immediately since registration just sent a code.
+  let timer: ReturnType<typeof setInterval> | undefined
   onSettled(() => {
-    const timer = setInterval(() => {
+    timer = setInterval(() => {
       setCooldown((s) => (s > 0 ? s - 1 : 0))
     }, 1000)
-    return () => clearInterval(timer)
+  })
+  onCleanup(() => {
+    if (timer) clearInterval(timer)
   })
 
   async function handleSubmit(e: SubmitEvent) {
@@ -70,9 +79,12 @@ export function VerifyEmailPage() {
   }
 
   // If user is already verified somehow, send them home.
-  onSettled(() => {
-    if (user()?.emailVerifiedAt) navigate('/home', { replace: true })
-  })
+  createEffect(
+    () => user()?.emailVerifiedAt,
+    (verified) => {
+      if (verified) navigate('/home', { replace: true })
+    },
+  )
 
   return (
     <div class="bg-steel-50 text-ink-900 min-h-screen">

@@ -1,4 +1,4 @@
-import { Icon, checkCircle } from '../icons'
+import { Icon, checkCircle } from '../icon'
 
 export function AccountCreatedModal() {
   return (

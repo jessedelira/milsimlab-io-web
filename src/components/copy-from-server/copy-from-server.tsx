@@ -13,7 +13,7 @@ import {
   exclamationTriangle,
   magnifyingGlass,
   xMark,
-} from '../icons'
+} from '../icon'
 
 interface CopyFromServerModalProps {
   onClose: () => void

@@ -3,7 +3,7 @@ import { Show } from 'solid-js'
 
 import { useAuth } from '../../contexts/auth-context'
 import { FullScreenLoadingSpinner } from '../fullscreen-loading-spinner'
-import { AuthRedirect } from './auth-redirect'
+import { Redirect } from './redirect'
 
 /**
  * Protected Route Workflow:
@@ -20,7 +20,7 @@ export function Protected(props: ParentProps) {
     >
       <Show
         when={user()}
-        fallback={<AuthRedirect href="/login" />}
+        fallback={<Redirect href="/login" />}
       >
         {props.children}
       </Show>

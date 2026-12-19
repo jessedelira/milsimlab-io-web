@@ -6,7 +6,7 @@ import {
   normalizeServerConfig,
   type ServerConfigData,
 } from '../../data/configs'
-import { Icon, arrowUpTray, check, exclamationTriangle, xMark } from '../icons'
+import { Icon, arrowUpTray, check, exclamationTriangle, xMark } from '../icon'
 
 const MAX_FILE_BYTES = 1024 * 1024 // 1 MB
 

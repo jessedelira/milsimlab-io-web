@@ -1,6 +1,6 @@
 import { Show } from 'solid-js'
 
-import { Icon, xMark } from '../icons'
+import { Icon, xMark } from '../icon'
 
 interface Props {
   showErrorMessage: boolean

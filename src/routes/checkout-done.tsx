@@ -2,7 +2,7 @@ import { useNavigate, useSearchParams } from '@solidjs/router'
 import { createSignal, Match, onSettled, Switch } from 'solid-js'
 
 import { verifySession } from '../api/services/auth.service'
-import { Icon, check, xMark } from '../components/icons'
+import { Icon, check, xMark } from '../components/icon'
 import { useAuth } from '../contexts/auth-context'
 import { hasActiveSubscription } from '../utils/access'
 
@@ -17,14 +17,14 @@ export function CheckoutDonePage() {
   // arrives within a second, but we add a tiny grace period so the next page
   // reflects the new plan.
   onSettled(() => {
-    void refreshSession()
-  })
-
-  async function refreshSession() {
     if (status() !== 'success') {
       setRefreshing(false)
       return
     }
+    void refreshSession()
+  })
+
+  async function refreshSession() {
     try {
       // First fetch
       let data = await verifySession()
@@ -96,7 +96,7 @@ export function CheckoutDonePage() {
                 href="/home"
                 class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase"
               >
-                Continue on Free
+                Continue without subscribing
               </a>
             </div>
           </Match>

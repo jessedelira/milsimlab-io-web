@@ -1,4 +1,5 @@
 import { useBeforeLeave, useNavigate, useParams } from '@solidjs/router'
+import type { JSX } from '@solidjs/web'
 import {
   createContext,
   createEffect,
@@ -6,17 +7,20 @@ import {
   createSignal,
   createStore,
   For,
+  Loading,
   onCleanup,
   onSettled,
-  untrack,
   Show,
   useContext,
   type Accessor,
-  type Element,
   type Setter,
   type StoreSetter,
 } from 'solid-js'
 
+import {
+  importConfigToCollection,
+  listCollections,
+} from '../api/services/collections.service'
 import {
   getConfig as fetchConfig,
   updateConfig,
@@ -27,7 +31,7 @@ import {
   adjustmentsHorizontal,
   arrowLeft,
   arrowTopRightOnSquare,
-  bars3,
+  bars_3,
   check,
   chevronRight,
   clipboard,
@@ -44,8 +48,8 @@ import {
   puzzlePiece,
   serverStack,
   xMark,
-  type IconData,
-} from '../components/icons'
+  type IconDefinition,
+} from '../components/icon'
 import { ScenarioPicker } from '../components/scenario-picker/scenario-picker'
 import { WorkshopLookup } from '../components/workshop-lookup/workshop-lookup'
 import { useAuth } from '../contexts/auth-context'
@@ -58,14 +62,13 @@ import {
 } from '../data/configs'
 import { FIELD_DOCS, REFORGER_DOCS_URL } from '../data/field-docs'
 import { hasFullAccess } from '../utils/access'
-import { createRequest } from '../utils/create-request'
 
 type Section = 'general' | 'network' | 'rcon' | 'game' | 'mods' | 'operating'
 
 interface NavItem {
   id: Section
   label: string
-  icon: IconData
+  icon: IconDefinition
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -105,6 +108,13 @@ const FieldContext = createContext<FieldContextValue>()
 
 function useFieldContext() {
   return useContext(FieldContext)
+}
+
+/** Platforms a config advertises, derived from `game.crossPlatform`. */
+function supportedPlatformsFor(crossPlatform: boolean): string[] {
+  return crossPlatform
+    ? ['PLATFORM_PC', 'PLATFORM_XBL', 'PLATFORM_PSN']
+    : ['PLATFORM_PC']
 }
 
 /**
@@ -218,25 +228,24 @@ function validate(
 export function ConfigDetail() {
   const params = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const resource = createRequest(
-    () => params.id,
-    async (id) => {
-      try {
-        return await fetchConfig(id)
-      } catch {
-        return null
-      }
-    },
-  )
+  // A failed fetch shows the "not found" card, so the rejection is folded
+  // into a value rather than thrown at the reader.
+  const configData = createMemo(async () => {
+    try {
+      return await fetchConfig(params.id)
+    } catch {
+      return null
+    }
+  })
 
   return (
-    <Show
-      when={!resource.loading()}
+    <Loading
+      on={params.id}
       fallback={<DetailLoading />}
     >
       <Show
-        when={resource()}
         keyed
+        when={configData()}
         fallback={<NotFoundCard onBack={() => navigate('/home')} />}
       >
         {(loaded) => {
@@ -277,7 +286,7 @@ export function ConfigDetail() {
           )
         }}
       </Show>
-    </Show>
+    </Loading>
   )
 }
 
@@ -287,19 +296,6 @@ function DetailLoading() {
       Loading config…
     </div>
   )
-}
-
-// The platform list follows crossplay both on load/reset and when edited.
-function supportedPlatforms(crossPlatform: boolean) {
-  return crossPlatform
-    ? ['PLATFORM_PC', 'PLATFORM_XBL', 'PLATFORM_PSN']
-    : ['PLATFORM_PC']
-}
-
-function editableServerConfig(config: ServerConfigData) {
-  const copy = structuredClone(config)
-  copy.game.supportedPlatforms = supportedPlatforms(copy.game.crossPlatform)
-  return copy
 }
 
 export function ConfigEditor(props: {
@@ -315,36 +311,45 @@ export function ConfigEditor(props: {
   saveLabel?: string
 }) {
   const { user } = useAuth()
-  const initial = untrack(() => props.initial)
   const [meta, setMeta] = createStore<MetaState>({
-    name: initial.name,
-    description: initial.description,
-    status: initial.status,
+    name: props.initial.name,
+    description: props.initial.description,
+    status: props.initial.status,
   })
-  const [serverConfig, setServerConfig] = createStore<ServerConfigData>(
-    editableServerConfig(initial.config),
+  // `game.supportedPlatforms` is derived from `game.crossPlatform` per the
+  // wiki, imported configs can disagree with that rule, so normalize before
+  // the first render instead of fixing it up afterwards in an effect (which
+  // would show one frame of mismatched JSON).
+  const initialConfig = structuredClone(props.initial.config)
+  initialConfig.game.supportedPlatforms = supportedPlatformsFor(
+    initialConfig.game.crossPlatform,
   )
+  const [serverConfig, setServerConfig] =
+    createStore<ServerConfigData>(initialConfig)
   const [campaignGuide, setCampaignGuide] = createSignal(
-    initial.campaignGuide ?? '',
+    props.initial.campaignGuide ?? '',
   )
   const [knownScenarios, setKnownScenarios] = createSignal<KnownScenario[]>(
-    initial.knownScenarios ?? [],
+    props.initial.knownScenarios ?? [],
   )
   const [dirty, setDirty] = createSignal(false)
   const [saving, setSaving] = createSignal(false)
 
   // Losing edits silently is worse than an extra prompt: warn on tab
   // close/refresh while dirty…
-  createEffect(dirty, (isDirty) => {
-    if (!isDirty) return
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault()
-      // Chrome requires returnValue to be set for the prompt to appear.
-      e.returnValue = ''
-    }
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  })
+  createEffect(
+    () => dirty(),
+    (isDirty) => {
+      if (!isDirty) return
+      const warn = (e: BeforeUnloadEvent) => {
+        e.preventDefault()
+        // Chrome requires returnValue to be set for the prompt to appear.
+        e.returnValue = ''
+      }
+      window.addEventListener('beforeunload', warn)
+      return () => window.removeEventListener('beforeunload', warn)
+    },
+  )
 
   // …and confirm in-app navigation away (back button, breadcrumb, guide
   // tab) while dirty. retry(true) re-runs the navigation once, skipping
@@ -433,7 +438,7 @@ export function ConfigEditor(props: {
     // guard prompt again if onDiscard navigates away.
     setDirty(false)
     if (props.onDiscard) {
-      onSettled(() => props.onDiscard?.())
+      props.onDiscard()
       return
     }
     setMeta(() => ({
@@ -441,7 +446,7 @@ export function ConfigEditor(props: {
       description: props.initial.description,
       status: props.initial.status,
     }))
-    setServerConfig(() => editableServerConfig(props.initial.config))
+    setServerConfig(() => structuredClone(props.initial.config))
     setCampaignGuide(props.initial.campaignGuide ?? '')
     setDirty(false)
   }
@@ -1141,14 +1146,14 @@ function GameSection(props: {
     value: ServerConfigData['game'][K],
   ) {
     props.setConfig((draft) => {
-      if (key === 'crossPlatform' && draft.game.crossPlatform !== value) {
-        draft.game.supportedPlatforms.splice(
-          0,
-          draft.game.supportedPlatforms.length,
-          ...supportedPlatforms(Boolean(value)),
-        )
-      }
       draft.game[key] = value
+      // Per the wiki, supportedPlatforms is derived from crossPlatform:
+      //   crossPlatform=true  → all platforms
+      //   crossPlatform=false → PC only
+      // Write both in one draft so readers never see a mismatched pair.
+      if (key === 'crossPlatform') {
+        draft.game.supportedPlatforms = supportedPlatformsFor(value as boolean)
+      }
     })
     props.onDirty()
   }
@@ -1527,9 +1532,8 @@ function ModsSection(props: {
   }
 
   function removeMod(index: number) {
-    const next = mods().filter((_, i) => i !== index)
     props.setConfig((draft) => {
-      draft.game.mods = next
+      draft.game.mods.splice(index, 1)
     })
     props.onDirty()
   }
@@ -1541,9 +1545,16 @@ function ModsSection(props: {
   ) {
     props.setConfig((draft) => {
       const mod = draft.game.mods[index]
-      // A missing version lets Reforger load the latest version.
-      if (key === 'version' && value === '') delete mod.version
-      else mod[key] = value
+      if (!mod) return
+      if (key === 'version') {
+        // Empty string → undefined so JSON.stringify drops the key. Reforger
+        // treats a missing version field as "use latest"; an empty string
+        // would NOT trigger that (per the wiki).
+        if (value === '') delete mod.version
+        else mod.version = value
+      } else {
+        mod[key] = value
+      }
     })
     props.onDirty()
   }
@@ -1552,9 +1563,13 @@ function ModsSection(props: {
     mods().filter((m) => m.version !== undefined && m.version !== '').length
 
   function clearAllVersionPins() {
+    // Unset per-row (not a rebuilt array) so <For> keeps the same row
+    // proxies and the table doesn't re-render. undefined deletes the key,
+    // which is what makes Reforger load the latest version.
     props.setConfig((draft) => {
-      // Keep the same row proxies so <For> preserves the table's DOM.
-      for (const mod of draft.game.mods) delete mod.version
+      for (const mod of draft.game.mods) {
+        delete mod.version
+      }
     })
     props.onDirty()
   }
@@ -1739,7 +1754,7 @@ function ModsSection(props: {
                           }`}
                         >
                           <Icon
-                            path={bars3}
+                            path={bars_3}
                             class="h-4 w-4"
                           />
                         </span>
@@ -2019,16 +2034,15 @@ function JsonPane(props: {
 
   // Smooth-scroll to and briefly highlight the line for the focused field.
   createEffect(
-    () => {
-      const path = props.focusedPath()
-      return { line: path ? pathLineMap().get(path) : undefined }
-    },
-    ({ line }) => {
+    () => [props.focusedPath(), pathLineMap()] as const,
+    ([path, lineMap]) => {
       if (!preEl) return
       // Clear any previous highlight
       for (const el of preEl.querySelectorAll('.jline-active')) {
         el.classList.remove('jline-active', 'bg-olive-500/25')
       }
+      if (!path) return
+      const line = lineMap.get(path)
       if (line === undefined) return
       const target = preEl.querySelector<HTMLElement>(`[data-jline="${line}"]`)
       if (!target) return
@@ -2171,7 +2185,7 @@ function FormSection(props: {
   id: string
   title: string
   description?: string
-  children: Element
+  children: JSX.Element
 }) {
   const ctx = useFieldContext()
   const isActive = () => ctx?.activeSection() === (props.id as Section)
@@ -2207,7 +2221,7 @@ function FormField(props: {
   hint?: string
   docKey?: string
   required?: boolean
-  children: Element
+  children: JSX.Element
 }) {
   const ctx = useFieldContext()
   const docText = () => (props.docKey ? FIELD_DOCS[props.docKey] : undefined)
@@ -2351,7 +2365,7 @@ function TextInput(props: {
           onClick={() => ctx!.togglePeek(props.peekPath!)}
           title={hidden() ? 'Show password' : 'Hide password'}
           aria-label={hidden() ? 'Show password' : 'Hide password'}
-          aria-pressed={hidden() ? 'false' : 'true'}
+          aria-pressed={!hidden() ? 'true' : 'false'}
           class="text-steel-400 hover:bg-steel-100 hover:text-steel-700 focus:text-steel-700 absolute top-1/2 right-2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-none focus:outline-none"
         >
           <Icon
@@ -2493,7 +2507,7 @@ function Divider(props: { label: string }) {
  * shorter; users can expand to see the details when they need to tune them.
  * Defaults to collapsed.
  */
-function Disclosure(props: { label: string; children: Element }) {
+function Disclosure(props: { label: string; children: JSX.Element }) {
   const [open, setOpen] = createSignal(false)
   return (
     <div class="border-steel-300 bg-steel-50 rounded-none border border-dashed">
@@ -2552,8 +2566,6 @@ function ShareToCollectionButton(props: { configId: string }) {
   async function loadCollections() {
     setLoading(true)
     try {
-      const { listCollections } =
-        await import('../api/services/collections.service')
       const rows = await listCollections()
       setCollections(
         rows.map((r) => ({ id: r.id, name: r.name, role: r.role })),
@@ -2584,8 +2596,6 @@ function ShareToCollectionButton(props: { configId: string }) {
     setWorking(collectionId)
     setNotice(undefined)
     try {
-      const { importConfigToCollection } =
-        await import('../api/services/collections.service')
       await importConfigToCollection(collectionId, props.configId)
       setNotice({
         type: 'ok',

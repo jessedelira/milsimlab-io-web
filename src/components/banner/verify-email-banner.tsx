@@ -1,7 +1,7 @@
 import { createSignal, Show } from 'solid-js'
 
 import { resendVerification } from '../../api/services/auth.service'
-import { Icon, envelope } from '../icons'
+import { Icon, envelope } from '../icon'
 
 export function VerifyEmailBanner(props: { email: string }) {
   const [resending, setResending] = createSignal(false)

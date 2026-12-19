@@ -1,5 +1,6 @@
 import { useNavigate, useSearchParams } from '@solidjs/router'
-import { createStore, createSignal, Show } from 'solid-js'
+import { createSignal, Show } from 'solid-js'
+import { createStore } from 'solid-js'
 
 import { login, registerUser } from '../api/services/auth.service'
 import { AccountCreatedModal } from '../components/modal/account-created-modal'
@@ -99,9 +100,9 @@ export function RegisterUserPage() {
               <input
                 type="text"
                 onInput={(e) => {
-                  const username = e.currentTarget.value
+                  const value = e.currentTarget.value
                   setRegisterUserForm((draft) => {
-                    draft.username = username
+                    draft.username = value
                   })
                 }}
                 placeholder="yourcallsign"
@@ -119,9 +120,9 @@ export function RegisterUserPage() {
               <input
                 type="email"
                 onInput={(e) => {
-                  const email = e.currentTarget.value
+                  const value = e.currentTarget.value
                   setRegisterUserForm((draft) => {
-                    draft.email = email
+                    draft.email = value
                   })
                 }}
                 placeholder="you@example.com"
@@ -145,9 +146,9 @@ export function RegisterUserPage() {
                 placeholder="••••••••"
                 minLength={8}
                 isRequired={true}
-                setPassword={(password) =>
+                setPassword={(value) =>
                   setRegisterUserForm((draft) => {
-                    draft.password = password
+                    draft.password = value
                   })
                 }
               />

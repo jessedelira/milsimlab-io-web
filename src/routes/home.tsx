@@ -1,5 +1,16 @@
 import { useNavigate } from '@solidjs/router'
-import { createMemo, createSignal, For, Show, type Setter } from 'solid-js'
+import {
+  createMemo,
+  createSignal,
+  Errored,
+  For,
+  Loading,
+  Match,
+  refresh,
+  Show,
+  Switch,
+  type Setter,
+} from 'solid-js'
 
 import { createPortalSession } from '../api/services/billing.service'
 import { listInvitations } from '../api/services/collections.service'
@@ -27,7 +38,7 @@ import {
   trash,
   userGroup,
   xMark,
-} from '../components/icons'
+} from '../components/icon'
 import { ImportConfigsModal } from '../components/import-configs/import-configs'
 import { useAuth } from '../contexts/auth-context'
 import type { ConfigStatus, SavedConfigSummary } from '../data/configs'
@@ -38,7 +49,6 @@ import {
   hasFullAccess,
   trialDaysRemaining,
 } from '../utils/access'
-import { createRequest } from '../utils/create-request'
 
 type StatusFilter = 'all' | ConfigStatus
 type SavedConfig = SavedConfigSummary
@@ -48,27 +58,22 @@ export function Home() {
   const navigate = useNavigate()
   const [statusFilter, setStatusFilter] = createSignal<StatusFilter>('all')
   const [searchQuery, setSearchQuery] = createSignal('')
-  const configsResource = createRequest(() => undefined, listConfigs)
-  const refetch = () => void configsResource.reload().catch(() => {})
-  const configs = () => configsResource() ?? []
+  const configs = createMemo(() => listConfigs())
   const [showImport, setShowImport] = createSignal(false)
   const [showCopyFromServer, setShowCopyFromServer] = createSignal(false)
 
   // Load pending collection invitations in parallel with configs. We never
   // block the page on this, if it errors or is still loading, we just hide
   // the banner.
-  const invitationsResource = createRequest(
-    () => undefined,
-    async () => {
-      try {
-        return await listInvitations()
-      } catch (err) {
-        console.error('[home] listInvitations failed', err)
-        return []
-      }
-    },
-  )
-  const invitationCount = () => invitationsResource()?.length ?? 0
+  const invitations = createMemo(async () => {
+    try {
+      return await listInvitations()
+    } catch (err) {
+      console.error('[home] listInvitations failed', err)
+      return []
+    }
+  })
+  const invitationCount = () => invitations().length
 
   const statusCounts = createMemo(() => {
     const counts: Record<StatusFilter, number> = {
@@ -145,9 +150,11 @@ export function Home() {
           <ReadOnlyBanner onSubscribe={() => navigate('/checkout?tier=pro')} />
         </Show>
 
-        <Show when={invitationCount() > 0}>
-          <PendingInvitationsBanner count={invitationCount()} />
-        </Show>
+        <Loading fallback={null}>
+          <Show when={invitationCount() > 0}>
+            <PendingInvitationsBanner count={invitationCount()} />
+          </Show>
+        </Loading>
 
         {/* Page header */}
         <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -242,45 +249,49 @@ export function Home() {
           </div>
         </div>
 
-        {/* Toolbar */}
-        <div class="border-steel-200 mt-10 space-y-3 border-b pb-4">
-          <div class="tac-label text-steel-500">
-            <Show
-              when={hasActiveFilters()}
-              fallback={
-                <>
-                  <span class="text-ink-900">{configs().length}</span>
-                  {configs().length === 1 ? ' config' : ' configs'}
-                </>
-              }
-            >
-              <span class="text-ink-900">{filteredConfigs().length}</span>
-              {' / '}
-              <span>{configs().length}</span>
-              {configs().length === 1 ? ' config' : ' configs'}
-            </Show>
-          </div>
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <StatusFilterTabs
-              value={statusFilter()}
-              onChange={setStatusFilter}
-              counts={statusCounts()}
-            />
-            <SearchInput
-              value={searchQuery()}
-              onInput={setSearchQuery}
-            />
-          </div>
-        </div>
-
-        <Show
-          when={!configsResource.loading()}
-          fallback={<LoadingState />}
+        <Errored
+          fallback={(err, reset) => {
+            const error = err()
+            return (
+              <ErrorState
+                message={error instanceof Error ? error.message : String(error)}
+                onRetry={reset}
+              />
+            )
+          }}
         >
-          <Show
-            when={!configsResource.error()}
-            fallback={<ErrorState onRetry={() => void refetch()} />}
-          >
+          <Loading fallback={<LoadingState />}>
+            {/* Toolbar */}
+            <div class="border-steel-200 mt-10 space-y-3 border-b pb-4">
+              <div class="tac-label text-steel-500">
+                <Show
+                  when={hasActiveFilters()}
+                  fallback={
+                    <>
+                      <span class="text-ink-900">{configs().length}</span>
+                      {configs().length === 1 ? ' config' : ' configs'}
+                    </>
+                  }
+                >
+                  <span class="text-ink-900">{filteredConfigs().length}</span>
+                  {' / '}
+                  <span>{configs().length}</span>
+                  {configs().length === 1 ? ' config' : ' configs'}
+                </Show>
+              </div>
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <StatusFilterTabs
+                  value={statusFilter()}
+                  onChange={setStatusFilter}
+                  counts={statusCounts()}
+                />
+                <SearchInput
+                  value={searchQuery()}
+                  onInput={setSearchQuery}
+                />
+              </div>
+            </div>
+
             <Show
               when={configs().length > 0}
               fallback={<EmptyState canCreate={canCreate()} />}
@@ -298,18 +309,18 @@ export function Home() {
               >
                 <ListView
                   configs={filteredConfigs()}
-                  onDeleted={() => void refetch()}
+                  onDeleted={() => void refresh(configs)}
                 />
               </Show>
             </Show>
-          </Show>
-        </Show>
+          </Loading>
+        </Errored>
       </main>
 
       <Show when={showImport()}>
         <ImportConfigsModal
           onClose={() => setShowImport(false)}
-          onImported={() => void refetch()}
+          onImported={() => void refresh(configs)}
         />
       </Show>
 
@@ -765,18 +776,18 @@ function NoMatchesState(props: { onClear: () => void }) {
 
 function PlanPill(props: { access: AccessState }) {
   return (
-    <>
-      <Show when={props.access === 'subscribed'}>
+    <Switch fallback={null}>
+      <Match when={props.access === 'subscribed'}>
         <span class="tac-label inline-flex items-center border border-olive-600 px-2 py-0.5 text-olive-700">
           Pro
         </span>
-      </Show>
-      <Show when={props.access === 'trial'}>
+      </Match>
+      <Match when={props.access === 'trial'}>
         <span class="tac-label border-steel-400 text-steel-600 inline-flex items-center border px-2 py-0.5">
           Trial
         </span>
-      </Show>
-    </>
+      </Match>
+    </Switch>
   )
 }
 
@@ -838,7 +849,7 @@ function LoadingState() {
   )
 }
 
-function ErrorState(props: { onRetry: () => void }) {
+function ErrorState(props: { onRetry: () => void; message?: string }) {
   return (
     <div class="border-steel-200 mt-12 border border-l-2 border-l-red-600 bg-white p-8 text-center">
       <p class="tac-label text-red-700">Connection error</p>
@@ -846,7 +857,8 @@ function ErrorState(props: { onRetry: () => void }) {
         Couldn't load your configs
       </h2>
       <p class="text-steel-600 mx-auto mt-2 max-w-sm text-sm">
-        The server didn't respond. Check your connection and try again.
+        {props.message ||
+          "The server didn't respond. Check your connection and try again."}
       </p>
       <button
         type="button"

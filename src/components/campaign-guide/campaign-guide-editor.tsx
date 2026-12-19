@@ -1,7 +1,7 @@
 import { createSignal, For, Show } from 'solid-js'
 
 import { renderGuideHtml } from '../../utils/render-guide'
-import { Icon, lockClosed } from '../icons'
+import { Icon, lockClosed } from '../icon'
 
 type Tab = 'write' | 'preview'
 

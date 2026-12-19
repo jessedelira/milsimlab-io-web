@@ -18,7 +18,7 @@ import {
   plus,
   userGroup,
   xMark,
-} from '../icons'
+} from '../icon'
 
 /**
  * Free users can paste mod IDs / URLs to look up exact mods (rate-limited
