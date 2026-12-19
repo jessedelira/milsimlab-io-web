@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="faviconCTitle">
+  <title id="faviconCTitle">MilSim Lab — shield M</title>
+  <rect width="64" height="64" rx="6" fill="#14171a"/>
+  <path d="M32 8 54 17v17c0 12-9 20-22 24-13-4-22-12-22-24V17Z" fill="none" stroke="#f5f6f7" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M20 43V25h5l7 10 7-10h5v18h-4V31l-8 11-8-11v12z" fill="#9aa459"/>
+</svg>

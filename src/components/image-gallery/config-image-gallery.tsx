@@ -178,8 +178,7 @@ export function ConfigImageGallery(props: {
               <p class="mt-3">No images yet.</p>
               <Show when={!props.canEdit}>
                 <p class="mt-1 text-xs">
-                  A Pro member of this collection can add briefing graphics
-                  here.
+                  A member of this collection can add briefing graphics here.
                 </p>
               </Show>
             </div>

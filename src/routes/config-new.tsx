@@ -88,10 +88,10 @@ export function ConfigNew() {
             </div>
             <button
               type="button"
-              onClick={() => navigate('/checkout?tier=pro')}
+              onClick={() => navigate('/checkout')}
               class="bg-ink-900 hover:bg-ink-800 rounded-none px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white"
             >
-              Upgrade to Pro
+              Get Pro
             </button>
           </div>
         </div>

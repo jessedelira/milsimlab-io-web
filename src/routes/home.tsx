@@ -5,10 +5,8 @@ import {
   Errored,
   For,
   Loading,
-  Match,
   refresh,
   Show,
-  Switch,
   type Setter,
 } from 'solid-js'
 
@@ -42,13 +40,7 @@ import {
 import { ImportConfigsModal } from '../components/import-configs/import-configs'
 import { useAuth } from '../contexts/auth-context'
 import type { ConfigStatus, SavedConfigSummary } from '../data/configs'
-import {
-  type AccessState,
-  accessState,
-  hasActiveSubscription,
-  hasFullAccess,
-  trialDaysRemaining,
-} from '../utils/access'
+import { isSupporter } from '../utils/access'
 
 type StatusFilter = 'all' | ConfigStatus
 type SavedConfig = SavedConfigSummary
@@ -103,21 +95,13 @@ export function Home() {
     statusFilter() !== 'all' || searchQuery() !== ''
 
   const isVerified = () => Boolean(user()?.emailVerifiedAt)
-  const access = () => accessState(user())
-  const canCreate = () => isVerified() && hasFullAccess(user())
+  const canCreate = () => isVerified()
 
   function createButtonTitle(): string {
-    if (!isVerified()) return 'Verify your email first'
-    if (!hasFullAccess(user()))
-      return 'Your trial has ended, subscribe to create configs.'
-    return 'Create a new config'
+    return isVerified() ? 'Create a new config' : 'Verify your email first'
   }
 
   function handleCreate() {
-    if (!hasFullAccess(user())) {
-      navigate('/checkout?tier=pro')
-      return
-    }
     navigate('/configs/new')
   }
 
@@ -139,17 +123,6 @@ export function Home() {
           </div>
         </Show>
 
-        <Show when={access() === 'trial'}>
-          <TrialBanner
-            daysLeft={trialDaysRemaining(user())}
-            onSubscribe={() => navigate('/checkout?tier=pro')}
-          />
-        </Show>
-
-        <Show when={access() === 'readonly'}>
-          <ReadOnlyBanner onSubscribe={() => navigate('/checkout?tier=pro')} />
-        </Show>
-
         <Loading fallback={null}>
           <Show when={invitationCount() > 0}>
             <PendingInvitationsBanner count={invitationCount()} />
@@ -163,25 +136,27 @@ export function Home() {
               <p class="tac-label text-steel-500">
                 Welcome back, {user()?.username}
               </p>
-              <PlanPill access={access()} />
               <Show
-                when={hasActiveSubscription(user())}
+                when={isSupporter(user())}
                 fallback={
                   <button
                     type="button"
-                    onClick={() => navigate('/checkout?tier=pro')}
+                    onClick={() => navigate('/checkout')}
                     class="tac-label text-olive-600 transition-colors hover:text-olive-700"
                   >
-                    {access() === 'trial' ? 'Subscribe' : 'Subscribe, $4.99/mo'}
+                    Support the project, $10/yr
                   </button>
                 }
               >
+                <span class="tac-label border border-olive-600 px-2 py-1 text-olive-700">
+                  Supporter
+                </span>
                 <button
                   type="button"
                   onClick={() => void openBillingPortal()}
                   class="tac-label text-steel-500 hover:text-ink-900 transition-colors"
                 >
-                  Manage subscription
+                  Manage
                 </button>
               </Show>
             </div>
@@ -681,56 +656,6 @@ function PendingInvitationsBanner(props: { count: number }) {
   )
 }
 
-function TrialBanner(props: { daysLeft: number; onSubscribe: () => void }) {
-  const label = () => {
-    const d = props.daysLeft
-    if (d <= 0) return 'Last day of your free trial.'
-    if (d === 1) return '1 day left in your free trial.'
-    return `${d} days left in your free trial.`
-  }
-  return (
-    <div class="border-steel-200 text-ink-900 mb-8 flex flex-col gap-3 border border-l-2 border-l-olive-600 bg-white px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <p class="tac-label text-olive-600">Free trial</p>
-        <p class="mt-1.5 font-semibold">{label()}</p>
-        <p class="text-steel-600 mt-0.5 text-xs">
-          You have full access during the trial. Subscribe for $4.99/mo to keep
-          creating and editing after it ends, no card needed until you do.
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={props.onSubscribe}
-        class="bg-ink-900 hover:bg-ink-800 self-start px-3 py-1.5 text-xs font-medium text-white transition-colors sm:self-auto"
-      >
-        Subscribe
-      </button>
-    </div>
-  )
-}
-
-function ReadOnlyBanner(props: { onSubscribe: () => void }) {
-  return (
-    <div class="border-steel-200 border-l-brass-500 text-ink-900 mb-8 flex flex-col gap-3 border border-l-2 bg-white px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <p class="tac-label text-brass-600">Read-only</p>
-        <p class="mt-1.5 font-semibold">Your free trial has ended.</p>
-        <p class="text-steel-600 mt-0.5 text-xs">
-          Your configs are safe, you can still view, copy, and download them.
-          Subscribe for $4.99/mo to create and edit again.
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={props.onSubscribe}
-        class="bg-ink-900 hover:bg-ink-800 self-start px-3 py-1.5 text-xs font-medium text-white transition-colors sm:self-auto"
-      >
-        Subscribe, $4.99/mo
-      </button>
-    </div>
-  )
-}
-
 function StatusBadge(props: { status: ConfigStatus }) {
   const styles: Record<ConfigStatus, string> = {
     live: 'border-olive-600 text-olive-700',
@@ -771,23 +696,6 @@ function NoMatchesState(props: { onClear: () => void }) {
         Clear filters
       </button>
     </div>
-  )
-}
-
-function PlanPill(props: { access: AccessState }) {
-  return (
-    <Switch fallback={null}>
-      <Match when={props.access === 'subscribed'}>
-        <span class="tac-label inline-flex items-center border border-olive-600 px-2 py-0.5 text-olive-700">
-          Pro
-        </span>
-      </Match>
-      <Match when={props.access === 'trial'}>
-        <span class="tac-label border-steel-400 text-steel-600 inline-flex items-center border px-2 py-0.5">
-          Trial
-        </span>
-      </Match>
-    </Switch>
   )
 }
 

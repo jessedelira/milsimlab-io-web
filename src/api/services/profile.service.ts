@@ -37,7 +37,6 @@ export async function changeUsername(
 
 export interface DeleteAccountResult {
   deletedSessionsCount: number
-  stripeSubscriptionCanceled: boolean
 }
 
 export async function deleteAccount(

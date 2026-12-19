@@ -33,11 +33,8 @@ import {
   userGroup,
   xMark,
 } from '../components/icon'
-import { useAuth } from '../contexts/auth-context'
-import { hasFullAccess } from '../utils/access'
 
 export function CollectionDetailPage() {
-  const { user } = useAuth()
   const params = useParams<{ id: string }>()
   const navigate = useNavigate()
   // A failed load renders the "not found" card, so the rejection is folded
@@ -134,7 +131,7 @@ export function CollectionDetailPage() {
         >
           {(collection) => {
             const isOwner = () => collection.role === 'owner'
-            const isPaid = () => hasFullAccess(user())
+            const isPaid = () => true
 
             return (
               <main class="mx-auto max-w-5xl px-6 py-12">
@@ -377,9 +374,9 @@ export function CollectionDetailPage() {
                         </button>
                       </div>
                       <p class="text-steel-500 mt-2 font-mono text-xs">
-                        Only Pro accounts can be invited. They'll see the
-                        invitation on their /collections page and have to accept
-                        before they join.
+                        Invite someone by username. They'll see the invitation
+                        on their /collections page and have to accept before
+                        they join.
                       </p>
                       <Show when={inviteError()}>
                         <p class="mt-2 text-sm text-red-700">{inviteError()}</p>

@@ -52,7 +52,6 @@ import {
 } from '../components/icon'
 import { ScenarioPicker } from '../components/scenario-picker/scenario-picker'
 import { WorkshopLookup } from '../components/workshop-lookup/workshop-lookup'
-import { useAuth } from '../contexts/auth-context'
 import {
   normalizeServerConfig,
   type ConfigStatus,
@@ -61,7 +60,6 @@ import {
   type ServerConfigData,
 } from '../data/configs'
 import { FIELD_DOCS, REFORGER_DOCS_URL } from '../data/field-docs'
-import { hasFullAccess } from '../utils/access'
 
 type Section = 'general' | 'network' | 'rcon' | 'game' | 'mods' | 'operating'
 
@@ -310,7 +308,6 @@ export function ConfigEditor(props: {
   onDiscard?: () => void
   saveLabel?: string
 }) {
-  const { user } = useAuth()
   const [meta, setMeta] = createStore<MetaState>({
     name: props.initial.name,
     description: props.initial.description,
@@ -427,7 +424,7 @@ export function ConfigEditor(props: {
     return result
   })
 
-  const canEditCampaignGuide = () => hasFullAccess(user())
+  const canEditCampaignGuide = () => true
 
   function markDirty() {
     setDirty(true)
