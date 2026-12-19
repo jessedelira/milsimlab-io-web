@@ -96,8 +96,8 @@ export function CampaignGuideEditor(props: {
       when={props.canEdit}
       fallback={<UpgradeOverlay />}
     >
-      <div class="panel space-y-4 p-4 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
           <div class="border-steel-300 bg-steel-50 inline-flex rounded-none border p-0.5">
             <TabButton
               active={tab() === 'write'}
@@ -147,7 +147,7 @@ export function CampaignGuideEditor(props: {
           />
         </Show>
 
-        <p class="text-steel-500 text-xs">
+        <p class="text-steel-400 text-xs">
           Markdown supported · Bold **text** · Italic *text* · ## Heading · -
           List · [link](url)
         </p>

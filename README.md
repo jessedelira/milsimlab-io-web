@@ -1,6 +1,6 @@
 # MilSim Lab Web
 
-Browser front-end for MilSim Lab. Built with Vite 8 and SolidJS 2, with responsive layouts for desktop and mobile.
+Browser front-end for MilSim Lab. Built with Vite 8 and SolidJS 2, designed for desktop and laptop use.
 
 Use Node.js 26.15.0 and run `npm ci` to install dependencies.
 
@@ -12,8 +12,6 @@ In the project directory, you can run:
 
 Runs the app in development mode.<br>
 Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
-
-The development server uses `http://localhost:3001/api` by default. Set `VITE_API_URL` to the API origin (without `/api`) to override it. Production builds without this variable use same-origin `/api`.
 
 The page will reload if you make edits.
 

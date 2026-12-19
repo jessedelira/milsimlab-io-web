@@ -103,7 +103,7 @@ export function CollectionDetailPage() {
   }
 
   return (
-    <div class="workspace min-h-screen">
+    <div class="bg-steel-50 min-h-screen">
       <Show
         when={!resource.loading()}
         fallback={
@@ -139,7 +139,7 @@ export function CollectionDetailPage() {
             const isPaid = () => hasFullAccess(user())
 
             return (
-              <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+              <main class="mx-auto max-w-5xl px-6 py-12">
                 {/* Breadcrumb */}
                 <div class="text-steel-500 flex items-center gap-2 font-mono text-xs">
                   <a
@@ -156,9 +156,9 @@ export function CollectionDetailPage() {
                 </div>
 
                 {/* Header */}
-                <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
+                <div class="mt-3 flex items-start justify-between gap-4">
                   <div>
-                    <h1 class="text-ink-900 text-3xl font-extrabold tracking-tight">
+                    <h1 class="text-ink-900 text-3xl font-extrabold tracking-tight uppercase">
                       {collection.name}
                     </h1>
                     <Show when={collection.description}>

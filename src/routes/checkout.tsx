@@ -31,13 +31,13 @@ export function CheckoutPage() {
   }
 
   return (
-    <div class="bg-steel-50 text-ink-900 flex min-h-[90svh] items-center justify-center px-6 py-10">
-      <div class="panel w-full max-w-md p-6 text-center sm:p-10">
+    <div class="bg-steel-50 text-ink-900 flex min-h-screen items-center justify-center px-6">
+      <div class="text-center">
         <Show
           when={!error()}
           fallback={
             <>
-              <h1 class="text-ink-900 text-2xl font-extrabold tracking-tight">
+              <h1 class="text-ink-900 text-2xl font-extrabold tracking-tight uppercase">
                 Couldn't start checkout
               </h1>
               <p class="text-steel-600 mt-2 text-sm">{error()}</p>
@@ -51,7 +51,7 @@ export function CheckoutPage() {
             </>
           }
         >
-          <div class="border-steel-200 mx-auto h-10 w-10 animate-spin rounded-full border-2 border-t-olive-600" />
+          <div class="border-steel-200 mx-auto h-10 w-10 animate-spin border-2 border-t-olive-600" />
           <p class="tac-label text-steel-500 mt-4">
             Redirecting to secure checkout…
           </p>

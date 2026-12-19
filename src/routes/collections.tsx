@@ -76,12 +76,12 @@ export function CollectionsPage() {
   }
 
   return (
-    <div class="workspace min-h-screen">
-      <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <div class="bg-steel-50 min-h-screen">
+      <main class="mx-auto max-w-5xl px-6 py-12">
         <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p class="tac-label text-steel-500">Collections</p>
-            <h1 class="text-ink-900 mt-2 text-4xl font-extrabold tracking-tight">
+            <h1 class="text-ink-900 mt-2 text-4xl font-extrabold tracking-tight uppercase">
               Your shared libraries
             </h1>
             <p class="text-steel-600 mt-2 text-base">

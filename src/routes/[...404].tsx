@@ -1,9 +1,9 @@
 export function NotFound() {
   return (
-    <div class="bg-steel-50 flex min-h-[90svh] items-center justify-center px-6 py-10">
+    <div class="bg-steel-50 flex min-h-screen items-center justify-center px-6">
       <div class="border-steel-200 w-full max-w-md border bg-white p-10 text-center">
         <p class="tac-label text-olive-600">Error 404</p>
-        <h1 class="font-display text-ink-900 mt-3 text-4xl font-black tracking-tight">
+        <h1 class="font-display text-ink-900 mt-3 text-4xl font-black tracking-tight uppercase">
           Page not found
         </h1>
         <p class="text-steel-600 mt-3 text-sm">
