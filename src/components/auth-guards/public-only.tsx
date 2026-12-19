@@ -3,7 +3,7 @@ import { Show } from 'solid-js'
 
 import { useAuth } from '../../contexts/auth-context'
 import { FullScreenLoadingSpinner } from '../fullscreen-loading-spinner'
-import { AuthRedirect } from './auth-redirect'
+import { Redirect } from './redirect'
 
 /**
  * Public Route Workflow:
@@ -20,7 +20,7 @@ export function PublicOnly(props: ParentProps) {
     >
       <Show
         when={!user()}
-        fallback={<AuthRedirect href="/home" />}
+        fallback={<Redirect href="/home" />}
       >
         {props.children}
       </Show>

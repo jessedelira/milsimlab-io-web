@@ -1,5 +1,6 @@
 import { useNavigate, useSearchParams } from '@solidjs/router'
-import { createStore, createSignal } from 'solid-js'
+import { createSignal } from 'solid-js'
+import { createStore } from 'solid-js'
 
 import { login } from '../api/services/auth.service'
 import { ErrorLabel } from '../components/error-label/error-label'
@@ -45,10 +46,10 @@ export function LoginPage() {
   }
 
   return (
-    <div class="account-page text-ink-900 flex min-h-screen flex-col px-4">
+    <div class="bg-steel-50 text-ink-900 min-h-screen">
       {/* Top nav */}
-      <header class="text-steel-100">
-        <div class="mx-auto flex max-w-6xl items-center justify-between py-4">
+      <header class="border-ink-800 bg-ink-950 text-steel-100 border-b">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <a
             href="/"
             class="text-base font-black tracking-tight text-white uppercase"
@@ -67,15 +68,15 @@ export function LoginPage() {
       </header>
 
       {/* Sign-in panel */}
-      <main class="panel mx-auto mt-6 mb-12 w-full max-w-md p-5 sm:p-8">
+      <main class="mx-auto flex max-w-md flex-col px-6 pt-16 pb-24">
         <div class="text-center">
-          <h1 class="text-ink-900 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Welcome back
+          <h1 class="text-ink-900 text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">
+            Welcome back.
           </h1>
         </div>
 
         <form
-          class="mt-7 space-y-6"
+          class="mt-10 space-y-6"
           onSubmit={handleSignInSubmit}
         >
           <ErrorLabel
@@ -95,9 +96,9 @@ export function LoginPage() {
               placeholder="yourcallsign"
               id="username"
               onInput={(e) => {
-                const username = e.currentTarget.value
+                const value = e.currentTarget.value
                 setLoginForm((draft) => {
-                  draft.username = username
+                  draft.username = value
                 })
               }}
               class="border-steel-300 text-ink-900 placeholder-steel-400 focus:border-ink-900 w-full rounded-none border bg-white px-4 py-3 focus:outline-none"
@@ -113,9 +114,9 @@ export function LoginPage() {
             <PeekPasswordInput
               id="password"
               placeholder="••••••••"
-              setPassword={(password) =>
+              setPassword={(value) =>
                 setLoginForm((draft) => {
-                  draft.password = password
+                  draft.password = value
                 })
               }
               isRequired
@@ -123,7 +124,7 @@ export function LoginPage() {
           </div>
 
           <button
-            class="bg-ink-900 hover:bg-ink-800 w-full rounded-none px-6 py-3 text-base font-bold text-white"
+            class="bg-ink-900 hover:bg-ink-800 w-full rounded-none px-6 py-3 text-base font-bold tracking-tight text-white uppercase"
             type="submit"
           >
             Sign in
@@ -146,7 +147,7 @@ export function LoginPage() {
       </main>
 
       {/* Footer */}
-      <footer class="border-steel-200 mt-auto border-t">
+      <footer class="border-steel-200 border-t">
         <div class="text-steel-500 mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm sm:flex-row">
           <div class="flex items-center gap-2">
             <span class="text-steel-700 font-medium">MilSim Lab</span>

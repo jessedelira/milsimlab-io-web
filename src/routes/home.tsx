@@ -1,5 +1,16 @@
 import { useNavigate } from '@solidjs/router'
-import { createMemo, createSignal, For, Show, type Setter } from 'solid-js'
+import {
+  createMemo,
+  createSignal,
+  Errored,
+  For,
+  Loading,
+  Match,
+  refresh,
+  Show,
+  Switch,
+  type Setter,
+} from 'solid-js'
 
 import { createPortalSession } from '../api/services/billing.service'
 import { listInvitations } from '../api/services/collections.service'
@@ -27,7 +38,7 @@ import {
   trash,
   userGroup,
   xMark,
-} from '../components/icons'
+} from '../components/icon'
 import { ImportConfigsModal } from '../components/import-configs/import-configs'
 import { useAuth } from '../contexts/auth-context'
 import type { ConfigStatus, SavedConfigSummary } from '../data/configs'
@@ -38,7 +49,6 @@ import {
   hasFullAccess,
   trialDaysRemaining,
 } from '../utils/access'
-import { createRequest } from '../utils/create-request'
 
 type StatusFilter = 'all' | ConfigStatus
 type SavedConfig = SavedConfigSummary
@@ -48,27 +58,22 @@ export function Home() {
   const navigate = useNavigate()
   const [statusFilter, setStatusFilter] = createSignal<StatusFilter>('all')
   const [searchQuery, setSearchQuery] = createSignal('')
-  const configsResource = createRequest(() => undefined, listConfigs)
-  const refetch = () => void configsResource.reload().catch(() => {})
-  const configs = () => configsResource() ?? []
+  const configs = createMemo(() => listConfigs())
   const [showImport, setShowImport] = createSignal(false)
   const [showCopyFromServer, setShowCopyFromServer] = createSignal(false)
 
   // Load pending collection invitations in parallel with configs. We never
   // block the page on this, if it errors or is still loading, we just hide
   // the banner.
-  const invitationsResource = createRequest(
-    () => undefined,
-    async () => {
-      try {
-        return await listInvitations()
-      } catch (err) {
-        console.error('[home] listInvitations failed', err)
-        return []
-      }
-    },
-  )
-  const invitationCount = () => invitationsResource()?.length ?? 0
+  const invitations = createMemo(async () => {
+    try {
+      return await listInvitations()
+    } catch (err) {
+      console.error('[home] listInvitations failed', err)
+      return []
+    }
+  })
+  const invitationCount = () => invitations().length
 
   const statusCounts = createMemo(() => {
     const counts: Record<StatusFilter, number> = {
@@ -126,8 +131,8 @@ export function Home() {
   }
 
   return (
-    <div class="workspace min-h-screen">
-      <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+    <div class="bg-steel-50 min-h-screen">
+      <main class="mx-auto max-w-7xl px-6 py-12">
         <Show when={user() && !isVerified()}>
           <div class="mb-8">
             <VerifyEmailBanner email={user()?.email ?? ''} />
@@ -145,14 +150,16 @@ export function Home() {
           <ReadOnlyBanner onSubscribe={() => navigate('/checkout?tier=pro')} />
         </Show>
 
-        <Show when={invitationCount() > 0}>
-          <PendingInvitationsBanner count={invitationCount()} />
-        </Show>
+        <Loading fallback={null}>
+          <Show when={invitationCount() > 0}>
+            <PendingInvitationsBanner count={invitationCount()} />
+          </Show>
+        </Loading>
 
         {/* Page header */}
         <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-2.5">
               <p class="tac-label text-steel-500">
                 Welcome back, {user()?.username}
               </p>
@@ -178,7 +185,7 @@ export function Home() {
                 </button>
               </Show>
             </div>
-            <h1 class="font-display text-ink-900 mt-2 text-4xl font-black tracking-tight">
+            <h1 class="font-display text-ink-900 mt-2 text-4xl font-black tracking-tight uppercase">
               Your configs
             </h1>
             <p class="text-steel-600 mt-2 text-base">
@@ -242,45 +249,49 @@ export function Home() {
           </div>
         </div>
 
-        {/* Toolbar */}
-        <div class="panel mt-8 space-y-3 p-4 sm:p-5">
-          <div class="tac-label text-steel-500">
-            <Show
-              when={hasActiveFilters()}
-              fallback={
-                <>
-                  <span class="text-ink-900">{configs().length}</span>
-                  {configs().length === 1 ? ' config' : ' configs'}
-                </>
-              }
-            >
-              <span class="text-ink-900">{filteredConfigs().length}</span>
-              {' / '}
-              <span>{configs().length}</span>
-              {configs().length === 1 ? ' config' : ' configs'}
-            </Show>
-          </div>
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <StatusFilterTabs
-              value={statusFilter()}
-              onChange={setStatusFilter}
-              counts={statusCounts()}
-            />
-            <SearchInput
-              value={searchQuery()}
-              onInput={setSearchQuery}
-            />
-          </div>
-        </div>
-
-        <Show
-          when={!configsResource.loading()}
-          fallback={<LoadingState />}
+        <Errored
+          fallback={(err, reset) => {
+            const error = err()
+            return (
+              <ErrorState
+                message={error instanceof Error ? error.message : String(error)}
+                onRetry={reset}
+              />
+            )
+          }}
         >
-          <Show
-            when={!configsResource.error()}
-            fallback={<ErrorState onRetry={() => void refetch()} />}
-          >
+          <Loading fallback={<LoadingState />}>
+            {/* Toolbar */}
+            <div class="border-steel-200 mt-10 space-y-3 border-b pb-4">
+              <div class="tac-label text-steel-500">
+                <Show
+                  when={hasActiveFilters()}
+                  fallback={
+                    <>
+                      <span class="text-ink-900">{configs().length}</span>
+                      {configs().length === 1 ? ' config' : ' configs'}
+                    </>
+                  }
+                >
+                  <span class="text-ink-900">{filteredConfigs().length}</span>
+                  {' / '}
+                  <span>{configs().length}</span>
+                  {configs().length === 1 ? ' config' : ' configs'}
+                </Show>
+              </div>
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <StatusFilterTabs
+                  value={statusFilter()}
+                  onChange={setStatusFilter}
+                  counts={statusCounts()}
+                />
+                <SearchInput
+                  value={searchQuery()}
+                  onInput={setSearchQuery}
+                />
+              </div>
+            </div>
+
             <Show
               when={configs().length > 0}
               fallback={<EmptyState canCreate={canCreate()} />}
@@ -298,18 +309,18 @@ export function Home() {
               >
                 <ListView
                   configs={filteredConfigs()}
-                  onDeleted={() => void refetch()}
+                  onDeleted={() => void refresh(configs)}
                 />
               </Show>
             </Show>
-          </Show>
-        </Show>
+          </Loading>
+        </Errored>
       </main>
 
       <Show when={showImport()}>
         <ImportConfigsModal
           onClose={() => setShowImport(false)}
-          onImported={() => void refetch()}
+          onImported={() => void refresh(configs)}
         />
       </Show>
 
@@ -395,16 +406,16 @@ function SearchInput(props: { value: string; onInput: Setter<string> }) {
 
 function ListView(props: { configs: SavedConfig[]; onDeleted: () => void }) {
   return (
-    <div class="panel mt-4 overflow-hidden">
+    <div class="border-steel-200 mt-6 overflow-hidden border">
       {/* Column header */}
       <div class="tac-label border-steel-200 bg-steel-100 text-steel-500 hidden border-b px-6 py-3 sm:grid sm:grid-cols-12 sm:gap-4">
-        <div class="sm:col-span-4 lg:col-span-3">Config</div>
+        <div class="sm:col-span-5 lg:col-span-4">Config</div>
         <div class="sm:col-span-2">Players</div>
         <div class="sm:col-span-1">Mods</div>
         <div class="hidden lg:col-span-2 lg:block">Platform</div>
         <div class="hidden lg:col-span-1 lg:block">Edited</div>
         <div class="sm:col-span-2 lg:col-span-1">Status</div>
-        <div class="text-right sm:col-span-3 lg:col-span-2">Actions</div>
+        <div class="text-right sm:col-span-2 lg:col-span-1">Actions</div>
       </div>
 
       {/* Rows */}
@@ -426,25 +437,21 @@ function ListRow(props: { config: SavedConfig; onDeleted: () => void }) {
   const navigate = useNavigate()
   return (
     <li
-      class="grid cursor-pointer grid-cols-12 items-center gap-2 px-4 py-4 transition-colors hover:bg-olive-100/50 sm:gap-4 sm:px-6"
+      class="hover:bg-steel-50 grid cursor-pointer grid-cols-12 items-center gap-4 px-6 py-4 transition-colors"
       onClick={() => navigate(`/configs/${props.config.id}`)}
     >
       {/* Config name + scenario path */}
-      <div class="col-span-12 flex items-center gap-3 sm:col-span-4 lg:col-span-3">
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-olive-100 text-olive-700">
+      <div class="col-span-12 flex items-center gap-3 sm:col-span-5 lg:col-span-4">
+        <div class="bg-steel-100 text-steel-600 flex h-9 w-9 shrink-0 items-center justify-center">
           <Icon
             path={serverStack}
             class="h-5 w-5"
           />
         </div>
         <div class="min-w-0">
-          <a
-            href={`/configs/${props.config.id}`}
-            onClick={(e) => e.stopPropagation()}
-            class="text-ink-900 block truncate text-sm font-semibold hover:underline"
-          >
+          <div class="text-ink-900 truncate text-sm font-semibold">
             {props.config.name}
-          </a>
+          </div>
           <div class="text-steel-500 truncate font-mono text-xs">
             {props.config.scenario} ·{' '}
             <span class="text-steel-400">{props.config.scenarioPath}</span>
@@ -494,7 +501,7 @@ function ListRow(props: { config: SavedConfig; onDeleted: () => void }) {
       </div>
 
       {/* Actions */}
-      <div class="col-span-6 flex justify-end gap-1.5 sm:col-span-3 lg:col-span-2">
+      <div class="col-span-6 flex justify-end gap-1.5 sm:col-span-2 lg:col-span-1">
         <DuplicateConfigButton config={props.config} />
         <CopyConfigButton config={props.config} />
         <DeleteConfigButton
@@ -660,7 +667,7 @@ function PendingInvitationsBanner(props: { count: number }) {
       href="/collections"
       class="border-steel-200 text-ink-900 hover:bg-steel-50 mb-8 flex items-center gap-3 border border-l-2 border-l-olive-600 bg-white px-5 py-4 text-sm transition-colors"
     >
-      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-olive-100 text-olive-700">
+      <div class="bg-steel-100 text-steel-600 flex h-9 w-9 shrink-0 items-center justify-center">
         <Icon
           path={envelope}
           class="h-5 w-5"
@@ -750,7 +757,7 @@ function NoMatchesState(props: { onClear: () => void }) {
           class="h-6 w-6"
         />
       </div>
-      <h2 class="font-display text-ink-900 mt-5 text-lg font-bold tracking-tight">
+      <h2 class="font-display text-ink-900 mt-5 text-lg font-bold tracking-tight uppercase">
         No configs match
       </h2>
       <p class="text-steel-600 mx-auto mt-2 max-w-sm text-sm">
@@ -769,18 +776,18 @@ function NoMatchesState(props: { onClear: () => void }) {
 
 function PlanPill(props: { access: AccessState }) {
   return (
-    <>
-      <Show when={props.access === 'subscribed'}>
+    <Switch fallback={null}>
+      <Match when={props.access === 'subscribed'}>
         <span class="tac-label inline-flex items-center border border-olive-600 px-2 py-0.5 text-olive-700">
           Pro
         </span>
-      </Show>
-      <Show when={props.access === 'trial'}>
+      </Match>
+      <Match when={props.access === 'trial'}>
         <span class="tac-label border-steel-400 text-steel-600 inline-flex items-center border px-2 py-0.5">
           Trial
         </span>
-      </Show>
-    </>
+      </Match>
+    </Switch>
   )
 }
 
@@ -794,7 +801,7 @@ function EmptyState(props: { canCreate: boolean }) {
           class="h-6 w-6"
         />
       </div>
-      <h2 class="font-display text-ink-900 mt-5 text-lg font-bold tracking-tight">
+      <h2 class="font-display text-ink-900 mt-5 text-lg font-bold tracking-tight uppercase">
         No configs yet
       </h2>
       <p class="text-steel-600 mx-auto mt-2 max-w-sm text-sm">
@@ -842,15 +849,16 @@ function LoadingState() {
   )
 }
 
-function ErrorState(props: { onRetry: () => void }) {
+function ErrorState(props: { onRetry: () => void; message?: string }) {
   return (
     <div class="border-steel-200 mt-12 border border-l-2 border-l-red-600 bg-white p-8 text-center">
       <p class="tac-label text-red-700">Connection error</p>
-      <h2 class="font-display text-ink-900 mt-2 text-lg font-bold tracking-tight">
+      <h2 class="font-display text-ink-900 mt-2 text-lg font-bold tracking-tight uppercase">
         Couldn't load your configs
       </h2>
       <p class="text-steel-600 mx-auto mt-2 max-w-sm text-sm">
-        The server didn't respond. Check your connection and try again.
+        {props.message ||
+          "The server didn't respond. Check your connection and try again."}
       </p>
       <button
         type="button"

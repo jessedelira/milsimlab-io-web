@@ -1,5 +1,6 @@
 import { useNavigate, useSearchParams } from '@solidjs/router'
-import { createStore, createSignal, Show } from 'solid-js'
+import { createSignal, Show } from 'solid-js'
+import { createStore } from 'solid-js'
 
 import { login, registerUser } from '../api/services/auth.service'
 import { AccountCreatedModal } from '../components/modal/account-created-modal'
@@ -53,10 +54,10 @@ export function RegisterUserPage() {
       when={!showModal()}
       fallback={<AccountCreatedModal />}
     >
-      <div class="account-page text-ink-900 flex min-h-screen flex-col px-4">
+      <div class="bg-steel-50 text-ink-900 min-h-screen">
         {/* Top nav */}
-        <header class="text-steel-100">
-          <div class="mx-auto flex max-w-6xl items-center justify-between py-4">
+        <header class="border-ink-800 bg-ink-950 text-steel-100 border-b">
+          <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
             <a
               href="/"
               class="text-base font-black tracking-tight text-white uppercase"
@@ -75,10 +76,10 @@ export function RegisterUserPage() {
         </header>
 
         {/* Register panel */}
-        <main class="panel mx-auto mt-6 mb-12 w-full max-w-md p-5 sm:p-8">
+        <main class="mx-auto flex max-w-md flex-col px-6 pt-16 pb-24">
           <div class="text-center">
-            <h1 class="text-ink-900 text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Create your account
+            <h1 class="text-ink-900 text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">
+              Get started.
             </h1>
             <p class="text-steel-600 mt-3 text-base">
               Build and manage your Reforger server configs.
@@ -86,7 +87,7 @@ export function RegisterUserPage() {
           </div>
 
           <form
-            class="mt-7 space-y-6"
+            class="mt-10 space-y-6"
             onSubmit={handleSubmit}
           >
             <div class="border-steel-200 space-y-3 rounded-none border bg-white p-6">
@@ -99,9 +100,9 @@ export function RegisterUserPage() {
               <input
                 type="text"
                 onInput={(e) => {
-                  const username = e.currentTarget.value
+                  const value = e.currentTarget.value
                   setRegisterUserForm((draft) => {
-                    draft.username = username
+                    draft.username = value
                   })
                 }}
                 placeholder="yourcallsign"
@@ -119,9 +120,9 @@ export function RegisterUserPage() {
               <input
                 type="email"
                 onInput={(e) => {
-                  const email = e.currentTarget.value
+                  const value = e.currentTarget.value
                   setRegisterUserForm((draft) => {
-                    draft.email = email
+                    draft.email = value
                   })
                 }}
                 placeholder="you@example.com"
@@ -136,7 +137,7 @@ export function RegisterUserPage() {
                 for="password"
               >
                 Password
-                <span class="text-steel-500 ml-1 normal-case">
+                <span class="text-steel-400 ml-1 normal-case">
                   (8+ characters)
                 </span>
               </label>
@@ -145,16 +146,16 @@ export function RegisterUserPage() {
                 placeholder="••••••••"
                 minLength={8}
                 isRequired={true}
-                setPassword={(password) =>
+                setPassword={(value) =>
                   setRegisterUserForm((draft) => {
-                    draft.password = password
+                    draft.password = value
                   })
                 }
               />
             </div>
 
             <button
-              class="w-full rounded-none bg-olive-600 px-6 py-3 text-base font-bold text-white hover:bg-olive-700"
+              class="w-full rounded-none bg-olive-600 px-6 py-3 text-base font-bold tracking-tight text-white uppercase hover:bg-olive-700"
               type="submit"
             >
               Create account
@@ -177,7 +178,7 @@ export function RegisterUserPage() {
         </main>
 
         {/* Footer */}
-        <footer class="border-steel-200 mt-auto border-t">
+        <footer class="border-steel-200 border-t">
           <div class="text-steel-500 mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm sm:flex-row">
             <div class="flex items-center gap-2">
               <span class="text-steel-700 font-medium">MilSim Lab</span>

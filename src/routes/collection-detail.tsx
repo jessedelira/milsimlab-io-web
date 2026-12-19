@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from '@solidjs/router'
-import { createSignal, For, Show } from 'solid-js'
+import { createMemo, createSignal, For, Loading, refresh, Show } from 'solid-js'
 
 import type { CollectionConfig } from '../api/services/collections.service'
 import {
@@ -32,25 +32,23 @@ import {
   trash,
   userGroup,
   xMark,
-} from '../components/icons'
+} from '../components/icon'
 import { useAuth } from '../contexts/auth-context'
 import { hasFullAccess } from '../utils/access'
-import { createRequest } from '../utils/create-request'
 
 export function CollectionDetailPage() {
   const { user } = useAuth()
   const params = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const resource = createRequest(
-    () => params.id,
-    async (id) => {
-      try {
-        return await getCollection(id)
-      } catch {
-        return null
-      }
-    },
-  )
+  // A failed load renders the "not found" card, so the rejection is folded
+  // into a value rather than thrown.
+  const collectionData = createMemo(async () => {
+    try {
+      return await getCollection(params.id)
+    } catch {
+      return null
+    }
+  })
 
   const [inviteValue, setInviteValue] = createSignal('')
   const [inviting, setInviting] = createSignal(false)
@@ -68,7 +66,7 @@ export function CollectionDetailPage() {
       await inviteMember(params.id, inviteValue().trim())
       setInviteValue('')
       setInviteSuccess('Invitation sent, they need to accept.')
-      await resource.reload()
+      await refresh(collectionData)
     } catch (err) {
       setInviteError(err instanceof Error ? err.message : 'Could not invite.')
     } finally {
@@ -81,7 +79,7 @@ export function CollectionDetailPage() {
     if (!confirm('Remove this member from the collection?')) return
     try {
       await removeMember(params.id, userId)
-      await resource.reload()
+      await refresh(collectionData)
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Could not remove member.')
     }
@@ -103,9 +101,9 @@ export function CollectionDetailPage() {
   }
 
   return (
-    <div class="workspace min-h-screen">
-      <Show
-        when={!resource.loading()}
+    <div class="bg-steel-50 min-h-screen">
+      <Loading
+        on={params.id}
         fallback={
           <div class="text-steel-500 mx-auto max-w-md px-6 py-24 text-center font-mono text-sm">
             Loading collection…
@@ -113,8 +111,8 @@ export function CollectionDetailPage() {
         }
       >
         <Show
-          when={resource()}
           keyed
+          when={collectionData()}
           fallback={
             <div class="mx-auto max-w-md px-6 py-24 text-center">
               <h1 class="text-ink-900 text-2xl font-bold tracking-tight">
@@ -139,7 +137,7 @@ export function CollectionDetailPage() {
             const isPaid = () => hasFullAccess(user())
 
             return (
-              <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+              <main class="mx-auto max-w-5xl px-6 py-12">
                 {/* Breadcrumb */}
                 <div class="text-steel-500 flex items-center gap-2 font-mono text-xs">
                   <a
@@ -156,9 +154,9 @@ export function CollectionDetailPage() {
                 </div>
 
                 {/* Header */}
-                <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
+                <div class="mt-3 flex items-start justify-between gap-4">
                   <div>
-                    <h1 class="text-ink-900 text-3xl font-extrabold tracking-tight">
+                    <h1 class="text-ink-900 text-3xl font-extrabold tracking-tight uppercase">
                       {collection.name}
                     </h1>
                     <Show when={collection.description}>
@@ -216,7 +214,7 @@ export function CollectionDetailPage() {
                     <CollectionConfigsTable
                       configs={collection.configs}
                       canDelete={isOwner()}
-                      onDeleted={() => void resource.reload().catch(() => {})}
+                      onDeleted={() => void refresh(collectionData)}
                     />
                   </Show>
                 </section>
@@ -402,7 +400,7 @@ export function CollectionDetailPage() {
             )
           }}
         </Show>
-      </Show>
+      </Loading>
     </div>
   )
 }

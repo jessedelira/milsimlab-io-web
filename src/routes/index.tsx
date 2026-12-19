@@ -9,8 +9,8 @@ import {
   puzzlePiece,
   serverStack,
   xMark,
-  type IconData,
-} from '../components/icons'
+  type IconDefinition,
+} from '../components/icon'
 
 const FAQ_ITEMS: Array<{ question: string; answer: string }> = [
   {
@@ -51,7 +51,7 @@ export function LandingPage() {
             href="/"
             class="flex items-center gap-2.5"
           >
-            <span class="text-ink-950 flex h-8 w-8 items-center justify-center rounded-lg bg-olive-400">
+            <span class="text-brass-400 flex h-7 w-7 items-center justify-center">
               <Icon
                 path={serverStack}
                 class="h-4 w-4"
@@ -70,13 +70,13 @@ export function LandingPage() {
             </a>
             <a
               href="/login"
-              class="tac-label text-steel-100 px-2 py-3 hover:text-white sm:px-4"
+              class="tac-label text-steel-300 hidden px-4 py-2 hover:text-white sm:inline-block"
             >
               Sign in
             </a>
             <a
               href="/register"
-              class="tac-label text-ink-950 hidden rounded-lg bg-olive-400 px-4 py-3 hover:bg-olive-300 sm:inline-block"
+              class="tac-label rounded-none bg-olive-600 px-4 py-2.5 text-white hover:bg-olive-500"
             >
               Get started
             </a>
@@ -84,56 +84,46 @@ export function LandingPage() {
         </div>
       </header>
 
-      <section class="terrain bg-ink-950 text-white">
-        <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-6 sm:py-20 lg:grid-cols-2 lg:py-24">
-          <div>
-            <p class="tac-label flex items-center gap-3 text-olive-400">
-              <span class="h-px w-8 bg-current" />
-              Arma Reforger / Server tools
-            </p>
-            <h1 class="mt-6 text-[clamp(2.3rem,11vw,3rem)] leading-[1.04] font-black tracking-tighter sm:text-6xl lg:text-[clamp(3.5rem,5.6vw,4.1rem)]">
-              Build server configs.
+      {/* Hero, dark command surface */}
+      <section class="border-ink-800 bg-ink-950 relative overflow-hidden border-b text-white">
+        {/* Faint grid / coordinate motif */}
+        <div
+          class="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            'background-image':
+              'linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)',
+            'background-size': '48px 48px',
+          }}
+        />
+        <div class="relative mx-auto max-w-6xl px-6 pt-20 pb-24 sm:pt-28">
+          <div class="max-w-3xl">
+            <p class="tac-label text-olive-400">01 / REFORGER SERVER CONFIG</p>
+            <h1 class="mt-5 text-5xl font-black tracking-tighter text-white uppercase sm:text-7xl">
+              Build Reforger configs.
               <br />
-              <span class="text-olive-400">Skip the JSON.</span>
+              <span class="text-olive-400">Without hand-editing JSON.</span>
             </h1>
-            <p class="text-steel-300 mt-6 max-w-md text-lg leading-relaxed">
-              Find Workshop mods, pick a scenario, and export a ready-to-use
-              serverconfig.json for your Reforger server.
-            </p>
-            <div class="mt-8 flex flex-wrap items-center gap-5">
-              <a
-                href="/register"
-                class="text-ink-950 inline-flex items-center gap-3 rounded-lg bg-olive-400 px-5 py-3 font-bold hover:bg-olive-300"
-              >
-                Start free trial{' '}
-                <Icon
-                  path={arrowRight}
-                  class="size-5"
-                />
-              </a>
-              <a
-                href="#features"
-                class="text-steel-100 text-sm font-semibold hover:text-olive-400"
-              >
-                Explore features ↓
-              </a>
-            </div>
-            <p class="text-steel-300 mt-4 text-sm">
-              14 days free · No credit card required
+
+            <p class="text-steel-300 mt-7 max-w-xl text-lg leading-relaxed">
+              MilSim Lab turns the Reforger workshop into a form: paste a mod
+              ID, pick a scenario, and copy a valid serverconfig.json. No more
+              hand-editing a blank file.
             </p>
           </div>
-          <ConfigStackMockup />
+
+          {/* Visual mockup, config dossier */}
+          <div class="mt-16 max-w-3xl">
+            <ConfigStackMockup />
+          </div>
         </div>
       </section>
 
-      <section
-        id="features"
-        class="border-steel-200 bg-steel-50 border-b"
-      >
-        <div class="mx-auto max-w-6xl px-6 py-14 sm:py-20">
+      {/* Features */}
+      <section class="border-steel-200 bg-steel-50 border-b">
+        <div class="mx-auto max-w-6xl px-6 py-24">
           <div class="border-steel-200 border-b pb-8">
-            <p class="tac-label text-steel-500">Capabilities</p>
-            <h2 class="text-ink-900 mt-3 max-w-2xl text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <p class="tac-label text-steel-500">02 / CAPABILITIES</p>
+            <h2 class="text-ink-900 mt-3 max-w-2xl text-3xl font-extrabold tracking-tight uppercase sm:text-4xl">
               Built for groups that run more than one scenario.
             </h2>
             <p class="text-steel-600 mt-4 max-w-xl text-lg">
@@ -142,7 +132,7 @@ export function LandingPage() {
             </p>
           </div>
 
-          <div class="mt-8 grid gap-5 md:grid-cols-3">
+          <div class="border-steel-200 bg-steel-200 mt-12 grid gap-px overflow-hidden border sm:grid-cols-2 lg:grid-cols-3">
             <FeatureCard
               index="A-01"
               icon={puzzlePiece}
@@ -167,11 +157,11 @@ export function LandingPage() {
 
       {/* Share */}
       <section class="border-ink-800 bg-ink-950 border-b text-white">
-        <div class="mx-auto max-w-6xl px-6 py-14 sm:py-20">
+        <div class="mx-auto max-w-6xl px-6 py-24">
           <div class="grid gap-12 lg:grid-cols-2 lg:items-center">
             <div>
-              <p class="tac-label text-olive-400">Sharing</p>
-              <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              <p class="tac-label text-olive-400">03 / SHARE</p>
+              <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-white uppercase sm:text-4xl">
                 Brief your whole op with one link.
               </h2>
               <p class="text-steel-300 mt-5 max-w-xl text-lg leading-relaxed">
@@ -183,8 +173,8 @@ export function LandingPage() {
             </div>
 
             {/* Faux read-only briefing link */}
-            <div class="bg-ink-900 rounded-2xl border border-white/15 p-5">
-              <p class="tac-label text-steel-300">Read-only briefing</p>
+            <div class="border-ink-800 bg-ink-900 border p-6">
+              <p class="tac-label text-steel-500">Read-only briefing</p>
               <div class="border-ink-800 bg-ink-950 mt-3 flex items-center gap-2 overflow-hidden border px-3 py-2.5 font-mono text-sm text-olive-300">
                 <Icon
                   path={documentDuplicate}
@@ -212,10 +202,10 @@ export function LandingPage() {
         id="pricing"
         class="border-steel-200 border-b bg-white"
       >
-        <div class="mx-auto max-w-6xl px-6 py-14 sm:py-20">
+        <div class="mx-auto max-w-6xl px-6 py-24">
           <div class="border-steel-200 border-b pb-8">
-            <p class="tac-label text-steel-500">Pricing</p>
-            <h2 class="text-ink-900 mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <p class="tac-label text-steel-500">04 / PRICING</p>
+            <h2 class="text-ink-900 mt-3 text-3xl font-extrabold tracking-tight uppercase sm:text-4xl">
               One plan. Two weeks free.
             </h2>
             <p class="text-steel-600 mt-4 max-w-xl text-lg">
@@ -224,11 +214,11 @@ export function LandingPage() {
             </p>
           </div>
 
-          <div class="border-steel-200 bg-steel-200 mx-auto mt-10 max-w-md overflow-hidden rounded-2xl border shadow-xl">
+          <div class="border-steel-200 bg-steel-200 mx-auto mt-12 max-w-md overflow-hidden border">
             <PricingCard
               tier="Pro"
               price="$4.99"
-              cadence="month"
+              cadence="per month"
               tagline="Starts with a 14-day free trial, no card required."
               description="Everything MilSimLab does. Unlimited configs + collections you can share with your group."
               ctaLabel="Start your 14-day free trial"
@@ -269,10 +259,10 @@ export function LandingPage() {
 
       {/* FAQ */}
       <section class="border-steel-200 bg-steel-50 border-b">
-        <div class="mx-auto max-w-6xl px-6 py-14 sm:py-20">
+        <div class="mx-auto max-w-6xl px-6 py-24">
           <div class="border-steel-200 pb-8 text-center">
-            <p class="tac-label text-steel-500">FAQ</p>
-            <h2 class="text-ink-900 mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <p class="tac-label text-steel-500">05 / FAQ</p>
+            <h2 class="text-ink-900 mt-3 text-3xl font-extrabold tracking-tight uppercase sm:text-4xl">
               Frequently asked questions
             </h2>
           </div>
@@ -293,9 +283,9 @@ export function LandingPage() {
 
       {/* Bottom CTA, dark */}
       <section class="border-ink-800 bg-ink-950 border-b text-white">
-        <div class="mx-auto max-w-4xl px-6 py-14 text-center sm:py-20">
-          <p class="tac-label text-olive-400">Get started</p>
-          <h2 class="mx-auto mt-5 max-w-2xl text-4xl font-black tracking-tighter text-white sm:text-5xl">
+        <div class="mx-auto max-w-4xl px-6 py-24 text-center">
+          <p class="tac-label text-olive-400">06 / DEPLOY</p>
+          <h2 class="mx-auto mt-5 max-w-2xl text-4xl font-black tracking-tighter text-white uppercase sm:text-5xl">
             Build your first config.
           </h2>
           <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -389,16 +379,16 @@ function FAQItem(props: { index: number; question: string; answer: string }) {
 
 interface FeatureCardProps {
   index: string
-  icon: IconData
+  icon: IconDefinition
   title: string
   body: string
 }
 
 function FeatureCard(props: FeatureCardProps) {
   return (
-    <div class="border-steel-200 border bg-white p-6">
+    <div class="bg-white p-7">
       <div class="flex items-center justify-between">
-        <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-olive-100 text-olive-700">
+        <span class="text-ink-800 flex h-10 w-10 items-center justify-center">
           <Icon
             path={props.icon}
             class="h-5 w-5"
@@ -416,9 +406,9 @@ function FeatureCard(props: FeatureCardProps) {
 
 function ConfigStackMockup() {
   return (
-    <div class="bg-ink-900 overflow-hidden rounded-2xl border border-white/20 shadow-2xl">
+    <div class="border-ink-800 bg-ink-900 border shadow-2xl">
       {/* Card header */}
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-6 py-4">
+      <div class="border-ink-800 flex items-center justify-between border-b px-6 py-4">
         <div class="flex items-center gap-3">
           <span class="flex h-9 w-9 items-center justify-center text-olive-400">
             <Icon
@@ -436,12 +426,12 @@ function ConfigStackMockup() {
           </div>
         </div>
         <span class="tac-label border border-olive-600 px-2 py-1 text-olive-400">
-          Example
+          Live
         </span>
       </div>
 
       {/* Card body, config rows */}
-      <div class="grid grid-cols-2 gap-px bg-white/10">
+      <div class="bg-ink-800 grid gap-px sm:grid-cols-2">
         <ConfigRow
           label="Scenario"
           value="conflict_everon"
@@ -470,9 +460,11 @@ function ConfigStackMockup() {
       </div>
 
       {/* Card footer */}
-      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-6 py-3">
+      <div class="border-ink-800 flex items-center justify-between border-t px-6 py-3">
         <span class="text-steel-300 font-mono text-xs">serverconfig.json</span>
-        <span class="font-mono text-xs text-olive-400">✓ Saved</span>
+        <span class="text-steel-500 font-mono text-xs">
+          SAVED · REFORGER v1.3.4
+        </span>
       </div>
     </div>
   )
@@ -480,9 +472,9 @@ function ConfigStackMockup() {
 
 function ConfigRow(props: { label: string; value: string; badge?: string }) {
   return (
-    <div class="bg-ink-900 flex flex-col gap-2 px-3 py-4 sm:px-6">
-      <span class="tac-label text-steel-300">{props.label}</span>
-      <span class="flex flex-wrap items-center gap-2">
+    <div class="bg-ink-900 flex items-center justify-between px-6 py-3">
+      <span class="tac-label text-steel-500">{props.label}</span>
+      <span class="flex items-center gap-2">
         <span class="text-steel-100 font-mono text-xs">{props.value}</span>
         {props.badge && (
           <span class="tac-label border border-olive-600 px-1.5 py-0.5 text-olive-400">
@@ -513,7 +505,7 @@ function PricingCard(props: {
 }) {
   return (
     <div
-      class={`relative flex flex-col p-5 sm:p-8 ${
+      class={`relative flex flex-col p-8 ${
         props.highlighted ? 'bg-ink-950 text-white' : 'bg-white'
       }`}
     >
@@ -526,7 +518,7 @@ function PricingCard(props: {
           {props.tier}
         </h3>
         {props.badge && (
-          <span class="tac-label border border-olive-500 px-2 py-1 text-olive-400">
+          <span class="tac-label border border-olive-500 px-2 py-1 text-olive-500">
             {props.badge}
           </span>
         )}

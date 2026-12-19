@@ -1,4 +1,4 @@
-import { createSignal, Show, untrack } from 'solid-js'
+import { createSignal, Show } from 'solid-js'
 
 import { createPortalSession } from '../api/services/billing.service'
 import {
@@ -8,7 +8,7 @@ import {
   deleteAccount,
   requestEmailChange,
 } from '../api/services/profile.service'
-import { Icon, check, exclamationTriangle } from '../components/icons'
+import { Icon, check, exclamationTriangle } from '../components/icon'
 import { useAuth } from '../contexts/auth-context'
 import {
   accessState,
@@ -29,11 +29,11 @@ export function ProfilePage() {
   const { user, setUser } = useAuth()
 
   return (
-    <div class="workspace min-h-screen">
-      <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+    <div class="bg-steel-50 min-h-screen">
+      <main class="mx-auto max-w-3xl px-6 py-12">
         <div>
           <p class="tac-label text-steel-500">Account settings</p>
-          <h1 class="text-ink-900 mt-2 text-4xl font-extrabold tracking-tight">
+          <h1 class="text-ink-900 mt-2 text-4xl font-extrabold tracking-tight uppercase">
             Your profile
           </h1>
           <p class="text-steel-600 mt-2 text-base">
@@ -41,7 +41,7 @@ export function ProfilePage() {
           </p>
         </div>
 
-        <div class="mt-8 space-y-4">
+        <div class="mt-10 space-y-6">
           <AccountSummaryCard />
           <ChangeEmailCard onChanged={(u) => setUser(u)} />
           <ChangePasswordCard />
@@ -81,7 +81,7 @@ function AccountSummaryCard() {
   const verified = () => Boolean(user()?.emailVerifiedAt)
 
   return (
-    <section class="border-steel-200 rounded-sm border bg-white p-5 sm:p-7">
+    <section class="border-steel-200 rounded-sm border bg-white p-6">
       <h2 class="tac-label text-steel-500">Account</h2>
       <p class="text-steel-500 mt-1 text-xs">
         Read-only snapshot of who you are on MilSim Lab.
@@ -211,7 +211,7 @@ function ChangeEmailCard(props: {
   }
 
   return (
-    <section class="border-steel-200 rounded-sm border bg-white p-5 sm:p-7">
+    <section class="border-steel-200 rounded-sm border bg-white p-6">
       <div class="flex items-start justify-between gap-4">
         <div>
           <h2 class="tac-label text-steel-500">Change email</h2>
@@ -368,7 +368,7 @@ function ChangePasswordCard() {
   }
 
   return (
-    <section class="border-steel-200 rounded-sm border bg-white p-5 sm:p-7">
+    <section class="border-steel-200 rounded-sm border bg-white p-6">
       <div class="flex items-start justify-between gap-4">
         <div>
           <h2 class="tac-label text-steel-500">Change password</h2>
@@ -476,9 +476,8 @@ function ChangeUsernameCard(props: {
   currentUsername: string
   onChanged: (u: { id: string; username: string; email: string }) => void
 }) {
-  const [username, setUsername] = createSignal(
-    untrack(() => props.currentUsername),
-  )
+  // Writable derived signal: follows the prop until the user types.
+  const [username, setUsername] = createSignal(() => props.currentUsername)
   const [submitting, setSubmitting] = createSignal(false)
   const [error, setError] = createSignal<string | undefined>()
   const [savedNotice, setSavedNotice] = createSignal(false)
@@ -508,7 +507,7 @@ function ChangeUsernameCard(props: {
   }
 
   return (
-    <section class="border-steel-200 rounded-sm border bg-white p-5 sm:p-7">
+    <section class="border-steel-200 rounded-sm border bg-white p-6">
       <div class="flex items-start justify-between gap-4">
         <div>
           <h2 class="tac-label text-steel-500">Change username</h2>
@@ -596,7 +595,7 @@ function SubscriptionCard() {
   }
 
   return (
-    <section class="border-steel-200 rounded-sm border bg-white p-5 sm:p-7">
+    <section class="border-steel-200 rounded-sm border bg-white p-6">
       <h2 class="tac-label text-steel-500">Subscription</h2>
       <p class="text-steel-500 mt-1 text-xs">
         Update billing details, switch plans, or cancel anytime.

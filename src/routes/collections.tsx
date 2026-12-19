@@ -1,5 +1,13 @@
 import { useNavigate } from '@solidjs/router'
-import { createSignal, For, Show } from 'solid-js'
+import {
+  createMemo,
+  createSignal,
+  Errored,
+  For,
+  Loading,
+  refresh,
+  Show,
+} from 'solid-js'
 
 import {
   acceptInvitation,
@@ -16,16 +24,22 @@ import {
   plus,
   userGroup,
   xMark,
-} from '../components/icons'
+} from '../components/icon'
 import { useAuth } from '../contexts/auth-context'
 import { hasFullAccess } from '../utils/access'
-import { createRequest } from '../utils/create-request'
 
 export function CollectionsPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const collections = createRequest(() => undefined, listCollections)
-  const invitations = createRequest(() => undefined, listInvitations)
+  const collections = createMemo(() => listCollections())
+  // Invitations are a non-blocking extra: a failure just hides the section.
+  const invitations = createMemo(async () => {
+    try {
+      return await listInvitations()
+    } catch {
+      return []
+    }
+  })
   const [creating, setCreating] = createSignal(false)
   const [newName, setNewName] = createSignal('')
   const [newDescription, setNewDescription] = createSignal('')
@@ -60,7 +74,7 @@ export function CollectionsPage() {
   async function handleAccept(collectionId: string) {
     try {
       await acceptInvitation(collectionId)
-      await Promise.all([invitations.reload(), collections.reload()])
+      await Promise.all([refresh(invitations), refresh(collections)])
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Could not accept.')
     }
@@ -69,19 +83,19 @@ export function CollectionsPage() {
   async function handleDecline(collectionId: string) {
     try {
       await declineInvitation(collectionId)
-      await invitations.reload()
+      await refresh(invitations)
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Could not decline.')
     }
   }
 
   return (
-    <div class="workspace min-h-screen">
-      <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <div class="bg-steel-50 min-h-screen">
+      <main class="mx-auto max-w-5xl px-6 py-12">
         <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p class="tac-label text-steel-500">Collections</p>
-            <h1 class="text-ink-900 mt-2 text-4xl font-extrabold tracking-tight">
+            <h1 class="text-ink-900 mt-2 text-4xl font-extrabold tracking-tight uppercase">
               Your shared libraries
             </h1>
             <p class="text-steel-600 mt-2 text-base">
@@ -108,65 +122,61 @@ export function CollectionsPage() {
         </div>
 
         {/* Pending invitations */}
-        <Show
-          when={
-            !invitations.loading() &&
-            !invitations.error() &&
-            (invitations()?.length ?? 0) > 0
-          }
-        >
-          <section class="mt-10">
-            <h2 class="tac-label text-steel-500 mb-3">Pending invitations</h2>
-            <ul class="space-y-3">
-              <For each={invitations() ?? []}>
-                {(inv) => (
-                  <li class="border-steel-200 flex flex-col gap-3 rounded-sm border bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="flex items-start gap-3">
-                      <div class="bg-steel-50 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-olive-600">
-                        <Icon
-                          path={envelope}
-                          class="h-5 w-5"
-                        />
+        <Loading fallback={null}>
+          <Show when={invitations().length > 0}>
+            <section class="mt-10">
+              <h2 class="tac-label text-steel-500 mb-3">Pending invitations</h2>
+              <ul class="space-y-3">
+                <For each={invitations()}>
+                  {(inv) => (
+                    <li class="border-steel-200 flex flex-col gap-3 rounded-sm border bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div class="flex items-start gap-3">
+                        <div class="bg-steel-50 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-olive-600">
+                          <Icon
+                            path={envelope}
+                            class="h-5 w-5"
+                          />
+                        </div>
+                        <div>
+                          <p class="text-ink-900 text-sm font-semibold">
+                            {inv.name}
+                          </p>
+                          <p class="text-steel-500 font-mono text-xs">
+                            Invited by{' '}
+                            <span class="text-steel-700">
+                              {inv.invitedByUsername}
+                            </span>
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <p class="text-ink-900 text-sm font-semibold">
-                          {inv.name}
-                        </p>
-                        <p class="text-steel-500 font-mono text-xs">
-                          Invited by{' '}
-                          <span class="text-steel-700">
-                            {inv.invitedByUsername}
-                          </span>
-                        </p>
+                      <div class="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void handleDecline(inv.collectionId)}
+                          class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-3 py-1.5 text-xs font-semibold"
+                        >
+                          Decline
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleAccept(inv.collectionId)}
+                          title="Accept invitation"
+                          class="disabled:bg-steel-300 inline-flex items-center gap-1.5 rounded-none bg-olive-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-olive-700 disabled:cursor-not-allowed"
+                        >
+                          <Icon
+                            path={check}
+                            class="h-3.5 w-3.5"
+                          />
+                          Accept
+                        </button>
                       </div>
-                    </div>
-                    <div class="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => void handleDecline(inv.collectionId)}
-                        class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-3 py-1.5 text-xs font-semibold"
-                      >
-                        Decline
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleAccept(inv.collectionId)}
-                        title="Accept invitation"
-                        class="disabled:bg-steel-300 inline-flex items-center gap-1.5 rounded-none bg-olive-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-olive-700 disabled:cursor-not-allowed"
-                      >
-                        <Icon
-                          path={check}
-                          class="h-3.5 w-3.5"
-                        />
-                        Accept
-                      </button>
-                    </div>
-                  </li>
-                )}
-              </For>
-            </ul>
-          </section>
-        </Show>
+                    </li>
+                  )}
+                </For>
+              </ul>
+            </section>
+          </Show>
+        </Loading>
 
         {/* Create form */}
         <Show when={creating()}>
@@ -220,39 +230,43 @@ export function CollectionsPage() {
 
         {/* Collections list */}
         <section class="mt-10">
-          <Show
-            when={!collections.loading()}
-            fallback={
-              <div class="space-y-2">
-                <For each={[0, 1, 2]}>
-                  {() => (
-                    <div class="border-steel-200 bg-steel-100 h-20 rounded-sm border" />
-                  )}
-                </For>
-              </div>
-            }
-          >
-            <Show
-              when={!collections.error()}
-              fallback={
+          <Errored
+            fallback={(err, reset) => {
+              const error = err()
+              return (
                 <div class="border-steel-200 text-steel-600 rounded-sm border bg-white p-6 text-center text-sm">
                   Couldn't load collections.{' '}
                   <button
                     type="button"
-                    onClick={() => void collections.reload().catch(() => {})}
+                    onClick={reset}
+                    title={
+                      error instanceof Error ? error.message : String(error)
+                    }
                     class="font-semibold text-olive-600 underline hover:text-olive-700"
                   >
                     Retry
                   </button>
                 </div>
+              )
+            }}
+          >
+            <Loading
+              fallback={
+                <div class="space-y-2">
+                  <For each={[0, 1, 2]}>
+                    {() => (
+                      <div class="border-steel-200 bg-steel-100 h-20 rounded-sm border" />
+                    )}
+                  </For>
+                </div>
               }
             >
               <Show
-                when={(collections() ?? []).length > 0}
+                when={collections().length > 0}
                 fallback={<EmptyState canCreate={isPaid()} />}
               >
                 <ul class="space-y-3">
-                  <For each={collections() ?? []}>
+                  <For each={collections()}>
                     {(c) => (
                       <li>
                         <a
@@ -292,8 +306,8 @@ export function CollectionsPage() {
                   </For>
                 </ul>
               </Show>
-            </Show>
-          </Show>
+            </Loading>
+          </Errored>
         </section>
       </main>
     </div>

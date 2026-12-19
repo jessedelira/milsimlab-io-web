@@ -1,11 +1,9 @@
-import { useLocation, useNavigate } from '@solidjs/router'
+import { useNavigate } from '@solidjs/router'
 
 import { logout } from '../../api/services/auth.service'
 import { useAuth } from '../../contexts/auth-context'
-import { Icon, serverStack } from '../icons'
 
 export function NavigationBar() {
-  const location = useLocation()
   const navigate = useNavigate()
   const { setUser } = useAuth()
 
@@ -16,60 +14,36 @@ export function NavigationBar() {
   }
 
   return (
-    <nav
-      aria-label="Main"
-      class="bg-ink-950 text-white"
-    >
-      <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6">
+    <nav class="border-steel-200 border-b bg-white">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
         <a
           href="/home"
-          class="flex items-center gap-2 font-black tracking-tight uppercase"
+          class="flex items-center gap-2.5"
         >
-          <span class="text-ink-950 grid size-8 place-items-center rounded-lg bg-olive-400">
-            <Icon
-              path={serverStack}
-              class="size-4"
-            />
+          {/* Squared insignia mark instead of a soft rounded logo. */}
+          <span class="bg-ink-900 font-display flex h-7 w-7 items-center justify-center text-[13px] font-black text-white">
+            ML
           </span>
-          MilSim Lab
+          <span class="font-display text-ink-900 text-[15px] font-extrabold tracking-tight uppercase">
+            MilSim&nbsp;Lab
+          </span>
         </a>
-        <div class="order-last flex w-full gap-1 sm:order-none sm:w-auto">
-          <a
-            href="/home"
-            aria-current={
-              location.pathname === '/home' ||
-              location.pathname.startsWith('/configs/')
-                ? 'page'
-                : undefined
-            }
-            class="nav-item"
-          >
-            Configs
-          </a>
-          <a
-            href="/collections"
-            aria-current={
-              location.pathname.startsWith('/collections') ? 'page' : undefined
-            }
-            class="nav-item"
-          >
-            Collections
-          </a>
+
+        <div class="flex items-center gap-1">
           <a
             href="/profile"
-            aria-current={location.pathname === '/profile' ? 'page' : undefined}
-            class="nav-item"
+            class="tac-label text-steel-600 hover:bg-steel-100 hover:text-ink-900 px-3 py-2 transition-colors"
           >
             Profile
           </a>
+          <button
+            onClick={handleSignOut}
+            type="button"
+            class="tac-label border-steel-300 text-steel-700 hover:bg-steel-100 hover:text-ink-900 border px-3 py-2 transition-colors"
+          >
+            Sign out
+          </button>
         </div>
-        <button
-          onClick={handleSignOut}
-          type="button"
-          class="ml-auto rounded-lg border border-white/25 px-3 py-2 text-sm font-medium hover:bg-white/10"
-        >
-          Sign out
-        </button>
       </div>
     </nav>
   )

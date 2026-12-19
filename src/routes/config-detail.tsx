@@ -1,4 +1,5 @@
 import { useBeforeLeave, useNavigate, useParams } from '@solidjs/router'
+import type { JSX } from '@solidjs/web'
 import {
   createContext,
   createEffect,
@@ -6,17 +7,20 @@ import {
   createSignal,
   createStore,
   For,
+  Loading,
   onCleanup,
   onSettled,
-  untrack,
   Show,
   useContext,
   type Accessor,
-  type Element,
   type Setter,
   type StoreSetter,
 } from 'solid-js'
 
+import {
+  importConfigToCollection,
+  listCollections,
+} from '../api/services/collections.service'
 import {
   getConfig as fetchConfig,
   updateConfig,
@@ -27,7 +31,7 @@ import {
   adjustmentsHorizontal,
   arrowLeft,
   arrowTopRightOnSquare,
-  bars3,
+  bars_3,
   check,
   chevronRight,
   clipboard,
@@ -44,8 +48,8 @@ import {
   puzzlePiece,
   serverStack,
   xMark,
-  type IconData,
-} from '../components/icons'
+  type IconDefinition,
+} from '../components/icon'
 import { ScenarioPicker } from '../components/scenario-picker/scenario-picker'
 import { WorkshopLookup } from '../components/workshop-lookup/workshop-lookup'
 import { useAuth } from '../contexts/auth-context'
@@ -58,14 +62,13 @@ import {
 } from '../data/configs'
 import { FIELD_DOCS, REFORGER_DOCS_URL } from '../data/field-docs'
 import { hasFullAccess } from '../utils/access'
-import { createRequest } from '../utils/create-request'
 
 type Section = 'general' | 'network' | 'rcon' | 'game' | 'mods' | 'operating'
 
 interface NavItem {
   id: Section
   label: string
-  icon: IconData
+  icon: IconDefinition
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -105,6 +108,13 @@ const FieldContext = createContext<FieldContextValue>()
 
 function useFieldContext() {
   return useContext(FieldContext)
+}
+
+/** Platforms a config advertises, derived from `game.crossPlatform`. */
+function supportedPlatformsFor(crossPlatform: boolean): string[] {
+  return crossPlatform
+    ? ['PLATFORM_PC', 'PLATFORM_XBL', 'PLATFORM_PSN']
+    : ['PLATFORM_PC']
 }
 
 /**
@@ -218,25 +228,24 @@ function validate(
 export function ConfigDetail() {
   const params = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const resource = createRequest(
-    () => params.id,
-    async (id) => {
-      try {
-        return await fetchConfig(id)
-      } catch {
-        return null
-      }
-    },
-  )
+  // A failed fetch shows the "not found" card, so the rejection is folded
+  // into a value rather than thrown at the reader.
+  const configData = createMemo(async () => {
+    try {
+      return await fetchConfig(params.id)
+    } catch {
+      return null
+    }
+  })
 
   return (
-    <Show
-      when={!resource.loading()}
+    <Loading
+      on={params.id}
       fallback={<DetailLoading />}
     >
       <Show
-        when={resource()}
         keyed
+        when={configData()}
         fallback={<NotFoundCard onBack={() => navigate('/home')} />}
       >
         {(loaded) => {
@@ -277,7 +286,7 @@ export function ConfigDetail() {
           )
         }}
       </Show>
-    </Show>
+    </Loading>
   )
 }
 
@@ -287,19 +296,6 @@ function DetailLoading() {
       Loading config…
     </div>
   )
-}
-
-// The platform list follows crossplay both on load/reset and when edited.
-function supportedPlatforms(crossPlatform: boolean) {
-  return crossPlatform
-    ? ['PLATFORM_PC', 'PLATFORM_XBL', 'PLATFORM_PSN']
-    : ['PLATFORM_PC']
-}
-
-function editableServerConfig(config: ServerConfigData) {
-  const copy = structuredClone(config)
-  copy.game.supportedPlatforms = supportedPlatforms(copy.game.crossPlatform)
-  return copy
 }
 
 export function ConfigEditor(props: {
@@ -315,36 +311,45 @@ export function ConfigEditor(props: {
   saveLabel?: string
 }) {
   const { user } = useAuth()
-  const initial = untrack(() => props.initial)
   const [meta, setMeta] = createStore<MetaState>({
-    name: initial.name,
-    description: initial.description,
-    status: initial.status,
+    name: props.initial.name,
+    description: props.initial.description,
+    status: props.initial.status,
   })
-  const [serverConfig, setServerConfig] = createStore<ServerConfigData>(
-    editableServerConfig(initial.config),
+  // `game.supportedPlatforms` is derived from `game.crossPlatform` per the
+  // wiki, imported configs can disagree with that rule, so normalize before
+  // the first render instead of fixing it up afterwards in an effect (which
+  // would show one frame of mismatched JSON).
+  const initialConfig = structuredClone(props.initial.config)
+  initialConfig.game.supportedPlatforms = supportedPlatformsFor(
+    initialConfig.game.crossPlatform,
   )
+  const [serverConfig, setServerConfig] =
+    createStore<ServerConfigData>(initialConfig)
   const [campaignGuide, setCampaignGuide] = createSignal(
-    initial.campaignGuide ?? '',
+    props.initial.campaignGuide ?? '',
   )
   const [knownScenarios, setKnownScenarios] = createSignal<KnownScenario[]>(
-    initial.knownScenarios ?? [],
+    props.initial.knownScenarios ?? [],
   )
   const [dirty, setDirty] = createSignal(false)
   const [saving, setSaving] = createSignal(false)
 
   // Losing edits silently is worse than an extra prompt: warn on tab
   // close/refresh while dirty…
-  createEffect(dirty, (isDirty) => {
-    if (!isDirty) return
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault()
-      // Chrome requires returnValue to be set for the prompt to appear.
-      e.returnValue = ''
-    }
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  })
+  createEffect(
+    () => dirty(),
+    (isDirty) => {
+      if (!isDirty) return
+      const warn = (e: BeforeUnloadEvent) => {
+        e.preventDefault()
+        // Chrome requires returnValue to be set for the prompt to appear.
+        e.returnValue = ''
+      }
+      window.addEventListener('beforeunload', warn)
+      return () => window.removeEventListener('beforeunload', warn)
+    },
+  )
 
   // …and confirm in-app navigation away (back button, breadcrumb, guide
   // tab) while dirty. retry(true) re-runs the navigation once, skipping
@@ -433,7 +438,7 @@ export function ConfigEditor(props: {
     // guard prompt again if onDiscard navigates away.
     setDirty(false)
     if (props.onDiscard) {
-      onSettled(() => props.onDiscard?.())
+      props.onDiscard()
       return
     }
     setMeta(() => ({
@@ -441,7 +446,7 @@ export function ConfigEditor(props: {
       description: props.initial.description,
       status: props.initial.status,
     }))
-    setServerConfig(() => editableServerConfig(props.initial.config))
+    setServerConfig(() => structuredClone(props.initial.config))
     setCampaignGuide(props.initial.campaignGuide ?? '')
     setDirty(false)
   }
@@ -499,8 +504,8 @@ export function ConfigEditor(props: {
   return (
     <div class="bg-steel-50 min-h-screen">
       {/* Header bar */}
-      <header class="border-steel-200 relative top-0 z-20 border-b bg-white shadow-sm lg:sticky">
-        <div class="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
+      <header class="border-steel-200 sticky top-0 z-20 border-b bg-white">
+        <div class="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-6 py-4">
           <div class="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -513,7 +518,7 @@ export function ConfigEditor(props: {
                 class="h-4 w-4"
               />
             </button>
-            <div class="text-steel-500 flex min-w-0 items-center gap-2 text-sm">
+            <div class="text-steel-500 hidden items-center gap-2 text-sm sm:flex">
               <a
                 href="/home"
                 class="hover:text-ink-900"
@@ -531,7 +536,7 @@ export function ConfigEditor(props: {
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2">
             <Show when={saveError()}>
               <span
                 title={saveError()}
@@ -581,8 +586,8 @@ export function ConfigEditor(props: {
               {/* Same tab strip rendered on /configs/:id/guide so the
                   transition between the two pages is a body swap, not a
                   visual reset. */}
-              <div class="border-steel-200 bg-steel-50 flex items-center gap-1 rounded-xl border p-1">
-                <span class="bg-ink-900 rounded-lg px-3 py-1 text-xs font-medium text-white">
+              <div class="border-steel-300 hidden items-center gap-1 rounded-none border bg-white p-0.5 sm:flex">
+                <span class="bg-ink-900 rounded-none px-3 py-1 text-xs font-medium text-white">
                   Config
                 </span>
                 <a
@@ -599,7 +604,7 @@ export function ConfigEditor(props: {
                 onClick={() => setShowHistory(true)}
                 title="Revision history"
                 aria-label="Revision history"
-                class="text-steel-600 hover:bg-steel-100 hover:text-ink-900 inline-flex size-9 items-center justify-center rounded-none bg-white"
+                class="text-steel-600 hover:bg-steel-100 hover:text-ink-900 hidden h-8 w-8 items-center justify-center rounded-none bg-white sm:inline-flex"
               >
                 <Icon
                   path={clock}
@@ -673,7 +678,7 @@ export function ConfigEditor(props: {
           activeSection,
         }}
       >
-        <div class="mx-auto grid max-w-[1400px] grid-cols-1 gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[185px_minmax(0,1fr)] xl:grid-cols-[185px_minmax(0,1fr)_32%]">
+        <div class="mx-auto grid max-w-[1400px] gap-6 px-6 py-8 lg:grid-cols-[170px_1fr_540px]">
           <TableOfContents
             active={activeSection()}
             onJump={jumpTo}
@@ -769,7 +774,7 @@ function TableOfContents(props: {
 
   return (
     <nav class="lg:sticky lg:top-24 lg:self-start">
-      <p class="tac-label text-steel-500 mb-3 hidden lg:block">On this page</p>
+      <p class="tac-label text-steel-400 mb-3 hidden lg:block">On this page</p>
       <ul class="flex gap-1 overflow-x-auto lg:flex-col lg:gap-0.5">
         <For each={NAV_ITEMS}>
           {(item, index) => {
@@ -784,7 +789,7 @@ function TableOfContents(props: {
                   onClick={() => props.onJump(item.id)}
                   class={`flex w-full items-center gap-2.5 rounded-none border-l-2 px-3 py-2 text-left text-sm whitespace-nowrap transition-colors ${
                     isActive()
-                      ? 'border-l-olive-600 bg-olive-100 text-olive-700'
+                      ? 'bg-steel-100 text-ink-900 border-l-olive-600'
                       : 'text-steel-500 hover:bg-steel-100 hover:text-ink-900 border-l-transparent'
                   }`}
                 >
@@ -1141,14 +1146,14 @@ function GameSection(props: {
     value: ServerConfigData['game'][K],
   ) {
     props.setConfig((draft) => {
-      if (key === 'crossPlatform' && draft.game.crossPlatform !== value) {
-        draft.game.supportedPlatforms.splice(
-          0,
-          draft.game.supportedPlatforms.length,
-          ...supportedPlatforms(Boolean(value)),
-        )
-      }
       draft.game[key] = value
+      // Per the wiki, supportedPlatforms is derived from crossPlatform:
+      //   crossPlatform=true  → all platforms
+      //   crossPlatform=false → PC only
+      // Write both in one draft so readers never see a mismatched pair.
+      if (key === 'crossPlatform') {
+        draft.game.supportedPlatforms = supportedPlatformsFor(value as boolean)
+      }
     })
     props.onDirty()
   }
@@ -1527,9 +1532,8 @@ function ModsSection(props: {
   }
 
   function removeMod(index: number) {
-    const next = mods().filter((_, i) => i !== index)
     props.setConfig((draft) => {
-      draft.game.mods = next
+      draft.game.mods.splice(index, 1)
     })
     props.onDirty()
   }
@@ -1541,9 +1545,16 @@ function ModsSection(props: {
   ) {
     props.setConfig((draft) => {
       const mod = draft.game.mods[index]
-      // A missing version lets Reforger load the latest version.
-      if (key === 'version' && value === '') delete mod.version
-      else mod[key] = value
+      if (!mod) return
+      if (key === 'version') {
+        // Empty string → undefined so JSON.stringify drops the key. Reforger
+        // treats a missing version field as "use latest"; an empty string
+        // would NOT trigger that (per the wiki).
+        if (value === '') delete mod.version
+        else mod.version = value
+      } else {
+        mod[key] = value
+      }
     })
     props.onDirty()
   }
@@ -1552,9 +1563,13 @@ function ModsSection(props: {
     mods().filter((m) => m.version !== undefined && m.version !== '').length
 
   function clearAllVersionPins() {
+    // Unset per-row (not a rebuilt array) so <For> keeps the same row
+    // proxies and the table doesn't re-render. undefined deletes the key,
+    // which is what makes Reforger load the latest version.
     props.setConfig((draft) => {
-      // Keep the same row proxies so <For> preserves the table's DOM.
-      for (const mod of draft.game.mods) delete mod.version
+      for (const mod of draft.game.mods) {
+        delete mod.version
+      }
     })
     props.onDirty()
   }
@@ -1739,7 +1754,7 @@ function ModsSection(props: {
                           }`}
                         >
                           <Icon
-                            path={bars3}
+                            path={bars_3}
                             class="h-4 w-4"
                           />
                         </span>
@@ -2019,16 +2034,15 @@ function JsonPane(props: {
 
   // Smooth-scroll to and briefly highlight the line for the focused field.
   createEffect(
-    () => {
-      const path = props.focusedPath()
-      return { line: path ? pathLineMap().get(path) : undefined }
-    },
-    ({ line }) => {
+    () => [props.focusedPath(), pathLineMap()] as const,
+    ([path, lineMap]) => {
       if (!preEl) return
       // Clear any previous highlight
       for (const el of preEl.querySelectorAll('.jline-active')) {
         el.classList.remove('jline-active', 'bg-olive-500/25')
       }
+      if (!path) return
+      const line = lineMap.get(path)
       if (line === undefined) return
       const target = preEl.querySelector<HTMLElement>(`[data-jline="${line}"]`)
       if (!target) return
@@ -2042,11 +2056,11 @@ function JsonPane(props: {
   )
 
   return (
-    <aside class="min-w-0 lg:col-start-2 xl:sticky xl:top-24 xl:col-start-3 xl:self-start">
-      <div class="border-steel-800 bg-ink-950 overflow-hidden rounded-xl border shadow-sm">
-        <header class="border-steel-800 bg-ink-900 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5">
+    <aside class="lg:sticky lg:top-24 lg:self-start">
+      <div class="border-steel-800 bg-ink-950 overflow-hidden rounded-none border shadow-sm">
+        <header class="border-steel-800 bg-ink-900 flex items-center justify-between border-b px-4 py-2.5">
           <div class="text-steel-400 flex items-center gap-2 text-xs">
-            <span class="text-steel-300 font-mono">serverconfig.json</span>
+            <span class="text-steel-500 font-mono">serverconfig.json</span>
             <span class="tac-label inline-flex items-center gap-1 border border-olive-700 px-2 py-0.5 text-olive-400">
               Live preview
             </span>
@@ -2171,7 +2185,7 @@ function FormSection(props: {
   id: string
   title: string
   description?: string
-  children: Element
+  children: JSX.Element
 }) {
   const ctx = useFieldContext()
   const isActive = () => ctx?.activeSection() === (props.id as Section)
@@ -2189,7 +2203,7 @@ function FormSection(props: {
         overflow-hidden so popovers anchored inside the section body can
         escape the section's box.
       */}
-      <header class="border-steel-200 sticky top-0 z-10 rounded-t-xl border-b bg-white/95 px-4 py-4 backdrop-blur supports-[backdrop-filter]:bg-white/80 sm:px-6 lg:top-[64px]">
+      <header class="border-steel-200 sticky top-[64px] z-10 border-b bg-white/95 px-6 pt-5 pb-4 backdrop-blur supports-[backdrop-filter]:bg-white/80">
         <h2 class="text-ink-900 text-lg font-extrabold tracking-tight uppercase">
           {props.title}
         </h2>
@@ -2197,7 +2211,7 @@ function FormSection(props: {
           <p class="text-steel-500 mt-1 text-sm">{props.description}</p>
         </Show>
       </header>
-      <div class="space-y-5 p-4 sm:p-6">{props.children}</div>
+      <div class="space-y-5 p-6">{props.children}</div>
     </section>
   )
 }
@@ -2207,7 +2221,7 @@ function FormField(props: {
   hint?: string
   docKey?: string
   required?: boolean
-  children: Element
+  children: JSX.Element
 }) {
   const ctx = useFieldContext()
   const docText = () => (props.docKey ? FIELD_DOCS[props.docKey] : undefined)
@@ -2216,12 +2230,12 @@ function FormField(props: {
 
   return (
     <div
-      class="grid gap-2 sm:grid-cols-3 sm:gap-4"
+      class="grid gap-4 sm:grid-cols-3"
       onFocusIn={() => ctx?.setFocused(props.docKey)}
       onInput={() => ctx?.setFocused(props.docKey)}
     >
       <div class="sm:col-span-1">
-        <div class="relative flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5">
           <label class="text-ink-900 block text-sm font-medium">
             {props.label}
             <Show when={props.required}>
@@ -2249,7 +2263,7 @@ function FormField(props: {
       </div>
       <div
         class={
-          'min-w-0 sm:col-span-2 ' +
+          'sm:col-span-2 ' +
           (error()
             ? '[&_input]:border-red-400 [&_input]:focus:border-red-500 [&_select]:border-red-400 [&_textarea]:border-red-400'
             : '')
@@ -2269,7 +2283,7 @@ function FormField(props: {
 
 function InfoTooltip(props: { label: string; docKey: string; text: string }) {
   return (
-    <span class="group inline-flex">
+    <span class="group relative inline-flex">
       <button
         type="button"
         aria-label={`What is ${props.label}?`}
@@ -2282,11 +2296,9 @@ function InfoTooltip(props: { label: string; docKey: string; text: string }) {
       </button>
       <span
         role="tooltip"
-        class="bg-ink-900 text-steel-100 pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-64 max-w-[calc(100vw-5rem)] rounded-lg px-3 py-2 text-xs leading-relaxed opacity-0 shadow-lg transition-opacity duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+        class="bg-ink-900 text-steel-100 pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-64 -translate-x-1/2 rounded-none px-3 py-2 text-xs leading-relaxed opacity-0 shadow-lg transition-opacity duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
       >
-        <span class="tac-label block wrap-anywhere text-olive-400">
-          {props.docKey}
-        </span>
+        <span class="tac-label block text-olive-400">{props.docKey}</span>
         <span class="mt-1 block">{props.text}</span>
         <a
           href={REFORGER_DOCS_URL}
@@ -2296,7 +2308,7 @@ function InfoTooltip(props: { label: string; docKey: string; text: string }) {
         >
           Bohemia wiki ↗
         </a>
-        <span class="bg-ink-900 absolute top-full left-5 -mt-px h-2 w-2 -translate-x-1/2 rotate-45" />
+        <span class="bg-ink-900 absolute top-full left-1/2 -mt-px h-2 w-2 -translate-x-1/2 rotate-45" />
       </span>
     </span>
   )
@@ -2353,7 +2365,7 @@ function TextInput(props: {
           onClick={() => ctx!.togglePeek(props.peekPath!)}
           title={hidden() ? 'Show password' : 'Hide password'}
           aria-label={hidden() ? 'Show password' : 'Hide password'}
-          aria-pressed={hidden() ? 'false' : 'true'}
+          aria-pressed={!hidden() ? 'true' : 'false'}
           class="text-steel-400 hover:bg-steel-100 hover:text-steel-700 focus:text-steel-700 absolute top-1/2 right-2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-none focus:outline-none"
         >
           <Icon
@@ -2495,7 +2507,7 @@ function Divider(props: { label: string }) {
  * shorter; users can expand to see the details when they need to tune them.
  * Defaults to collapsed.
  */
-function Disclosure(props: { label: string; children: Element }) {
+function Disclosure(props: { label: string; children: JSX.Element }) {
   const [open, setOpen] = createSignal(false)
   return (
     <div class="border-steel-300 bg-steel-50 rounded-none border border-dashed">
@@ -2554,8 +2566,6 @@ function ShareToCollectionButton(props: { configId: string }) {
   async function loadCollections() {
     setLoading(true)
     try {
-      const { listCollections } =
-        await import('../api/services/collections.service')
       const rows = await listCollections()
       setCollections(
         rows.map((r) => ({ id: r.id, name: r.name, role: r.role })),
@@ -2586,8 +2596,6 @@ function ShareToCollectionButton(props: { configId: string }) {
     setWorking(collectionId)
     setNotice(undefined)
     try {
-      const { importConfigToCollection } =
-        await import('../api/services/collections.service')
       await importConfigToCollection(collectionId, props.configId)
       setNotice({
         type: 'ok',

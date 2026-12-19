@@ -2,7 +2,7 @@ import { useNavigate, useSearchParams } from '@solidjs/router'
 import { createSignal, Match, onSettled, Switch } from 'solid-js'
 
 import { verifySession } from '../api/services/auth.service'
-import { Icon, check, xMark } from '../components/icons'
+import { Icon, check, xMark } from '../components/icon'
 import { useAuth } from '../contexts/auth-context'
 import { hasActiveSubscription } from '../utils/access'
 
@@ -17,14 +17,14 @@ export function CheckoutDonePage() {
   // arrives within a second, but we add a tiny grace period so the next page
   // reflects the new plan.
   onSettled(() => {
-    void refreshSession()
-  })
-
-  async function refreshSession() {
     if (status() !== 'success') {
       setRefreshing(false)
       return
     }
+    void refreshSession()
+  })
+
+  async function refreshSession() {
     try {
       // First fetch
       let data = await verifySession()
@@ -45,8 +45,8 @@ export function CheckoutDonePage() {
   }
 
   return (
-    <div class="bg-steel-50 text-ink-900 flex min-h-[90svh] items-center justify-center px-6 py-10">
-      <div class="panel w-full max-w-md p-6 text-center sm:p-10">
+    <div class="bg-steel-50 text-ink-900 flex min-h-screen items-center justify-center px-6">
+      <div class="max-w-md text-center">
         <Switch>
           <Match when={status() === 'success'}>
             <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-none bg-olive-100 text-olive-700">
@@ -55,7 +55,7 @@ export function CheckoutDonePage() {
                 class="h-7 w-7"
               />
             </div>
-            <h1 class="text-ink-900 mt-6 text-2xl font-extrabold tracking-tight">
+            <h1 class="text-ink-900 mt-6 text-2xl font-extrabold tracking-tight uppercase">
               You're in.
             </h1>
             <p class="text-steel-600 mt-2 text-sm">
@@ -79,16 +79,16 @@ export function CheckoutDonePage() {
                 class="h-7 w-7"
               />
             </div>
-            <h1 class="text-ink-900 mt-6 text-2xl font-extrabold tracking-tight">
+            <h1 class="text-ink-900 mt-6 text-2xl font-extrabold tracking-tight uppercase">
               Payment canceled
             </h1>
             <p class="text-steel-600 mt-2 text-sm">
               No charge was made. You can pick a plan whenever you're ready.
             </p>
-            <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <div class="mt-6 flex justify-center gap-3">
               <a
                 href="/"
-                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-5 py-2.5 text-sm font-bold tracking-tight"
+                class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-5 py-2.5 text-sm font-bold tracking-tight uppercase"
               >
                 Back to pricing
               </a>
@@ -96,7 +96,7 @@ export function CheckoutDonePage() {
                 href="/home"
                 class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase"
               >
-                Continue on Free
+                Continue without subscribing
               </a>
             </div>
           </Match>
