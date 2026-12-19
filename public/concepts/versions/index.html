@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MilSim Lab — stencil M versions</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 40px;
+        background: #f5f6f7;
+        color: #14171a;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+      }
+      header {
+        max-width: 1240px;
+        margin: 0 auto 28px;
+      }
+      h1 {
+        font-size: 26px;
+        text-transform: uppercase;
+        letter-spacing: -0.02em;
+        margin: 0 0 6px;
+      }
+      p.lede {
+        color: #656d73;
+        margin: 0;
+        font-size: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 14px;
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #d4d8db;
+        padding: 16px;
+      }
+      .head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .num {
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+        color: #8a9298;
+        letter-spacing: 0.1em;
+      }
+      .name {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .sizes {
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+        height: 64px;
+        margin-bottom: 12px;
+      }
+      .sizes figure {
+        margin: 0;
+        text-align: center;
+      }
+      .sizes figcaption {
+        font-family: ui-monospace, monospace;
+        font-size: 9px;
+        color: #8a9298;
+        margin-top: 4px;
+      }
+      .tab {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: #e9ebed;
+        padding: 6px 8px;
+        font-size: 11px;
+        color: #393f44;
+      }
+      .tab img {
+        width: 16px;
+        height: 16px;
+      }
+      .note {
+        font-size: 11px;
+        color: #656d73;
+        margin: 10px 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Stencil M — 10 versions</h1>
+      <p class="lede">
+        Your saved concept is 00 for reference. Check 01, 06 and 08 at 16px.
+      </p>
+    </header>
+    <main
+      class="grid"
+      id="grid"
+    ></main>
+    <script>
+      const versions = [
+        ['00', 'Saved concept', 'original', 'Leg-only cuts, olive underline.'],
+        [
+          '01',
+          'Cutline',
+          '01-cutline',
+          'One continuous stencil break across the whole mark.',
+        ],
+        ['02', 'Rivets', '02-rivets', 'Leg cuts with brass pins at the break.'],
+        [
+          '03',
+          'Diagonal',
+          '03-diagonal',
+          'Single diagonal break — reads like a strike-through.',
+        ],
+        ['04', 'Double break', '04-double', 'Two breaks, three bands.'],
+        [
+          '05',
+          'Shoulder cuts',
+          '05-shoulder',
+          'Cuts across the diagonals, brass unit mark.',
+        ],
+        [
+          '06',
+          'Keyline patch',
+          '06-keyline',
+          'Inset olive frame, smaller mark, brass pin.',
+        ],
+        [
+          '07',
+          'Corner ticks',
+          '07-ticks',
+          'Survey ticks in the corners, centered mark.',
+        ],
+        [
+          '08',
+          'Two-tone',
+          '08-two-tone',
+          'Split M: off-white / olive, brass base bar.',
+        ],
+        [
+          '09',
+          'Offset',
+          '09-offset',
+          'Olive drop layer behind the white mark.',
+        ],
+        [
+          '10',
+          'Brass tips',
+          '10-brass-tips',
+          'Steel M, olive bar with brass end caps.',
+        ],
+      ]
+      const grid = document.getElementById('grid')
+      const src = (slug) =>
+        slug === 'original' ? '../favicon-D-stencil-m.svg' : `${slug}.svg`
+      for (const [num, name, slug, note] of versions) {
+        const sec = document.createElement('section')
+        sec.className = 'card'
+        sec.innerHTML = `
+          <div class="head"><span class="num">${num}</span><span class="name">${name}</span></div>
+          <div class="sizes">
+            ${[16, 32, 64].map((s) => `<figure><img src="${src(slug)}" width="${s}" height="${s}" /><figcaption>${s}</figcaption></figure>`).join('')}
+            <figure><img src="${src(slug)}" width="56" height="56" /><figcaption>tab</figcaption></figure>
+          </div>
+          <div class="tab"><img src="${src(slug)}" /> MilSim Lab</div>
+          <p class="note">${note}</p>`
+        grid.appendChild(sec)
+      }
+    </script>
+  </body>
+</html>

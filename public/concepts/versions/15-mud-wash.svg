@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <path id="b1" d="M0 0c1.3-1.8 3.6-1.5 4.3.2.7 1.7-.7 3.5-2.5 3.7C.2 4.1-.9 2.2 0 0z"/>
+    <path id="b2" d="M0 0c.9-1.2 2.4-1 2.9.2.5 1.2-.5 2.4-1.7 2.5C-.3 2.8-1 1.5 0 0z"/>
+    <linearGradient id="wash" x1="0" y1="38" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6f5b3f" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#6f5b3f" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#5b4a34" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="6" fill="#14171a"/>
+  <path d="M13 51V15h9l10 17 10-17h9v36h-9V30L32 48 22 30v21z" fill="#f5f6f7"/>
+  <rect x="10" y="31.4" width="44" height="2.6" fill="#14171a"/>
+  <rect y="38" width="64" height="26" fill="url(#wash)"/>
+  <g fill="#6f5b3f">
+    <use href="#b1" transform="translate(16 18) rotate(-22) scale(1.1)"/>
+    <use href="#b1" transform="translate(43 20) rotate(18)"/>
+    <use href="#b1" transform="translate(25 35) rotate(10)"/>
+    <use href="#b1" transform="translate(44 41) rotate(-16) scale(1.1)"/>
+    <use href="#b1" transform="translate(21 44) rotate(28) scale(1.3)"/>
+    <use href="#b1" transform="translate(48 28) rotate(-40) scale(.7)"/>
+    <use href="#b1" transform="translate(7 46) rotate(4) scale(.9)"/>
+  </g>
+  <g fill="#8a7150">
+    <use href="#b2" transform="translate(27 25) rotate(42)"/>
+    <use href="#b2" transform="translate(36 39) rotate(-15)"/>
+    <use href="#b2" transform="translate(13 50) rotate(20) scale(1.2)"/>
+    <use href="#b2" transform="translate(52 47) rotate(-28) scale(.9)"/>
+    <use href="#b2" transform="translate(31 47) rotate(70) scale(1.1)"/>
+  </g>
+  <g fill="#977c58">
+    <circle cx="30" cy="53" r=".8"/><circle cx="11" cy="42" r=".7"/><circle cx="49" cy="52" r=".8"/>
+    <circle cx="38" cy="18" r=".6"/><circle cx="28" cy="30" r=".5"/><circle cx="18" cy="33" r=".6"/>
+    <circle cx="42" cy="52" r=".6"/><circle cx="16" cy="55" r=".55"/>
+  </g>
+  <path d="M15 40.5l3.8-1.4 1.1 1-4.2 1.7z" fill="#6f5b3f" opacity=".9"/>
+  <rect x="13" y="54" width="38" height="3" fill="#6f5b3f"/>
+  <use href="#b2" transform="translate(20 53.8) rotate(-6) scale(.8)" fill="#5b4a34"/>
+  <use href="#b2" transform="translate(41 54.2) rotate(14) scale(.9)" fill="#8a7150"/>
+</svg>

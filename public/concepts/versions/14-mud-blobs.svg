@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <path id="b1" d="M0 0c1.3-1.8 3.6-1.5 4.3.2.7 1.7-.7 3.5-2.5 3.7C.2 4.1-.9 2.2 0 0z"/>
+    <path id="b2" d="M0 0c.9-1.2 2.4-1 2.9.2.5 1.2-.5 2.4-1.7 2.5C-.3 2.8-1 1.5 0 0z"/>
+    <linearGradient id="wash" x1="0" y1="42" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6f5b3f" stop-opacity="0"/>
+      <stop offset="1" stop-color="#6f5b3f" stop-opacity=".32"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="6" fill="#14171a"/>
+  <path d="M13 51V15h9l10 17 10-17h9v36h-9V30L32 48 22 30v21z" fill="#f5f6f7"/>
+  <rect x="13" y="31.2" width="9" height="2.6" fill="#14171a"/>
+  <rect x="42" y="31.2" width="9" height="2.6" fill="#14171a"/>
+  <rect y="42" width="64" height="22" fill="url(#wash)"/>
+  <g fill="#6f5b3f">
+    <use href="#b1" transform="translate(17 19) rotate(-18) scale(1.05)"/>
+    <use href="#b1" transform="translate(44 21) rotate(24) scale(.95)"/>
+    <use href="#b1" transform="translate(26 36) rotate(8) scale(.85)"/>
+    <use href="#b1" transform="translate(45 42) rotate(-12) scale(.9)"/>
+    <use href="#b1" transform="translate(22 45.5) rotate(32) scale(1.15)"/>
+    <use href="#b1" transform="translate(9.5 39) rotate(-8) scale(.8)"/>
+  </g>
+  <g fill="#8a7150">
+    <use href="#b2" transform="translate(27 26) rotate(40)"/>
+    <use href="#b2" transform="translate(38 40) rotate(-20)"/>
+    <use href="#b2" transform="translate(14 48.5) rotate(12) scale(1.15)"/>
+    <use href="#b2" transform="translate(50.5 33) rotate(65) scale(.8)"/>
+  </g>
+  <g fill="#977c58">
+    <circle cx="33" cy="54" r=".7"/><circle cx="12.5" cy="45" r=".6"/><circle cx="48" cy="51" r=".7"/>
+    <circle cx="29" cy="20" r=".55"/><circle cx="40" cy="29" r=".5"/><circle cx="19" cy="37" r=".6"/>
+  </g>
+  <path d="M13.6 44.2l3.6-1.1 1 .9-3.9 1.4z" fill="#6f5b3f" opacity=".85"/>
+  <rect x="13" y="54" width="38" height="3" fill="#7c8741"/>
+  <use href="#b2" transform="translate(19 54.4) rotate(8) scale(.7)" fill="#6f5b3f"/>
+  <use href="#b2" transform="translate(43 54.6) rotate(-14) scale(.8)" fill="#8a7150"/>
+</svg>
