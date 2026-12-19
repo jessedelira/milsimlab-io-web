@@ -1,5 +1,4 @@
-import { Icon } from 'solid-heroicons'
-import { checkCircle } from 'solid-heroicons/outline'
+import { Icon, checkCircle } from '../icon'
 
 export function AccountCreatedModal() {
   return (
@@ -7,7 +6,7 @@ export function AccountCreatedModal() {
       <div class="bg-ink-950/60 fixed inset-0 backdrop-blur-sm" />
 
       <div class="border-steel-200 relative z-50 w-full max-w-md rounded-none border bg-white p-8 shadow-xl">
-        <div class="flex h-12 w-12 items-center justify-center rounded-none border border-olive-600 bg-olive-100 text-olive-700">
+        <div class="flex h-12 w-12 items-center justify-center rounded-none bg-olive-100 text-olive-700">
           <Icon
             path={checkCircle}
             class="h-6 w-6"

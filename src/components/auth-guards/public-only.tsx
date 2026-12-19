@@ -1,9 +1,9 @@
-import { Navigate } from '@solidjs/router'
 import type { ParentProps } from 'solid-js'
 import { Show } from 'solid-js'
 
 import { useAuth } from '../../contexts/auth-context'
 import { FullScreenLoadingSpinner } from '../fullscreen-loading-spinner'
+import { Redirect } from './redirect'
 
 /**
  * Public Route Workflow:
@@ -20,7 +20,7 @@ export function PublicOnly(props: ParentProps) {
     >
       <Show
         when={!user()}
-        fallback={<Navigate href="/home" />}
+        fallback={<Redirect href="/home" />}
       >
         {props.children}
       </Show>

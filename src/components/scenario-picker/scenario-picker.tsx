@@ -1,16 +1,15 @@
-import { Icon } from 'solid-heroicons'
-import { chevronDown } from 'solid-heroicons/outline'
 import {
   createMemo,
   createSignal,
   For,
   onCleanup,
-  onMount,
+  onSettled,
   Show,
 } from 'solid-js'
 
 import type { KnownScenario } from '../../data/configs'
 import { VANILLA_SCENARIOS } from '../../data/vanilla-scenarios'
+import { Icon, chevronDown } from '../icon'
 
 interface ScenarioPickerProps {
   value: string
@@ -35,7 +34,7 @@ export function ScenarioPicker(props: ScenarioPickerProps) {
       setOpen(false)
     }
   }
-  onMount(() => document.addEventListener('mousedown', onDocClick))
+  onSettled(() => document.addEventListener('mousedown', onDocClick))
   onCleanup(() => document.removeEventListener('mousedown', onDocClick))
 
   const groups = createMemo<ScenarioGroup[]>(() => {

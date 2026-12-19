@@ -1,13 +1,20 @@
-import { Icon } from 'solid-heroicons'
-import { clock, xMark } from 'solid-heroicons/outline'
-import { createResource, For, Show } from 'solid-js'
+import { createMemo, Errored, For, Loading, Show } from 'solid-js'
 
 import { listRevisions, relativeTime } from '../../api/services/configs.service'
+import { Icon, clock, xMark } from '../icon'
 
 interface ConfigHistoryModalProps {
   configId: string
   configName: string
   onClose: () => void
+}
+
+function ZeroConfigHistoryView() {
+  return (
+    <p class="text-steel-600 text-sm">
+      No history yet. Changes will show up here after the next save.
+    </p>
+  )
 }
 
 /**
@@ -16,7 +23,7 @@ interface ConfigHistoryModalProps {
  * removed, scenario change, …); no-op saves don't appear.
  */
 export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
-  const [revisions] = createResource(() => listRevisions(props.configId))
+  const revisions = createMemo(() => listRevisions(props.configId))
 
   return (
     <div class="fixed inset-0 z-50 flex items-center justify-center px-4">
@@ -51,32 +58,25 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
 
         {/* Body */}
         <div class="flex-1 overflow-y-auto px-6 py-5">
-          <Show
-            when={!revisions.loading}
-            fallback={<p class="text-steel-500 text-sm">Loading history…</p>}
+          <Errored
+            fallback={
+              <p class="text-sm text-red-700">
+                Couldn't load the history. Close this and try again.
+              </p>
+            }
           >
-            <Show
-              when={!revisions.error}
-              fallback={
-                <p class="text-sm text-red-700">
-                  Couldn't load the history. Close this and try again.
-                </p>
-              }
+            <Loading
+              fallback={<p class="text-steel-500 text-sm">Loading history…</p>}
             >
               <Show
-                when={(revisions() ?? []).length > 0}
-                fallback={
-                  <p class="text-steel-600 text-sm">
-                    No history yet. Changes will show up here after the next
-                    save.
-                  </p>
-                }
+                when={revisions().length > 0}
+                fallback={<ZeroConfigHistoryView />}
               >
                 <ol class="border-steel-200 relative ml-2 space-y-5 border-l pl-5">
                   <For each={revisions()}>
                     {(rev) => (
                       <li class="relative">
-                        <span class="border-steel-300 absolute top-1 -left-[27px] flex h-4 w-4 items-center justify-center rounded-none border bg-white">
+                        <span class="absolute top-1 -left-[27px] flex h-4 w-4 items-center justify-center rounded-none bg-white">
                           <Icon
                             path={clock}
                             class="text-steel-500 h-3 w-3"
@@ -87,11 +87,8 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
                             title={new Date(rev.createdAt).toLocaleString()}
                           >
                             {relativeTime(rev.createdAt)}
-                          </span>
-                          <Show when={rev.editorUsername}>
-                            {' '}
-                            · {rev.editorUsername}
-                          </Show>
+                          </span>{' '}
+                          · {rev.editorUsername}
                         </p>
                         <ul class="mt-1 space-y-0.5">
                           <For each={rev.changes}>
@@ -105,8 +102,8 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
                   </For>
                 </ol>
               </Show>
-            </Show>
-          </Show>
+            </Loading>
+          </Errored>
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { createContext, useContext, createSignal, onMount } from 'solid-js'
+import { createContext, createSignal, onSettled, useContext } from 'solid-js'
 import type { Accessor, ParentProps, Setter } from 'solid-js'
 
 import { verifySession } from '../api/services/auth.service'
@@ -10,7 +10,7 @@ export interface AuthContextType {
   isUserLoading: Accessor<boolean>
 }
 
-const AuthContext = createContext<AuthContextType>()
+const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider(props: ParentProps) {
   const [user, setUser] = createSignal<User>()
@@ -20,25 +20,30 @@ export function AuthProvider(props: ParentProps) {
     /**
      * Need try catch since you will need to handle the case where the fetch is a 500 or an error,
      * the setIsUserLoading will never be hit unless you have the finally there.
+     *
+     * A 401 (nobody signed in yet) is the normal signed-out path, so it must
+     * not surface as an unhandled rejection.
      */
     try {
       const data = await verifySession()
       if (data.authenticated) {
         setUser(data.user)
       }
+    } catch (err) {
+      console.debug('[auth] no active session', err)
     } finally {
       setIsUserLoading(false)
     }
   }
 
-  onMount(() => {
+  onSettled(() => {
     void fetchSession()
   })
 
   return (
-    <AuthContext.Provider value={{ user, setUser, isUserLoading }}>
+    <AuthContext value={{ user, setUser, isUserLoading }}>
       {props.children}
-    </AuthContext.Provider>
+    </AuthContext>
   )
 }
 

@@ -1,6 +1,15 @@
 # MilSim Lab Web
 
-Browser front-end for MilSim Lab. Built with Vite + SolidJS, designed for desktop and laptop use.
+Browser front-end for MilSim Lab. Built with Vite 8 and SolidJS 2, designed for desktop and laptop use.
+
+Use Node.js 26.15.0 and run `npm ci` to install dependencies.
+
+## Stack
+
+- SolidJS 2 (`solid-js` + `@solidjs/web`) with Solid Router 2
+- Vite 8 with `@solidjs/vite-plugin` and Tailwind CSS 4
+- Icons are vendored in `src/components/icon` (Heroicons outline), because
+  `solid-heroicons` is built against Solid 1.
 
 ## Available Scripts
 

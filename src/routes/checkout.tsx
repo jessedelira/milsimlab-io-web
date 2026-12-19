@@ -1,34 +1,31 @@
 import { useNavigate, useSearchParams } from '@solidjs/router'
-import { isAxiosError } from 'axios'
-import { createSignal, onMount, Show } from 'solid-js'
+import { createSignal, onSettled, Show } from 'solid-js'
 
 import {
   createCheckoutSession,
-  createSupporterCheckoutSession,
+  type PaidTier,
 } from '../api/services/billing.service'
 
 export function CheckoutPage() {
-  const navigate = useNavigate()
   const [params] = useSearchParams()
+  const navigate = useNavigate()
   const [error, setError] = createSignal<string | undefined>()
 
-  onMount(() => {
-    void start()
+  onSettled(() => {
+    const raw = params.tier
+    const tier: PaidTier | undefined = raw === 'pro' ? raw : undefined
+    if (!tier) {
+      setError('No plan selected.')
+      return
+    }
+    void start(tier)
   })
 
-  async function start() {
+  async function start(tier: PaidTier) {
     try {
-      const url =
-        params.plan === 'supporter'
-          ? await createSupporterCheckoutSession()
-          : await createCheckoutSession()
+      const url = await createCheckoutSession(tier)
       window.location.href = url
     } catch (err) {
-      // Not signed in — send them to login; checkout needs an account.
-      if (isAxiosError(err) && err.response?.status === 401) {
-        navigate('/login')
-        return
-      }
       setError(err instanceof Error ? err.message : 'Could not start checkout.')
     }
   }

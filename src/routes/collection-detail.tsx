@@ -1,22 +1,5 @@
-import { A, useNavigate, useParams } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
-import {
-  arrowLeft,
-  chevronRight,
-  check,
-  clipboard,
-  documentDuplicate,
-  envelope,
-  globeAlt,
-  magnifyingGlass,
-  plus,
-  puzzlePiece,
-  serverStack,
-  trash,
-  userGroup,
-  xMark,
-} from 'solid-heroicons/outline'
-import { createResource, createSignal, For, Show } from 'solid-js'
+import { useNavigate, useParams } from '@solidjs/router'
+import { createMemo, createSignal, For, Loading, refresh, Show } from 'solid-js'
 
 import type { CollectionConfig } from '../api/services/collections.service'
 import {
@@ -33,6 +16,23 @@ import {
   scenarioLabel,
   scenarioPath,
 } from '../api/services/configs.service'
+import {
+  Icon,
+  arrowLeft,
+  chevronRight,
+  check,
+  clipboard,
+  documentDuplicate,
+  envelope,
+  globeAlt,
+  magnifyingGlass,
+  plus,
+  puzzlePiece,
+  serverStack,
+  trash,
+  userGroup,
+  xMark,
+} from '../components/icon'
 import { useAuth } from '../contexts/auth-context'
 import { hasFullAccess } from '../utils/access'
 
@@ -40,16 +40,15 @@ export function CollectionDetailPage() {
   const { user } = useAuth()
   const params = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const [resource, { refetch }] = createResource(
-    () => params.id,
-    async (id) => {
-      try {
-        return await getCollection(id)
-      } catch {
-        return null
-      }
-    },
-  )
+  // A failed load renders the "not found" card, so the rejection is folded
+  // into a value rather than thrown.
+  const collectionData = createMemo(async () => {
+    try {
+      return await getCollection(params.id)
+    } catch {
+      return null
+    }
+  })
 
   const [inviteValue, setInviteValue] = createSignal('')
   const [inviting, setInviting] = createSignal(false)
@@ -67,7 +66,7 @@ export function CollectionDetailPage() {
       await inviteMember(params.id, inviteValue().trim())
       setInviteValue('')
       setInviteSuccess('Invitation sent, they need to accept.')
-      await refetch()
+      await refresh(collectionData)
     } catch (err) {
       setInviteError(err instanceof Error ? err.message : 'Could not invite.')
     } finally {
@@ -80,7 +79,7 @@ export function CollectionDetailPage() {
     if (!confirm('Remove this member from the collection?')) return
     try {
       await removeMember(params.id, userId)
-      await refetch()
+      await refresh(collectionData)
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Could not remove member.')
     }
@@ -103,8 +102,8 @@ export function CollectionDetailPage() {
 
   return (
     <div class="bg-steel-50 min-h-screen">
-      <Show
-        when={!resource.loading}
+      <Loading
+        on={params.id}
         fallback={
           <div class="text-steel-500 mx-auto max-w-md px-6 py-24 text-center font-mono text-sm">
             Loading collection…
@@ -112,7 +111,8 @@ export function CollectionDetailPage() {
         }
       >
         <Show
-          when={resource()}
+          keyed
+          when={collectionData()}
           fallback={
             <div class="mx-auto max-w-md px-6 py-24 text-center">
               <h1 class="text-ink-900 text-2xl font-bold tracking-tight">
@@ -132,8 +132,7 @@ export function CollectionDetailPage() {
             </div>
           }
         >
-          {(c) => {
-            const collection = c()
+          {(collection) => {
             const isOwner = () => collection.role === 'owner'
             const isPaid = () => hasFullAccess(user())
 
@@ -141,12 +140,12 @@ export function CollectionDetailPage() {
               <main class="mx-auto max-w-5xl px-6 py-12">
                 {/* Breadcrumb */}
                 <div class="text-steel-500 flex items-center gap-2 font-mono text-xs">
-                  <A
+                  <a
                     href="/collections"
                     class="hover:text-ink-900"
                   >
                     Collections
-                  </A>
+                  </a>
                   <Icon
                     path={chevronRight}
                     class="h-3.5 w-3.5"
@@ -200,12 +199,12 @@ export function CollectionDetailPage() {
                           }
                         >
                           No configs yet. Open one of your personal configs at{' '}
-                          <A
+                          <a
                             href="/home"
                             class="font-semibold text-olive-600 hover:underline"
                           >
                             /home
-                          </A>{' '}
+                          </a>{' '}
                           and use the "Move to collection" picker to share it
                           here.
                         </Show>
@@ -215,7 +214,7 @@ export function CollectionDetailPage() {
                     <CollectionConfigsTable
                       configs={collection.configs}
                       canDelete={isOwner()}
-                      onDeleted={() => void refetch()}
+                      onDeleted={() => void refresh(collectionData)}
                     />
                   </Show>
                 </section>
@@ -401,7 +400,7 @@ export function CollectionDetailPage() {
             )
           }}
         </Show>
-      </Show>
+      </Loading>
     </div>
   )
 }
@@ -460,7 +459,7 @@ function CollectionConfigRow(props: {
     >
       {/* Config name + scenario path */}
       <div class="col-span-12 flex items-center gap-3 sm:col-span-5 lg:col-span-4">
-        <div class="border-steel-200 bg-steel-50 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border text-olive-600">
+        <div class="bg-steel-50 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-olive-600">
           <Icon
             path={serverStack}
             class="h-5 w-5"
@@ -576,7 +575,7 @@ function DeleteCollectionConfigButton(props: {
       disabled={busy()}
       title="Delete config"
       aria-label={`Delete ${props.config.name}`}
-      class="border-steel-300 text-steel-600 hover:bg-steel-100 inline-flex h-8 w-8 items-center justify-center rounded-none border bg-white transition-colors hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+      class="text-steel-600 hover:bg-steel-100 inline-flex h-8 w-8 items-center justify-center rounded-none bg-white transition-colors hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Icon
         path={trash}
@@ -617,10 +616,10 @@ function CopyJsonButton(props: { config: CollectionConfig }) {
       disabled={busy()}
       title={copied() ? 'Copied!' : 'Copy serverconfig.json'}
       aria-label={`Copy ${props.config.name} as JSON`}
-      class={`inline-flex h-8 w-8 items-center justify-center rounded-none border transition-colors disabled:cursor-not-allowed ${
+      class={`inline-flex h-8 w-8 items-center justify-center rounded-none transition-colors disabled:cursor-not-allowed ${
         copied()
-          ? 'border-olive-600 bg-olive-100 text-olive-700'
-          : 'border-steel-300 text-steel-600 hover:bg-steel-100 hover:text-ink-900 bg-white'
+          ? 'bg-olive-100 text-olive-700'
+          : 'text-steel-600 hover:bg-steel-100 hover:text-ink-900 bg-white'
       }`}
     >
       <Icon
@@ -664,10 +663,10 @@ function CopyToPersonalButton(props: { config: CollectionConfig }) {
           : 'Copy to my personal library'
       }
       aria-label={`Copy ${props.config.name} to your personal library`}
-      class={`inline-flex h-8 w-8 items-center justify-center rounded-none border transition-colors disabled:cursor-not-allowed ${
+      class={`inline-flex h-8 w-8 items-center justify-center rounded-none transition-colors disabled:cursor-not-allowed ${
         copied()
-          ? 'border-olive-600 bg-olive-100 text-olive-700'
-          : 'border-steel-300 text-steel-600 hover:bg-steel-100 hover:text-ink-900 bg-white'
+          ? 'bg-olive-100 text-olive-700'
+          : 'text-steel-600 hover:bg-steel-100 hover:text-ink-900 bg-white'
       }`}
     >
       <Icon

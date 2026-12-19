@@ -1,6 +1,7 @@
-import { A } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
+import { createSignal, For } from 'solid-js'
+
 import {
+  Icon,
   arrowRight,
   check,
   chevronDown,
@@ -8,8 +9,8 @@ import {
   puzzlePiece,
   serverStack,
   xMark,
-} from 'solid-heroicons/outline'
-import { createSignal, For, type JSX } from 'solid-js'
+  type IconDefinition,
+} from '../components/icon'
 
 const FAQ_ITEMS: Array<{ question: string; answer: string }> = [
   {
@@ -46,11 +47,11 @@ export function LandingPage() {
       {/* Top nav */}
       <header class="border-ink-800 bg-ink-950 text-steel-100 border-b">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <A
+          <a
             href="/"
             class="flex items-center gap-2.5"
           >
-            <span class="border-brass-500 text-brass-400 flex h-7 w-7 items-center justify-center border">
+            <span class="text-brass-400 flex h-7 w-7 items-center justify-center">
               <Icon
                 path={serverStack}
                 class="h-4 w-4"
@@ -59,7 +60,7 @@ export function LandingPage() {
             <span class="text-base font-black tracking-tight text-white uppercase">
               MilSim Lab
             </span>
-          </A>
+          </a>
           <nav class="flex items-center gap-1">
             <a
               href="#pricing"
@@ -67,18 +68,18 @@ export function LandingPage() {
             >
               Pricing
             </a>
-            <A
+            <a
               href="/login"
               class="tac-label text-steel-300 hidden px-4 py-2 hover:text-white sm:inline-block"
             >
               Sign in
-            </A>
-            <A
+            </a>
+            <a
               href="/register"
               class="tac-label rounded-none bg-olive-600 px-4 py-2.5 text-white hover:bg-olive-500"
             >
               Get started
-            </A>
+            </a>
           </nav>
         </div>
       </header>
@@ -311,7 +312,7 @@ export function LandingPage() {
             Build your first config.
           </h2>
           <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <A
+            <a
               href="/register"
               class="tac-label inline-flex items-center justify-center gap-2 rounded-none bg-olive-600 px-7 py-4 text-white hover:bg-olive-500"
             >
@@ -320,7 +321,7 @@ export function LandingPage() {
                 path={arrowRight}
                 class="h-4 w-4"
               />
-            </A>
+            </a>
           </div>
           <p class="text-steel-400 mt-5 font-mono text-xs">
             14 days free, no credit card required.
@@ -347,18 +348,18 @@ export function LandingPage() {
             >
               Pricing
             </a>
-            <A
+            <a
               href="/login"
               class="tac-label hover:text-white"
             >
               Sign in
-            </A>
-            <A
+            </a>
+            <a
               href="/register"
               class="tac-label text-olive-400 hover:text-olive-300"
             >
               Get started
-            </A>
+            </a>
           </div>
         </div>
       </footer>
@@ -375,7 +376,7 @@ function FAQItem(props: { index: number; question: string; answer: string }) {
         type="button"
         onClick={() => setOpen(!open())}
         class="flex w-full items-center justify-between gap-6 py-5 text-left"
-        aria-expanded={open()}
+        aria-expanded={open() ? 'true' : 'false'}
       >
         <span class="flex items-baseline gap-4">
           <span class="text-steel-400 font-mono text-xs">{num()}</span>
@@ -401,7 +402,7 @@ function FAQItem(props: { index: number; question: string; answer: string }) {
 
 interface FeatureCardProps {
   index: string
-  icon: { path: JSX.Element; outline: boolean; mini: boolean }
+  icon: IconDefinition
   title: string
   body: string
 }
@@ -410,7 +411,7 @@ function FeatureCard(props: FeatureCardProps) {
   return (
     <div class="bg-white p-7">
       <div class="flex items-center justify-between">
-        <span class="border-steel-300 text-ink-800 flex h-10 w-10 items-center justify-center border">
+        <span class="text-ink-800 flex h-10 w-10 items-center justify-center">
           <Icon
             path={props.icon}
             class="h-5 w-5"
@@ -432,7 +433,7 @@ function ConfigStackMockup() {
       {/* Card header */}
       <div class="border-ink-800 flex items-center justify-between border-b px-6 py-4">
         <div class="flex items-center gap-3">
-          <span class="flex h-9 w-9 items-center justify-center border border-olive-600 text-olive-400">
+          <span class="flex h-9 w-9 items-center justify-center text-olive-400">
             <Icon
               path={serverStack}
               class="h-5 w-5"
@@ -580,7 +581,7 @@ function PricingCard(props: {
         {props.description}
       </p>
 
-      <A
+      <a
         href={props.ctaHref}
         class={`tac-label mt-7 inline-flex w-full items-center justify-center rounded-none px-5 py-3.5 ${
           props.highlighted
@@ -589,7 +590,7 @@ function PricingCard(props: {
         }`}
       >
         {props.ctaLabel}
-      </A>
+      </a>
 
       <ul
         class={`mt-8 space-y-3 border-t pt-6 ${

@@ -1,12 +1,12 @@
-import { A, useNavigate, useParams } from '@solidjs/router'
-import { Icon } from 'solid-heroicons'
+import { useNavigate, useParams } from '@solidjs/router'
 import {
-  arrowLeft,
-  check,
-  chevronRight,
-  lockClosed,
-} from 'solid-heroicons/outline'
-import { createEffect, createResource, createSignal, Show } from 'solid-js'
+  createEffect,
+  createMemo,
+  createSignal,
+  Loading,
+  Show,
+  untrack,
+} from 'solid-js'
 
 import { getConfig, updateConfig } from '../api/services/configs.service'
 import {
@@ -14,6 +14,13 @@ import {
   enableShareLink,
 } from '../api/services/share.service'
 import { CampaignGuideEditor } from '../components/campaign-guide/campaign-guide-editor'
+import {
+  Icon,
+  arrowLeft,
+  check,
+  chevronRight,
+  lockClosed,
+} from '../components/icon'
 import { ConfigImageGallery } from '../components/image-gallery/config-image-gallery'
 import { useAuth } from '../contexts/auth-context'
 import { hasFullAccess } from '../utils/access'
@@ -22,7 +29,14 @@ export function OperationGuidePage() {
   const params = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { user } = useAuth()
-  const [resource] = createResource(() => params.id, getConfig)
+  // A failed load shows the not-found card; a pending one parks in <Loading>.
+  const config = createMemo(async () => {
+    try {
+      return await getConfig(params.id)
+    } catch {
+      return null
+    }
+  })
 
   const [guide, setGuide] = createSignal('')
   const [dirty, setDirty] = createSignal(false)
@@ -31,12 +45,15 @@ export function OperationGuidePage() {
   const [savedNotice, setSavedNotice] = createSignal(false)
 
   // Seed the editor once the config has loaded.
-  createEffect(() => {
-    const loaded = resource()
-    if (loaded && !dirty()) {
-      setGuide(loaded.campaignGuide ?? '')
-    }
-  })
+  createEffect(
+    () => config(),
+    (loaded) => {
+      // Intentional one-time read: only seed while the user has no edits.
+      if (loaded && !untrack(dirty)) {
+        setGuide(loaded.campaignGuide ?? '')
+      }
+    },
+  )
 
   const canEdit = () => hasFullAccess(user())
 
@@ -46,13 +63,15 @@ export function OperationGuidePage() {
   const [copied, setCopied] = createSignal(false)
 
   // Seed the share state from the loaded config (owner-only field).
-  createEffect(() => {
-    const loaded = resource()
-    if (loaded) setShareToken(loaded.shareToken)
-  })
+  createEffect(
+    () => config(),
+    (loaded) => {
+      if (loaded) setShareToken(loaded.shareToken)
+    },
+  )
 
   // Only the owner with full access can manage the share link.
-  const canShare = () => Boolean(resource()?.isOwner) && hasFullAccess(user())
+  const canShare = () => Boolean(config()?.isOwner) && hasFullAccess(user())
   const shareUrl = () => `${window.location.origin}/g/${shareToken()}`
 
   async function handleEnableShare() {
@@ -95,7 +114,7 @@ export function OperationGuidePage() {
   }
 
   async function handleSave() {
-    const loaded = resource()
+    const loaded = config()
     if (!loaded || saving()) return
     setSaving(true)
     setSaveError(undefined)
@@ -119,185 +138,214 @@ export function OperationGuidePage() {
 
   return (
     <div class="bg-steel-50 min-h-screen">
-      <Show
-        when={!resource.loading && resource()}
+      <Loading
+        on={params.id}
         fallback={
           <div class="text-steel-500 mx-auto max-w-md px-6 py-24 text-center text-sm">
             Loading…
           </div>
         }
       >
-        {(c) => {
-          const cfg = c()
-          return (
-            <>
-              {/* Header, visually identical to the /configs/:id header so
+        <Show
+          keyed
+          when={config()}
+          fallback={<ConfigNotFound onBack={() => navigate('/home')} />}
+        >
+          {(cfg) => {
+            return (
+              <>
+                {/* Header, visually identical to the /configs/:id header so
                   switching tabs feels like a body swap, not a page change. */}
-              <header class="border-steel-200 sticky top-0 z-20 border-b bg-white">
-                <div class="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-6 py-4">
-                  <div class="flex min-w-0 items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => navigate('/home')}
-                      title="Back to home"
-                      class="border-steel-300 text-steel-700 hover:bg-steel-100 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none border"
-                    >
-                      <Icon
-                        path={arrowLeft}
-                        class="h-4 w-4"
-                      />
-                    </button>
-                    <div class="text-steel-500 flex min-w-0 items-center gap-1 text-sm">
-                      <A
-                        href="/home"
-                        class="hover:text-ink-900"
+                <header class="border-steel-200 sticky top-0 z-20 border-b bg-white">
+                  <div class="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-6 py-4">
+                    <div class="flex min-w-0 items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => navigate('/home')}
+                        title="Back to home"
+                        class="text-steel-700 hover:bg-steel-100 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none"
                       >
-                        Configs
-                      </A>
-                      <Icon
-                        path={chevronRight}
-                        class="h-3.5 w-3.5"
-                      />
-                      <span class="text-ink-900 truncate font-medium">
-                        {cfg.name}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="flex items-center gap-2">
-                    {/* Tab toggle, same one rendered on /configs/:id */}
-                    <div class="border-steel-300 hidden items-center gap-1 rounded-none border bg-white p-0.5 sm:flex">
-                      <A
-                        href={`/configs/${cfg.id}`}
-                        class="text-steel-700 hover:bg-steel-100 rounded-none px-3 py-1 text-xs font-medium"
-                      >
-                        Config
-                      </A>
-                      <span class="bg-ink-900 rounded-none px-3 py-1 text-xs font-medium text-white">
-                        Operation guide
-                      </span>
-                    </div>
-
-                    <Show when={savedNotice()}>
-                      <span class="tac-label inline-flex items-center gap-1 border border-olive-600 px-2.5 py-1 text-olive-700">
                         <Icon
-                          path={check}
+                          path={arrowLeft}
+                          class="h-4 w-4"
+                        />
+                      </button>
+                      <div class="text-steel-500 flex min-w-0 items-center gap-1 text-sm">
+                        <a
+                          href="/home"
+                          class="hover:text-ink-900"
+                        >
+                          Configs
+                        </a>
+                        <Icon
+                          path={chevronRight}
                           class="h-3.5 w-3.5"
                         />
-                        Saved
-                      </span>
-                    </Show>
-                    <Show when={saveError()}>
-                      <span
-                        title={saveError()}
-                        class="inline-flex items-center rounded-none border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700"
+                        <span class="text-ink-900 truncate font-medium">
+                          {cfg.name}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                      {/* Tab toggle, same one rendered on /configs/:id */}
+                      <div class="border-steel-300 hidden items-center gap-1 rounded-none border bg-white p-0.5 sm:flex">
+                        <a
+                          href={`/configs/${cfg.id}`}
+                          class="text-steel-700 hover:bg-steel-100 rounded-none px-3 py-1 text-xs font-medium"
+                        >
+                          Config
+                        </a>
+                        <span class="bg-ink-900 rounded-none px-3 py-1 text-xs font-medium text-white">
+                          Operation guide
+                        </span>
+                      </div>
+
+                      <Show when={savedNotice()}>
+                        <span class="tac-label inline-flex items-center gap-1 border border-olive-600 px-2.5 py-1 text-olive-700">
+                          <Icon
+                            path={check}
+                            class="h-3.5 w-3.5"
+                          />
+                          Saved
+                        </span>
+                      </Show>
+                      <Show when={saveError()}>
+                        <span
+                          title={saveError()}
+                          class="inline-flex items-center rounded-none border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700"
+                        >
+                          {saveError()}
+                        </span>
+                      </Show>
+
+                      <button
+                        type="button"
+                        onClick={() => void handleSave()}
+                        disabled={!canEdit() || !dirty() || saving()}
+                        class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 rounded-none px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed"
                       >
-                        {saveError()}
-                      </span>
-                    </Show>
-
-                    <button
-                      type="button"
-                      onClick={() => void handleSave()}
-                      disabled={!canEdit() || !dirty() || saving()}
-                      class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 rounded-none px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed"
-                    >
-                      {saving() ? 'Saving…' : 'Save'}
-                    </button>
+                        {saving() ? 'Saving…' : 'Save'}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </header>
+                </header>
 
-              {/* Body, narrower than the header on purpose: editor + JSON
+                {/* Body, narrower than the header on purpose: editor + JSON
                   pane needs the 1400px on /configs/:id, but the guide is
                   long-form text so it reads better at a column width. */}
-              <main class="mx-auto max-w-5xl space-y-12 px-6 py-8">
-                <Show when={canShare()}>
-                  <section class="border-steel-200 border bg-white p-5">
-                    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div>
-                        <p class="tac-label text-steel-500">Share</p>
-                        <p class="text-steel-600 mt-1 max-w-md text-sm">
-                          Publish a read-only link to this briefing. Anyone with
-                          it can view the guide text and images, no login and no
-                          server settings.
-                        </p>
+                <main class="mx-auto max-w-5xl space-y-12 px-6 py-8">
+                  <Show when={canShare()}>
+                    <section class="border-steel-200 border bg-white p-5">
+                      <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div>
+                          <p class="tac-label text-steel-500">Share</p>
+                          <p class="text-steel-600 mt-1 max-w-md text-sm">
+                            Publish a read-only link to this briefing. Anyone
+                            with it can view the guide text and images, no login
+                            and no server settings.
+                          </p>
+                        </div>
+                        <Show when={!shareToken()}>
+                          <button
+                            type="button"
+                            onClick={() => void handleEnableShare()}
+                            disabled={shareBusy()}
+                            class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 shrink-0 rounded-none px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed"
+                          >
+                            {shareBusy() ? 'Creating…' : 'Create share link'}
+                          </button>
+                        </Show>
                       </div>
-                      <Show when={!shareToken()}>
-                        <button
-                          type="button"
-                          onClick={() => void handleEnableShare()}
-                          disabled={shareBusy()}
-                          class="bg-ink-900 hover:bg-ink-800 disabled:bg-steel-400 shrink-0 rounded-none px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed"
-                        >
-                          {shareBusy() ? 'Creating…' : 'Create share link'}
-                        </button>
+
+                      <Show when={shareToken()}>
+                        <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+                          <input
+                            type="text"
+                            readonly
+                            value={shareUrl()}
+                            onClick={(e) => e.currentTarget.select()}
+                            class="border-steel-300 bg-steel-50 text-ink-800 min-w-0 flex-1 rounded-none border px-3 py-2 font-mono text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => void copyShareUrl()}
+                            class="border-steel-300 text-steel-700 hover:bg-steel-100 shrink-0 rounded-none border bg-white px-4 py-2 text-sm font-medium"
+                          >
+                            {copied() ? 'Copied' : 'Copy'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDisableShare()}
+                            disabled={shareBusy()}
+                            class="border-steel-300 text-steel-700 hover:bg-steel-100 shrink-0 rounded-none border bg-white px-4 py-2 text-sm font-medium hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            Disable link
+                          </button>
+                        </div>
                       </Show>
-                    </div>
+                    </section>
+                  </Show>
 
-                    <Show when={shareToken()}>
-                      <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-                        <input
-                          type="text"
-                          readonly
-                          value={shareUrl()}
-                          onClick={(e) => e.currentTarget.select()}
-                          class="border-steel-300 bg-steel-50 text-ink-800 min-w-0 flex-1 rounded-none border px-3 py-2 font-mono text-xs"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => void copyShareUrl()}
-                          class="border-steel-300 text-steel-700 hover:bg-steel-100 shrink-0 rounded-none border bg-white px-4 py-2 text-sm font-medium"
-                        >
-                          {copied() ? 'Copied' : 'Copy'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleDisableShare()}
-                          disabled={shareBusy()}
-                          class="border-steel-300 text-steel-700 hover:bg-steel-100 shrink-0 rounded-none border bg-white px-4 py-2 text-sm font-medium hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          Disable link
-                        </button>
+                  <Show
+                    when={canEdit()}
+                    fallback={<UpgradeOverlay />}
+                  >
+                    <section class="space-y-3">
+                      <div class="flex items-baseline justify-between gap-3">
+                        <h2 class="text-ink-900 text-base font-bold tracking-tight uppercase">
+                          Briefing
+                        </h2>
+                        <span class="text-steel-500 font-mono text-xs">
+                          Markdown · use the toolbar for headings, lists, and
+                          links
+                        </span>
                       </div>
-                    </Show>
-                  </section>
-                </Show>
+                      <CampaignGuideEditor
+                        value={guide()}
+                        onChange={(v) => {
+                          setGuide(v)
+                          setDirty(true)
+                        }}
+                        canEdit={canEdit()}
+                      />
+                    </section>
 
-                <Show
-                  when={canEdit()}
-                  fallback={<UpgradeOverlay />}
-                >
-                  <section class="space-y-3">
-                    <div class="flex items-baseline justify-between gap-3">
-                      <h2 class="text-ink-900 text-base font-bold tracking-tight uppercase">
-                        Briefing
-                      </h2>
-                      <span class="text-steel-500 font-mono text-xs">
-                        Markdown · use the toolbar for headings, lists, and
-                        links
-                      </span>
-                    </div>
-                    <CampaignGuideEditor
-                      value={guide()}
-                      onChange={(v) => {
-                        setGuide(v)
-                        setDirty(true)
-                      }}
+                    <ConfigImageGallery
+                      configId={cfg.id}
                       canEdit={canEdit()}
                     />
-                  </section>
+                  </Show>
+                </main>
+              </>
+            )
+          }}
+        </Show>
+      </Loading>
+    </div>
+  )
+}
 
-                  <ConfigImageGallery
-                    configId={cfg.id}
-                    canEdit={canEdit()}
-                  />
-                </Show>
-              </main>
-            </>
-          )
-        }}
-      </Show>
+function ConfigNotFound(props: { onBack: () => void }) {
+  return (
+    <div class="mx-auto max-w-md px-6 py-24 text-center">
+      <h1 class="text-ink-900 text-2xl font-bold tracking-tight">
+        Config not found
+      </h1>
+      <p class="text-steel-600 mt-2 text-sm">
+        It may have been deleted, or you may not have access to it.
+      </p>
+      <button
+        type="button"
+        onClick={() => props.onBack()}
+        class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-semibold text-white"
+      >
+        <Icon
+          path={arrowLeft}
+          class="h-4 w-4"
+        />
+        Back to configs
+      </button>
     </div>
   )
 }
@@ -321,12 +369,12 @@ function UpgradeOverlay() {
         Write briefings, attach maps and ORBAT graphics, keep it all next to the
         config that loads them.
       </p>
-      <A
-        href="/checkout"
+      <a
+        href="/checkout?tier=pro"
         class="bg-ink-900 hover:bg-ink-800 mt-6 inline-flex items-center gap-2 rounded-none px-5 py-2.5 text-sm font-medium text-white"
       >
-        Get Pro
-      </A>
+        Upgrade to Pro
+      </a>
     </div>
   )
 }
