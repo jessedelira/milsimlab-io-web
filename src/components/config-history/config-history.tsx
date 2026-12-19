@@ -9,6 +9,14 @@ interface ConfigHistoryModalProps {
   onClose: () => void
 }
 
+function ZeroConfigHistoryView() {
+  return (
+    <p class="text-steel-600 text-sm">
+      No history yet. Changes will show up here after the next save.
+    </p>
+  )
+}
+
 /**
  * Read-only, git-log-style change history for a config. Entries are
  * written server-side on every meaningful save (rename, mods added or
@@ -62,12 +70,7 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
             >
               <Show
                 when={revisions().length > 0}
-                fallback={
-                  <p class="text-steel-600 text-sm">
-                    No history yet. Changes will show up here after the next
-                    save.
-                  </p>
-                }
+                fallback={<ZeroConfigHistoryView />}
               >
                 <ol class="border-steel-200 relative ml-2 space-y-5 border-l pl-5">
                   <For each={revisions()}>
@@ -84,11 +87,8 @@ export function ConfigHistoryModal(props: ConfigHistoryModalProps) {
                             title={new Date(rev.createdAt).toLocaleString()}
                           >
                             {relativeTime(rev.createdAt)}
-                          </span>
-                          <Show when={rev.editorUsername}>
-                            {' '}
-                            · {rev.editorUsername}
-                          </Show>
+                          </span>{' '}
+                          · {rev.editorUsername}
                         </p>
                         <ul class="mt-1 space-y-0.5">
                           <For each={rev.changes}>
