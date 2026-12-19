@@ -4,7 +4,7 @@ import { createSignal, Match, onSettled, Switch } from 'solid-js'
 import { verifySession } from '../api/services/auth.service'
 import { Icon, check, xMark } from '../components/icon'
 import { useAuth } from '../contexts/auth-context'
-import { hasActiveSubscription } from '../utils/access'
+import { isSupporter } from '../utils/access'
 
 export function CheckoutDonePage() {
   const [params] = useSearchParams()
@@ -32,7 +32,7 @@ export function CheckoutDonePage() {
 
       // If the subscription isn't active yet, give the webhook a moment and
       // try again.
-      if (data.authenticated && !hasActiveSubscription(data.user)) {
+      if (data.authenticated && !isSupporter(data.user)) {
         await new Promise((r) => setTimeout(r, 1500))
         data = await verifySession()
         if (data.authenticated) setUser(data.user)
@@ -56,12 +56,12 @@ export function CheckoutDonePage() {
               />
             </div>
             <h1 class="text-ink-900 mt-6 text-2xl font-extrabold tracking-tight uppercase">
-              You're in.
+              You're a Supporter.
             </h1>
             <p class="text-steel-600 mt-2 text-sm">
               {refreshing()
-                ? 'Activating your plan…'
-                : 'Subscription active. Welcome aboard.'}
+                ? 'Activating your badge…'
+                : 'Thank you! Your $10/year Supporter badge is active. Manage or cancel anytime from your profile.'}
             </p>
             <button
               type="button"
@@ -83,20 +83,21 @@ export function CheckoutDonePage() {
               Payment canceled
             </h1>
             <p class="text-steel-600 mt-2 text-sm">
-              No charge was made. You can pick a plan whenever you're ready.
+              No charge was made. You can become a Supporter whenever you're
+              ready.
             </p>
             <div class="mt-6 flex justify-center gap-3">
               <a
                 href="/"
                 class="border-steel-300 text-steel-700 hover:bg-steel-100 rounded-none border bg-white px-5 py-2.5 text-sm font-bold tracking-tight uppercase"
               >
-                Back to pricing
+                Back to home
               </a>
               <a
                 href="/home"
                 class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2.5 text-sm font-bold tracking-tight text-white uppercase"
               >
-                Continue without subscribing
+                Keep using the app
               </a>
             </div>
           </Match>

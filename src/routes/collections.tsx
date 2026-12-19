@@ -25,11 +25,8 @@ import {
   userGroup,
   xMark,
 } from '../components/icon'
-import { useAuth } from '../contexts/auth-context'
-import { hasFullAccess } from '../utils/access'
 
 export function CollectionsPage() {
-  const { user } = useAuth()
   const navigate = useNavigate()
   const collections = createMemo(() => listCollections())
   // Invitations are a non-blocking extra: a failure just hides the section.
@@ -46,7 +43,7 @@ export function CollectionsPage() {
   const [creatingError, setCreatingError] = createSignal<string | undefined>()
   const [submitting, setSubmitting] = createSignal(false)
 
-  const isPaid = () => hasFullAccess(user())
+  const isPaid = () => true
 
   async function handleCreate(e: SubmitEvent) {
     e.preventDefault()
@@ -99,7 +96,7 @@ export function CollectionsPage() {
               Your shared libraries
             </h1>
             <p class="text-steel-600 mt-2 text-base">
-              Group configs and share them with other Pro accounts.
+              Group configs and share them with other members.
             </p>
           </div>
           <button
@@ -327,8 +324,8 @@ function EmptyState(props: { canCreate: boolean }) {
         No collections yet
       </h2>
       <p class="text-steel-600 mx-auto mt-2 max-w-md text-sm">
-        Collections let you group configs and share them with other Pro accounts
-        you invite. The whole group co-edits.
+        Collections let you group configs and share them with the members you
+        invite. The whole group co-edits.
       </p>
       <Show
         when={props.canCreate}

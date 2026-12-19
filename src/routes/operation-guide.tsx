@@ -22,13 +22,10 @@ import {
   lockClosed,
 } from '../components/icon'
 import { ConfigImageGallery } from '../components/image-gallery/config-image-gallery'
-import { useAuth } from '../contexts/auth-context'
-import { hasFullAccess } from '../utils/access'
 
 export function OperationGuidePage() {
   const params = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { user } = useAuth()
   // A failed load shows the not-found card; a pending one parks in <Loading>.
   const config = createMemo(async () => {
     try {
@@ -55,7 +52,7 @@ export function OperationGuidePage() {
     },
   )
 
-  const canEdit = () => hasFullAccess(user())
+  const canEdit = () => true
 
   // --- Share link ---------------------------------------------------------
   const [shareToken, setShareToken] = createSignal<string | null>(null)
@@ -71,7 +68,7 @@ export function OperationGuidePage() {
   )
 
   // Only the owner with full access can manage the share link.
-  const canShare = () => Boolean(config()?.isOwner) && hasFullAccess(user())
+  const canShare = () => Boolean(config()?.isOwner)
   const shareUrl = () => `${window.location.origin}/g/${shareToken()}`
 
   async function handleEnableShare() {

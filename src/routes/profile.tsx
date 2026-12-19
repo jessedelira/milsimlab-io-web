@@ -1,8 +1,8 @@
 import { createSignal, Show } from 'solid-js'
 
 import {
+  createCheckoutSession,
   createPortalSession,
-  createSupporterCheckoutSession,
 } from '../api/services/billing.service'
 import {
   changePassword,
@@ -11,14 +11,9 @@ import {
   deleteAccount,
   requestEmailChange,
 } from '../api/services/profile.service'
-import { Icon, check, exclamationTriangle } from '../components/icon'
+import { Icon, check } from '../components/icon'
 import { useAuth } from '../contexts/auth-context'
-import {
-  accessState,
-  hasPro,
-  isSupporter,
-  trialDaysRemaining,
-} from '../utils/access'
+import { isSupporter } from '../utils/access'
 
 /**
  * Account settings. Lives at /profile. Surfaces:
@@ -57,7 +52,6 @@ export function ProfilePage() {
               )
             }
           />
-          <ProAccessCard />
           <SupporterCard />
           <DangerZoneCard />
         </div>
@@ -72,17 +66,7 @@ export function ProfilePage() {
 
 function AccountSummaryCard() {
   const { user } = useAuth()
-  const access = () => accessState(user())
-  const planLabel = () => {
-    switch (access()) {
-      case 'pro':
-        return 'Pro'
-      case 'trial':
-        return `Trial, ${trialDaysRemaining(user())} days left`
-      default:
-        return 'Read-only'
-    }
-  }
+  const planLabel = () => (isSupporter(user()) ? 'Supporter' : 'Free')
   const verified = () => Boolean(user()?.emailVerifiedAt)
 
   return (
@@ -119,9 +103,9 @@ function AccountSummaryCard() {
           label="Access"
           value={planLabel()}
           trailing={
-            <Show when={access() === 'pro'}>
+            <Show when={isSupporter(user())}>
               <span class="tac-label rounded-none border border-olive-600 px-2 py-0.5 text-olive-600">
-                Pro
+                Supporter
               </span>
             </Show>
           }
@@ -569,55 +553,6 @@ function ChangeUsernameCard(props: {
 }
 
 /* ===========================================================
- * Pro access
- * =========================================================== */
-
-function ProAccessCard() {
-  const { user } = useAuth()
-  const access = () => accessState(user())
-  const planLabel = () => {
-    switch (access()) {
-      case 'pro':
-        return 'Pro'
-      case 'trial':
-        return `Trial, ${trialDaysRemaining(user())} days left`
-      default:
-        return 'Read-only'
-    }
-  }
-
-  return (
-    <section class="border-steel-200 rounded-sm border bg-white p-6">
-      <h2 class="tac-label text-steel-500">Pro access</h2>
-      <p class="text-steel-500 mt-1 text-xs">
-        Pro is a one-time $20 purchase — full access forever. No subscription,
-        no card on file, nothing to renew.
-      </p>
-      <div class="mt-5 flex flex-wrap items-center gap-3">
-        <span class="tac-label border-steel-300 text-steel-600 inline-flex items-center rounded-none border px-3 py-1.5">
-          {planLabel()}
-        </span>
-        <Show
-          when={!hasPro(user())}
-          fallback={
-            <span class="text-steel-500 text-xs">
-              You own Pro. Nothing expires, nothing to manage.
-            </span>
-          }
-        >
-          <A
-            href="/checkout"
-            class="bg-ink-900 hover:bg-ink-800 rounded-none px-5 py-2.5 text-sm font-semibold text-white"
-          >
-            Get Pro, $20 once
-          </A>
-        </Show>
-      </div>
-    </section>
-  )
-}
-
-/* ===========================================================
  * Supporter subscription
  * =========================================================== */
 
@@ -678,7 +613,7 @@ function SupporterCard() {
           <button
             type="button"
             disabled={busy()}
-            onClick={() => void go(createSupporterCheckoutSession)}
+            onClick={() => void go(createCheckoutSession)}
             class="rounded-none border border-olive-600 bg-white px-5 py-2.5 text-sm font-semibold text-olive-700 hover:bg-olive-100 disabled:opacity-50"
           >
             Become a Supporter, $10/year
@@ -703,8 +638,6 @@ function DangerZoneCard() {
   const [acknowledged, setAcknowledged] = createSignal(false)
   const [submitting, setSubmitting] = createSignal(false)
   const [error, setError] = createSignal<string | undefined>()
-
-  const ownsPro = () => hasPro(user())
 
   function reset() {
     setPassword('')
@@ -743,20 +676,6 @@ function DangerZoneCard() {
           Deleting your account is permanent. All your configs, collections,
           uploaded images, and operation guides go with it.
         </p>
-        <Show when={ownsPro()}>
-          <p class="mt-2 inline-flex items-start gap-1.5 text-xs text-red-700">
-            <Icon
-              path={exclamationTriangle}
-              class="mt-0.5 h-3.5 w-3.5 shrink-0"
-            />
-            <span>
-              You own <span class="font-semibold">Pro</span>. Deleting your
-              account{' '}
-              <span class="font-semibold">forfeits your Pro purchase</span>, it
-              is not refunded.
-            </span>
-          </p>
-        </Show>
         <div class="mt-5">
           <button
             type="button"
@@ -795,12 +714,6 @@ function DangerZoneCard() {
                   <li>All your personal configs and their attached images</li>
                   <li>All collections you own (members are removed)</li>
                   <li>Your operation guides and account metadata</li>
-                  <Show when={ownsPro()}>
-                    <li class="text-red-700">
-                      <span class="font-semibold">Your Pro purchase</span>, it
-                      is <span class="font-semibold">not refunded</span>.
-                    </li>
-                  </Show>
                 </ul>
               </div>
 
@@ -812,11 +725,7 @@ function DangerZoneCard() {
                   disabled={submitting()}
                   class="border-steel-300 mt-0.5 h-4 w-4 rounded-none"
                 />
-                <span>
-                  {ownsPro()
-                    ? 'I understand this permanently deletes my data and forfeits my Pro purchase.'
-                    : 'I understand this permanently deletes my data.'}
-                </span>
+                <span>I understand this permanently deletes my data.</span>
               </label>
 
               <div>
